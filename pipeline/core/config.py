@@ -25,6 +25,8 @@ KNOWN_KEYS = [
     "KAGGLE_USERNAME",
     "KAGGLE_KEY",
     "HF_TOKEN",
+    "ADDIS_API_KEY",
+    "KAGGLE_API_TOKEN",
 ]
 
 _MIN_SECRET_LEN = 8  # don't redact short values like "1" that would mangle logs

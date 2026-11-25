@@ -17,7 +17,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from pipeline.core import cache, paths
+from pipeline.core import cache, config, paths
 from pipeline.core import providers as registry
 from pipeline.audio import tts  # noqa: F401  registers mock + real TTS
 
@@ -51,12 +51,38 @@ class Planned:
     source_text: str = ""
 
 
+def narration_choice(board: dict) -> registry.Choice:
+    """Which voice engine speaks the narration language.
+    Amharic, Afaan Oromo and Tigrinya: Addis AI (ADDIS_API_KEY). Everything else: Gemini TTS.
+    Real mode without the matching key falls back to mock and says which key unlocks it."""
+    lang = board["language"]
+    if lang not in tts.ADDIS_LANGUAGES:
+        return registry.get(board, "narration")
+    cfg = board["providers"]["narration"]
+    if cfg["mode"] != "real":
+        return registry.get(board, "narration")
+    if not config.get_key("ADDIS_API_KEY"):
+        c = registry.Choice("narration", "real", "mock",
+                            f"narration is {lang!r}, which uses Addis AI, but ADDIS_API_KEY is missing. Running in "
+                            "mock mode. Get a key (free credit) at https://addisassistant.com/apikeys, then add it "
+                            "in Setup or: python -m pipeline setup", cfg)
+        c.provider = registry._REGISTRY[("narration", "mock")](cfg)
+        return c
+    c = registry.Choice("narration", "real", "real", None, cfg)
+    c.provider = tts.AddisTTS(cfg, lang)
+    return c
+
+
 def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], registry.Choice]:
     """Every narration line and the exact file it should produce. Generates nothing."""
     out_dir = Path(out_dir or paths.NARRATION)
-    choice = registry.get(board, "narration")
+    choice = narration_choice(board)
     cfg, lang = choice.config, board["language"]
     model = cfg["model"] if choice.mode == "real" else "mock"
+    voice = cfg["params"].get("voice")
+    if choice.mode == "real" and lang in tts.ADDIS_LANGUAGES:
+        s = tts.addis_settings(cfg, lang)
+        model, voice = f"addis:{s['model']}", s["voice_id"]
     items = []
     for shot in (s for s in board["shots"] if s["narration"]):
         try:
@@ -66,7 +92,7 @@ def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], regis
                                  shot["narration"]["text"]))
             continue
         inputs = {"text": text, "language": lang, "model": model,
-                  "voice": cfg["params"].get("voice"), "style": cfg["params"].get("style")}
+                  "voice": voice, "style": cfg["params"].get("style")}
         if choice.mode == "mock":
             inputs["words_per_second"] = cfg["params"].get("mock_words_per_second", 2.3)
         items.append(Planned(shot["id"], shot["narration"]["start_s"], text,

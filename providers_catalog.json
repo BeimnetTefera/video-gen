@@ -112,6 +112,45 @@
       ]
     },
     {
+      "id": "tts_amharic",
+      "title": "Amharic narration (Addis AI)",
+      "stages": [],
+      "providers": [
+        {
+          "id": "addis",
+          "default": true,
+          "optional": true,
+          "name": "Addis AI (Addis Voices 2)",
+          "used_for": "Narration voice when the narration language is Amharic (also Afaan Oromo, Tigrinya)",
+          "free_tier": "Free credit on signup (about $3, no card), then 5 ETB per generated minute. The whole narration is under 1 minute.",
+          "availability": "verified",
+          "signup_url": "https://addisassistant.com/signup",
+          "key_url": "https://addisassistant.com/apikeys",
+          "docs_url": "https://docs.addisassistant.com/docs/capabilities/text-to-speech",
+          "env": [
+            {
+              "name": "ADDIS_API_KEY",
+              "label": "API key (starts with sk_)",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Sign up at addisassistant.com (free credit, no card).",
+            "Open API keys, create a key and copy it (shown once).",
+            "Paste it here. Then set the narration language to Amharic on the Sound page and write the Amharic lines."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://api.addisassistant.com/api/v1/voice/voices?language=am",
+            "headers": {
+              "x-api-key": "{ADDIS_API_KEY}"
+            },
+            "expect_status": 200
+          }
+        }
+      ]
+    },
+    {
       "id": "image",
       "title": "Characters and keyframes (images)",
       "stages": [
