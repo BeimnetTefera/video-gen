@@ -112,3 +112,21 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What broke:** starting the new server printed "running at http://127.0.0.1:7860", but every API call returned 404. The old Gradio app (still open from earlier) owned the port, and uvicorn had failed to bind (`WinError 10048`) after the message was printed.
 - **What fixed it:** `app.py` checks the port before printing anything and explains: "Port 7860 is already in use, probably by an older Studio window … python app.py --port 7861". Added `--port` and `--no-browser`.
 - **Evidence:** `netstat` showed PID 6668 listening on 7860 and serving a Gradio page; on port 7862 every endpoint answered correctly.
+
+## F-17 Switching the narration language broke the whole Studio
+
+- **What broke:** a new test switched the language to Amharic before any Amharic text existed; the next request failed. Building the narration manifest (which every Studio page loads) raised "S01a has no 'am' text" instead of describing the situation.
+- **What I tried:** traced it to `narration.plan()`, which called `line_text()` and let its error escape. Planning should describe, not fail.
+- **What fixed it:** planning marks such lines `needs_text` (no file, no hash) and carries the English for display; only *generating* voice for them stops, with a message naming every line that needs words. The Sound page shows a "needed" tag on each one.
+- **Evidence:** test `test_language_line_and_endcard_through_api` failed with `KeyError: 'ok'`, then passed; a render check of every page in the "Amharic, nothing written yet" state is clean.
+
+## F-18 The notebook guard caught a stale notebook (working as intended)
+
+- **What happened:** editing the docstring of `music.music_inputs` made `test_notebook_is_up_to_date` fail, because the notebook embeds that function's source.
+- **What fixed it:** `python notebooks/build_notebooks.py`. Logged because it shows D-53 doing its job: the notebook can't silently drift from the pipeline.
+
+## F-19 Hugging Face Space: anonymous GPU allowance is about one song a day
+
+- **What broke:** the second test call to the ACE-Step Space failed: `You have exceeded your ZeroGPU quota (180s requested vs. 178s left). Try again in 23:59:34.`
+- **What I tried:** the Space reserves 180 s of shared GPU per call; without an account the daily allowance is about that much.
+- **Workaround:** a free Hugging Face token raises the allowance (Setup page, optional "Model downloads" key). Quota errors from the Space are `QuotaExceeded`, shown plainly in the Studio. Kaggle and import remain available.

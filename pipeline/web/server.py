@@ -14,21 +14,24 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, HTTPException
+import tempfile
+
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from pipeline import ROOT
-from pipeline.core import catalog, config, paths, retry, runlog, setup
+from pipeline.core import catalog, config, edits, merge, paths, retry, runlog, setup
 from pipeline.core import providers as registry
 from pipeline.core import status as status_mod
 from pipeline.core import storyboard as sb
 
 # Importing these registers every stage's mock/real provider.
-from pipeline.audio import narration, radio_cut, subtitles, tts  # noqa: F401
+from pipeline.audio import music, narration, radio_cut, subtitles, tts  # noqa: F401
 from pipeline.characters import sheets
 from pipeline.director import direct
 from pipeline.director.diff import format_diff
+from pipeline.mixer import credits
 
 WEB_DIR = ROOT / "web"
 SERVABLE = ("outputs", "references")
@@ -77,7 +80,8 @@ def create_app() -> FastAPI:
     async def user_error(_req, exc: Exception):
         return JSONResponse({"error": scrub(str(exc))}, status_code=400)
 
-    for exc_type in (UserError, sb.StoryboardError, status_mod.StatusError, narration.NarrationError):
+    for exc_type in (UserError, sb.StoryboardError, status_mod.StatusError, narration.NarrationError,
+                     music.MusicError, merge.MergeError, edits.EditError):
         app.add_exception_handler(exc_type, user_error)
 
     async def provider_limit(_req, exc: Exception):
@@ -127,12 +131,24 @@ def create_app() -> FastAPI:
                           "model": b["providers"][st]["model"]})
         radio = {r: file_url(paths.FILM / f"radio_cut_{paths.ratio_tag(r)}.mp4") for r in b["aspect_ratios"]}
         srt = paths.SUBTITLES / f"subtitles_{b['subtitle_language']}.srt"
+        mparams = b["providers"]["music"]["params"]
+        pick = music.chosen(b)
+        mus = {"hash": music.music_hash(b), "caption": mparams["caption"], "bpm": mparams["bpm"],
+               "chosen": pick.id if pick else None, "reason": mparams.get("chosen_reason"),
+               "start_at_s": music.trim_start(b), "mode": registry.choose(b, "music").mode,
+               "hf_token": bool(config.get_key("HF_TOKEN")), "licenses": music.LICENSES,
+               "mute_windows": music.voice_windows(
+                   [{**e, "duration_s": e["duration_s"] or len(e["text"].split()) / 2.3} for e in manifest["lines"]]),
+               "tracks": [{**t.public(), "url": file_url(t.path)} for t in music.library(b)]}
+        translations = {s["id"]: (s["narration"].get("translations") or {}) for s in b["shots"] if s["narration"]}
         return {
             "title": b["title"], "language": b["language"], "subtitle_language": b["subtitle_language"],
             "duration": total, "shots": shots, "characters": chars, "voice": voice,
             "voice_complete": manifest["complete"], "music_cues": b["music_cues"], "end_card": b["end_card"],
             "modes": modes, "narration_settings": {k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
-            "voices": VOICES, "radio_cut": radio, "subtitles": srt.read_text(encoding="utf-8") if srt.is_file() else None,
+            "voices": VOICES, "radio_cut": radio, "music": mus, "translations": translations,
+            "languages": edits.LANGUAGES, "missing_translations": edits.missing_translations(b, b["language"]),
+            "end_card_preview": credits.end_card(b), "subtitles": srt.read_text(encoding="utf-8") if srt.is_file() else None,
         }
 
     @app.get("/api/log")
@@ -276,6 +292,86 @@ def create_app() -> FastAPI:
         with _job:
             results = radio_cut.build(board())
         return {"ok": True, "files": [{"name": p.name, "duration": d, "url": file_url(p)} for p, d, _ in results]}
+
+    # ---------- music ----------
+
+    @app.post("/api/music/mock")
+    def music_mock() -> dict:
+        with _job:
+            b = board()
+            music.make_mock(b)
+            music.write_manifest(b)
+        return {"ok": True, "message": "Placeholder beds made (one per candidate)."}
+
+    @app.post("/api/music/choose")
+    def music_choose(id: str = Body(...), reason: str = Body(...), start_at_s: float = Body(0.0)) -> dict:
+        with _job:
+            b = board()
+            pick = music.choose(b, id, reason, start_at_s)
+            save(b)
+            music.write_manifest(b)
+        return {"ok": True, "message": f"{pick.label} chosen, starting at {start_at_s:g} s. Logged in EXPERIMENTS.md."}
+
+    @app.post("/api/music/hf")
+    def music_hf(prompt: str = Body(...), duration_s: float = Body(85.0), seed: int = Body(7101)) -> dict:
+        with _job:
+            b = board()
+            t = music.generate_hf(b, prompt, duration_s, seed)
+            music.write_manifest(b)
+        return {"ok": True, "message": f"Made {t.id} ({t.duration_s or '?'} s)."}
+
+    @app.post("/api/music/import")
+    async def music_import(file: UploadFile = File(...), title: str = Form(...), artist: str = Form(...),
+                           url: str = Form(""), license: str = Form(...), note: str = Form("")) -> dict:
+        suffix = Path(file.filename or "track").suffix.lower()
+        if suffix not in music.AUDIO_EXT:
+            raise UserError(f"Not an audio file ({suffix or 'no extension'}).")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / f"upload{suffix}"
+            src.write_bytes(await file.read())
+            with _job:
+                b = board()
+                t = music.import_track(b, src, title, artist, url, license, note)
+                music.write_manifest(b)
+        return {"ok": True, "message": f"Imported {t.label}."}
+
+    # ---------- the author's own edits ----------
+
+    @app.post("/api/language")
+    def set_language(language: str = Body(...), subtitle_language: str = Body(...)) -> dict:
+        with _job:
+            b = board()
+            missing = edits.set_language(b, language, subtitle_language)
+            save(b)
+        msg = f"Narration in {edits.LANGUAGES.get(language, language)}, subtitles in {edits.LANGUAGES.get(subtitle_language, subtitle_language)}."
+        if missing:
+            msg += f" Write the {language} text for {', '.join(missing)} before generating the voice."
+        return {"ok": True, "message": msg, "missing": missing}
+
+    @app.post("/api/narration/line")
+    def edit_line(shot: str = Body(...), text: str | None = Body(None), start_s: float | None = Body(None),
+                  language: str | None = Body(None), translation: str | None = Body(None)) -> dict:
+        with _job:
+            b = board()
+            edits.edit_line(b, shot, text, start_s, language, translation)
+            save(b)
+            narration.write_manifest(b)
+        return {"ok": True, "message": f"{shot} saved."}
+
+    @app.post("/api/endcard")
+    def set_end_card(lines: list[dict] = Body(..., embed=True)) -> dict:
+        with _job:
+            b = board()
+            edits.set_end_card(b, lines)
+            save(b)
+        return {"ok": True, "message": "End card saved."}
+
+    @app.post("/api/merge")
+    def merge_kaggle(path: str = Body(..., embed=True)) -> dict:
+        with _job:
+            r = merge.merge(Path(path.strip().strip('"')))
+            music.write_manifest(board())
+        return {"ok": True, **r}
 
     # ---------- files and the page ----------
 

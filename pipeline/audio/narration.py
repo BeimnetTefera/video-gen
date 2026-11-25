@@ -45,9 +45,10 @@ def line_text(shot: dict, language: str) -> str:
 class Planned:
     shot_id: str
     start_s: float
-    text: str
-    path: Path          # the file that matches the current storyboard
+    text: str | None    # None: the author hasn't written this line in the narration language yet
+    path: Path | None   # the file that matches the current storyboard (None while text is missing)
     inputs: dict
+    source_text: str = ""
 
 
 def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], registry.Choice]:
@@ -58,13 +59,18 @@ def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], regis
     model = cfg["model"] if choice.mode == "real" else "mock"
     items = []
     for shot in (s for s in board["shots"] if s["narration"]):
-        text = line_text(shot, lang)
+        try:
+            text = line_text(shot, lang)
+        except NarrationError:            # planning never fails: the line is reported as needing words
+            items.append(Planned(shot["id"], shot["narration"]["start_s"], None, None, {"model": model},
+                                 shot["narration"]["text"]))
+            continue
         inputs = {"text": text, "language": lang, "model": model,
                   "voice": cfg["params"].get("voice"), "style": cfg["params"].get("style")}
         if choice.mode == "mock":
             inputs["words_per_second"] = cfg["params"].get("mock_words_per_second", 2.3)
         items.append(Planned(shot["id"], shot["narration"]["start_s"], text,
-                             cache.output_path(out_dir, shot["id"], inputs, "wav"), inputs))
+                             cache.output_path(out_dir, shot["id"], inputs, "wav"), inputs, shot["narration"]["text"]))
     return items, choice
 
 
@@ -83,6 +89,12 @@ def generate(board: dict, only: str | None = None, force: bool = False,
         if not items:
             ids = ", ".join(s["id"] for s in board["shots"] if s["narration"])
             raise NarrationError(f"{only} has no narration line. Shots with narration: {ids}")
+    needs = [i.shot_id for i in items if i.text is None]
+    if needs:
+        raise NarrationError(
+            f"{', '.join(needs)} {'has' if len(needs) == 1 else 'have'} no {board['language']!r} text yet. "
+            f"Write it in narration.translations.{board['language']} (Studio: Sound page). "
+            f"The studio won't translate the real story itself.")
     made = []
     for it in items:
         log = {"module": "audio", "stage": "narration", "shot_id": it.shot_id, "model": it.inputs["model"],
@@ -100,13 +112,13 @@ def write_manifest(board: dict, out_dir: Path | None = None) -> dict:
     total = board["shots"][-1]["start_s"] + board["shots"][-1]["duration_s"]
     entries = []
     for i, it in enumerate(items):
-        exists = it.path.is_file()
+        exists = it.path is not None and it.path.is_file()
         dur = round(tts.wav_duration(it.path), 3) if exists else None
         nxt = items[i + 1].start_s if i + 1 < len(items) else total
         entries.append({
             "shot_id": it.shot_id, "start_s": it.start_s, "duration_s": dur,
-            "end_s": round(it.start_s + dur, 3) if exists else None, "text": it.text,
-            "file": it.path.name if exists else None,
+            "end_s": round(it.start_s + dur, 3) if exists else None, "text": it.text or it.source_text,
+            "needs_text": it.text is None, "file": it.path.name if exists else None,
             "overruns_s": round(max(0.0, it.start_s + dur - nxt), 3) if exists else 0.0,
         })
     manifest = {"language": board["language"], "complete": all(e["file"] for e in entries), "lines": entries}

@@ -110,3 +110,34 @@ def test_daily_quota_is_explained_plainly(client, monkeypatch):
     assert r.status_code == 400
     e = r.json()["error"]
     assert "free daily limit is used up (10 requests per day on Free Tier)" in e and "19h16m49s" in e
+
+
+def test_language_line_and_endcard_through_api(client):
+    r = client.post("/api/language", json={"language": "am", "subtitle_language": "en"}).json()
+    assert r["missing"][0] == "S01a" and "Write the am text" in r["message"]
+    assert client.post("/api/narration/line", json={"shot": "S06", "start_s": 34}).json()["ok"]
+    assert client.post("/api/narration/line", json={"shot": "S01a", "language": "am", "translation": "ሃያ ብር።"}).json()["ok"]
+    b = sb.load(server.STORYBOARD)
+    assert b["language"] == "am" and b["shots"][0]["narration"]["translations"]["am"] == "ሃያ ብር።"
+    assert next(s for s in b["shots"] if s["id"] == "S06")["narration"]["start_s"] == 34
+    bad = client.post("/api/endcard", json={"lines": [{"text": "hi", "start_s": 77, "end_s": 85}]})
+    assert bad.status_code == 400 and "disclosure" in bad.json()["error"]
+
+
+def test_import_track_upload(client, tmp_path):
+    import subprocess
+    from pipeline.core import tools
+    if not tools.which("ffmpeg"):
+        pytest.skip("FFmpeg not installed")
+    f = tmp_path / "t.mp3"
+    subprocess.run([tools.which("ffmpeg"), "-nostdin", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=d=2", str(f)],
+                   check=True, stdin=subprocess.DEVNULL, timeout=60)
+    with open(f, "rb") as fh:
+        r = client.post("/api/music/import", files={"file": ("t.mp3", fh, "audio/mpeg")},
+                        data={"title": "Quiet", "artist": "Someone", "url": "https://example.org", "license": "cc0"})
+    assert r.status_code == 200, r.text
+    tracks = client.get("/api/state").json()["music"]["tracks"]
+    assert any(t["source"] == "import" and t["credit"]["title"] == "Quiet" for t in tracks)
+    bad = client.post("/api/music/import", files={"file": ("x.txt", b"hello", "text/plain")},
+                      data={"title": "a", "artist": "b", "license": "cc0"})
+    assert bad.status_code == 400

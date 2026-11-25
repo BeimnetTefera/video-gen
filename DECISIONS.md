@@ -297,3 +297,66 @@ The multipart field names (`prompt`, `width`, `height`, `seed`, `input_image_0..
 ## D-51 Web app safety rules (replacing D-49 for the new app)
 
 - **Chose:** binds to 127.0.0.1 only; no CORS; `/files` serves only `outputs/` and `references/` (`.env`, `../.env`, code and storyboard return 404: tested); key values are accepted, tested and written to `.env` but never returned, and the page clears key fields immediately after sending; one mutating job at a time (a lock); user-fixable errors return HTTP 400 with the message, anything else 500, both scrubbed of key values; the launcher checks the port first and explains what to do if it's taken.
+
+## D-52 Music: three ACE-Step candidates on Kaggle, chosen by ear
+
+- **Chose:** ACE-Step 1.5 (MIT licence; docs checked 2026-11-25), the 2B turbo model (8 steps) with the 0.6B planner, on a Kaggle T4. Three candidates that differ only in seed (7001–7003); caption from the storyboard; `instrumental=True`; BPM and duration as metadata, not in the caption (as CLAUDE.md asked). The author picks one with `music --choose N --reason "..."` or in the Studio; the pick goes into `providers.music.params.chosen` and an EXPERIMENTS.md entry is written automatically.
+- **Why:** taste can't be automated, but it can be recorded. One variable (the seed) keeps the comparison fair. Under 4 GB of VRAM fits a free GPU easily.
+
+## D-53 The Kaggle notebook is generated from the pipeline's own code
+
+- **Chose:** `notebooks/build_notebooks.py` writes `ace_step_music.ipynb`, copying the real hash and input functions in with `inspect.getsource`. Two tests guard it: the committed notebook must equal a fresh build, and the notebook's hash cell, executed, must give the same hash as the pipeline.
+- **Considered:** hand-copying the hash code into the notebook.
+- **Why:** the hand-off only works if the notebook names files with exactly the local hash. A hand copy drifts silently the first time someone changes the inputs; generation plus a test makes drift a failing build.
+
+## D-54 merge-kaggle: copy only what looks like pipeline output, merge logs once
+
+- **Chose:** accepts a folder or zip; copies only files whose names match pipeline naming (`music_<hash>_c<n>_s<seed>.*`, and shot clips for step 9) into their output folders; appends the notebook's `runs.jsonl` lines, skipping ones already merged; refuses zip entries with `..` or absolute paths.
+- **Why:** downloads contain other files, and imports get repeated. Idempotent merging keeps COSTS (GPU minutes) honest, and the zip-slip check stops a crafted archive writing outside the project.
+
+## D-55 Mock music and the radio cut
+
+- **Chose:** mock candidates are quiet chord beds (A, G, F major) of full film length, named `mock_music_<hash>_...` so a real file with the same hash always wins. The radio cut uses the chosen score (real or mock) at per-cue levels (silent until 0:18, near silence for the discovery), falling back to the test tone when nothing is chosen.
+- **Why:** the whole flow (choose, hear it under the voice, change your mind) works before any GPU is touched.
+
+## Pending: first live Kaggle run
+
+The notebook's code cells compile and its hash matches the pipeline, but ACE-Step itself hasn't been run yet (it needs a Kaggle account with phone verification for GPU). On the first run, check: the install on Kaggle's Python, `thinking=False` with explicit BPM and duration, and the output length (should be 85 s). Log the result as an experiment.
+
+## D-56 Mandatory: no music under the narration
+
+- **Chose (the author's rule, 2026-11-25):** while any narration line plays, the score is silent. Each line gets a mute window from 0.15 s before to 0.15 s after it, with 0.4 s linear fades; windows closer than two fades are merged so the music doesn't bob up between sentences. One implementation (`music.voice_windows`, `music.voice_gate_expr`) is used by every mix: the radio cut now, the final film in step 10. It's not a setting.
+- **Considered:** CLAUDE.md's original plan, sidechain ducking (music quieter, not silent, under the voice).
+- **Why:** the author wants the voice alone when it speaks. Making it code, not a mixing preference, means no later change can quietly break it. It's tested on rendered audio: below −85 dB inside every line, audible in the gaps.
+- **Consequence:** with real line lengths the score plays mainly at 0:18–0:25, 0:35–0:37, 0:50–0:59 (near silence by design) and 1:02–1:25. The Studio timeline draws the mute windows on the music track.
+
+## D-57 Music generation from the Studio: two routes checked
+
+- **Found:** the official ACE-Step 1.5 Hugging Face Space works through its API (`/generation_wrapper`, about 50 positional parameters, mostly unnamed) and answers in about 10 s, but it runs on shared ZeroGPU. Each song reserves 180 s of GPU, and the anonymous daily allowance is about 180 s (`You have exceeded your ZeroGPU quota (180s requested vs. 178s left)`), so roughly one song a day without a token. A free Hugging Face token raises it, still to a handful a day.
+- **The other route:** Kaggle (about 30 GPU hours a week) through its API: slower per run (install and model download each time), but enough for many candidates.
+- **Decision:** pending the author's choice of route.
+
+## D-58 Music library: several sources, one choice, with a cut
+
+- **Chose:** every track, whatever its source, sits in one library (`outputs/music/library.json` plus generated candidates found by hash): **Kaggle** (ACE-Step on a free T4, via the notebook), **Hugging Face** (ACE-Step on the official Space: type a prompt in the Studio, about 10 s per track, small free daily GPU allowance), **import** (a track the author may use, with title, artist, link and licence), and **mock**. The author chooses one track and where it starts (`start_at_s`, the cut); the choice, reason and credit go into `providers.music.params` and an EXPERIMENTS.md entry.
+- **Why:** quick prompt trials on one source, plentiful GPU on another, and human-made music when it fits better. The film and the credits only care about which track is chosen.
+
+## D-59 No downloading from YouTube videos; licensed tracks are imported with credit
+
+- **Chose:** the studio does not download audio from YouTube videos. Tracks from the YouTube Audio Library (which YouTube provides for creators to download and use), Pixabay Music, Free Music Archive or the author's own work are imported as files, with a required licence choice, and credited in the end card.
+- **Considered:** a YouTube URL downloader (yt-dlp), as first suggested.
+- **Why:** downloading from YouTube videos breaks YouTube's terms, and most music there isn't licensed for reuse; a credit line doesn't make it legal. The import route gives the same result for music that may actually be used.
+
+## D-60 Credits and disclosure derived from what the film uses
+
+- **Chose:** `pipeline/mixer/credits.py` writes the disclosure from the real sources ("AI-generated images, video, voice and music", without "and music" when the chosen score is imported) and adds a credit line for an imported track ("Music: "Title" by Artist · licence · link"). The author can't delete the disclosure line in the end-card editor; its text is set by the studio.
+- **Why:** the disclosure is a public claim about the film, so it must be true by construction, not by remembering to edit it.
+
+## D-61 The author edits language, lines and the end card directly
+
+- **Chose:** the Studio's Sound page sets the narration and subtitle languages (English and Amharic offered) and edits each line's words, its translation and its start time; the Film page edits end-card lines and times. These are the author's own edits, applied directly (unlike the Director, which proposes), but still validated and versioned through `storyboard.save()`.
+- **Why:** the author writes the Amharic, so the tool must make that easy, and must never write it for them (D-44).
+
+## Pending: first real Hugging Face track
+
+The Space's generate endpoint is reached by position (about 50 unnamed parameters, mapped by type and default on 2026-11-25). The first test call returned an error status that couldn't be read (the console couldn't print its emoji), and the second hit the anonymous daily GPU limit. With a Hugging Face token, the first real generation will confirm the mapping. If the Space changes its interface, this source breaks; Kaggle and import don't depend on it.

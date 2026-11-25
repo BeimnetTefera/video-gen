@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pipeline.core import paths, runlog, tools
 from pipeline.core.paths import ratio_tag
-from pipeline.audio import narration, subtitles
+from pipeline.audio import music, narration, subtitles
 
 SIZES = {"9:16": (720, 1280), "16:9": (1280, 720)}
 FFMPEG_TIMEOUT_S = 300   # never hang forever on a stuck encode
@@ -29,9 +29,14 @@ def film_length(board: dict) -> float:
     return last["start_s"] + last["duration_s"]
 
 
-def tone_volume_expr(board: dict) -> str:
-    terms = [f"gte(t,{c['start_s']})*lt(t,{c['end_s']})*{CUE_LEVEL[c['level']]}"
-             for c in board["music_cues"] if CUE_LEVEL[c["level"]]]
+# Level per music cue when the real (chosen) score is used instead of the tone.
+SCORE_LEVEL = {"silent": 0.0, "note": 0.35, "underscore": 0.5, "near_silent": 0.12, "returns": 0.45, "resolve": 0.55}
+
+
+def tone_volume_expr(board: dict, levels: dict | None = None) -> str:
+    levels = levels or CUE_LEVEL
+    terms = [f"gte(t,{c['start_s']})*lt(t,{c['end_s']})*{levels[c['level']]}"
+             for c in board["music_cues"] if levels[c["level"]]]
     return "+".join(terms) or "0"
 
 
@@ -43,13 +48,20 @@ def _ffmpeg() -> str:
 
 
 def mix_args(board: dict, manifest: dict, out_wav: Path) -> list[str]:
-    """Pass 1: the sound only. Tone bed (level follows music cues) + narration at its times."""
+    """Pass 1: the sound only. The chosen score (or a placeholder tone) at the music-cue levels,
+    plus narration at its times."""
     T = film_length(board)
-    args = [_ffmpeg(), "-nostdin", "-y", "-hide_banner", "-loglevel", "error",
-            "-f", "lavfi", "-i", f"aevalsrc='{TONE}':s={AUDIO_RATE}:d={T}"]
+    score = music.chosen(board)
+    bed = (["-ss", f"{music.trim_start(board):g}", "-i", str(score.path)] if score     # the author's cut
+           else ["-f", "lavfi", "-i", f"aevalsrc='{TONE}':s={AUDIO_RATE}:d={T}"])
+    args = [_ffmpeg(), "-nostdin", "-y", "-hide_banner", "-loglevel", "error", *bed]
     for line in manifest["lines"]:
         args += ["-i", str(paths.NARRATION / line["file"])]
-    parts = [f"[0:a]volume='{tone_volume_expr(board)}':eval=frame[tone]"]
+    levels = SCORE_LEVEL if score else CUE_LEVEL
+    # Mandatory: the music is silent under every narration line (music.voice_windows).
+    gate = music.voice_gate_expr(music.voice_windows(manifest["lines"]))
+    vol = f"({tone_volume_expr(board, levels)})*{gate}"
+    parts = [f"[0:a]aresample={AUDIO_RATE},apad,atrim=0:{T},volume='{vol}':eval=frame[tone]"]
     labels = ["[tone]"]
     for i, line in enumerate(manifest["lines"]):
         ms = int(round(line["start_s"] * 1000))

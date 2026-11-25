@@ -177,3 +177,16 @@ pre.code { margin: 0; background: var(--bg); border: 1px solid var(--line); bord
   .dock { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .btn.busy::before { animation: none; } }
+
+/* the mandatory rule, drawn: no music under the narration */
+.mute { position: absolute; top: -2px; bottom: -2px; background: repeating-linear-gradient(135deg, #2A2E33 0 4px, #1B1E22 4px 8px);
+  border-left: 1px solid var(--present-dim); border-right: 1px solid var(--present-dim); }
+.legend i.mute-key { background: repeating-linear-gradient(135deg, #3A3F45 0 3px, #1B1E22 3px 6px); }
+
+/* line editor, music library */
+.line-edit { border-top: 1px solid var(--line); padding: 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.line-edit textarea { font: 15px/1.45 var(--serif); }
+.line-edit.memory textarea { border-color: var(--memory-dim); }
+.line-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+label.f.inline { flex-direction: row; align-items: center; gap: 6px; }
+.panel.track.chosen { border-color: var(--present); }

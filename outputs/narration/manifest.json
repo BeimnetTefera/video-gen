@@ -1,6 +1,6 @@
 {
   "language": "en",
-  "complete": false,
+  "complete": true,
   "lines": [
     {
       "shot_id": "S01a",
@@ -8,6 +8,7 @@
       "duration_s": 1.36,
       "end_s": 2.36,
       "text": "Twenty birr.",
+      "needs_text": false,
       "file": "S01a_2f21c90b94aa.wav",
       "overruns_s": 0.0
     },
@@ -17,6 +18,7 @@
       "duration_s": 4.01,
       "end_s": 9.01,
       "text": "That was all I had for my journey home.",
+      "needs_text": false,
       "file": "S01b_f2a6490d556e.wav",
       "overruns_s": 0.0
     },
@@ -26,25 +28,28 @@
       "duration_s": 8.09,
       "end_s": 33.09,
       "text": "During my first year at Woldia University, conflict broke out. We had to leave.",
+      "needs_text": false,
       "file": "S05_66f809e25d20.wav",
       "overruns_s": 2.09
     },
     {
       "shot_id": "S06",
       "start_s": 31,
-      "duration_s": null,
-      "end_s": null,
+      "duration_s": 4.1,
+      "end_s": 35.1,
       "text": "That night, we found shelter in a church.",
-      "file": null,
+      "needs_text": false,
+      "file": "S06_8e8c48759f38.wav",
       "overruns_s": 0.0
     },
     {
       "shot_id": "S07",
       "start_s": 37,
-      "duration_s": null,
-      "end_s": null,
+      "duration_s": 5.42,
+      "end_s": 42.42,
       "text": "The following morning, a family welcomed five of us into their home.",
-      "file": null,
+      "needs_text": false,
+      "file": "S07_c69708818b94.wav",
       "overruns_s": 0.0
     },
     {
@@ -53,16 +58,18 @@
       "duration_s": 6.86,
       "end_s": 49.86,
       "text": "They didn't have much themselves. But they gave us their own sleeping space.",
+      "needs_text": false,
       "file": "S08_88905a668373.wav",
       "overruns_s": 0.0
     },
     {
       "shot_id": "S11",
       "start_s": 59,
-      "duration_s": null,
-      "end_s": null,
+      "duration_s": 2.69,
+      "end_s": 61.69,
       "text": "I never forgot that moment.",
-      "file": null,
+      "needs_text": false,
+      "file": "S11_ace07b532c2a.wav",
       "overruns_s": 0.0
     }
   ]

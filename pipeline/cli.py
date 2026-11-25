@@ -52,7 +52,10 @@ def _characters_args(p: argparse.ArgumentParser) -> None:
 
 
 def _music_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--choose", type=int, metavar="N", help="pick candidate N as the score")
+    p.add_argument("--choose", metavar="ID", help="pick a track as the score, e.g. kaggle-c2, hf-1a2b3c4d, import-...")
+    p.add_argument("--reason", help="why you chose it (goes into EXPERIMENTS.md)")
+    p.add_argument("--start", type=float, default=0.0, metavar="SECONDS", help="start the track this far in (cut)")
+    p.add_argument("--mock", action="store_true", help="make placeholder beds even if music is set to real")
 
 
 def _keyframes_args(p: argparse.ArgumentParser) -> None:
@@ -107,9 +110,10 @@ COMMANDS: list[Command] = [
             handler="pipeline.audio.subtitles:cmd_subtitles"),
     Command("radio-cut", "narration over a black screen, to test the story by ear", "audio", "6",
             handler="pipeline.audio.radio_cut:cmd_radio_cut"),
-    Command("music", "make or choose the score", "audio", "7", add_args=_music_args),
+    Command("music", "make or choose the score", "audio", "7", add_args=_music_args,
+            handler="pipeline.audio.music:cmd_music"),
     Command("merge-kaggle", "bring in clips, music and logs downloaded from Kaggle", "core", "7",
-            add_args=_merge_args),
+            add_args=_merge_args, handler="pipeline.core.merge:cmd_merge_kaggle"),
     # Scenes
     Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
             per_shot=True, add_args=_keyframes_args),

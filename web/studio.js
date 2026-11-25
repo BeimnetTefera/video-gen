@@ -80,7 +80,7 @@ function render() {
     timeline: ["", ""], story: [`${S.data.shots.length} shots`, "ok"],
     cast: [`${p.approvedChars}/4 approved`, p.approvedChars === 4 ? "ok" : "warn"],
     sound: [`${p.voiceReady}/${p.voiceTotal} lines`, p.voiceReady === p.voiceTotal ? "ok" : "warn"],
-    music: ["step 7", ""], scenes: [`${p.keyframes}/${p.needKf}`, ""], film: ["step 10", ""], setup: ["", ""], log: ["", ""],
+    music: S.data.music.chosen ? ["chosen", "ok"] : [`${S.data.music.tracks.length} tracks`, "warn"], scenes: [`${p.keyframes}/${p.needKf}`, ""], film: ["end card", ""], setup: ["", ""], log: ["", ""],
   };
   $("nav").innerHTML = ROUTES.map((r) => r.sep ? `<div class="nav-sep"></div>` :
     `<a href="#${r.id}" class="${S.route === r.id ? "active" : ""}" ${S.route === r.id ? 'aria-current="page"' : ""}>
@@ -170,15 +170,17 @@ function viewTimeline() {
       <span class="track-name">Picture</span><div class="lane picture">${pictureLane()}
         <span class="playhead" style="left:${pct(sel.start_s, total)}"></span></div>
       <span class="track-name">Voice</span><div class="lane voice">${voiceLane(total)}</div>
-      <span class="track-name">Music</span><div class="lane music">${musicSegments(total).map((g) =>
-        `<span class="seg music-seg" style="flex:${g.dur} 1 0;height:${g.h}px" title="${esc(g.label)}"></span>`).join("")}</div>
+      <span class="track-name">Music</span><div class="lane music" style="position:relative">${musicSegments(total).map((g) =>
+        `<span class="seg music-seg" style="flex:${g.dur} 1 0;height:${g.h}px" title="${esc(g.label)}"></span>`).join("")}${
+        S.data.music.mute_windows.map(([a, b]) => `<span class="mute" style="left:${pct(a, total)};width:${pct(b - a, total)}"
+          title="Music silent under narration ${mmss(a)}–${mmss(b)}"></span>`).join("")}</div>
       <span class="track-name">Subtitles</span><div class="lane subs">${voiceSegments(total).map((g) =>
         `<span class="seg ${g.cls.startsWith("ready") ? "sub-seg" : ""}" style="flex:${g.dur} 1 0"></span>`).join("")}</div>
     </div></div>
     <div class="legend">
       <span><i style="background:var(--present)"></i>Present day</span><span><i style="background:var(--memory)"></i>Memory</span>
       <span><i style="background:var(--present)"></i>Voice ready</span><span><i style="border:1px dashed var(--faint)"></i>Voice waiting</span>
-      <span><i style="background:var(--bad)"></i>Line overruns the next</span><span><i style="background:#5E6C82"></i>Music level (placeholder until step 7)</span>
+      <span><i style="background:var(--bad)"></i>Line overruns the next</span><span><i class="mute-key"></i>Music silent under narration (always)</span><span><i style="background:#5E6C82"></i>Music level by cue${S.data.music.chosen ? ` (score: candidate ${S.data.music.chosen})` : " (no score chosen yet)"}</span>
     </div>
   </div>
   <div class="panel">
@@ -277,35 +279,60 @@ function viewCast() {
 // ---------- sound ----------
 function viewSound() {
   const ns = S.data.narration_settings;
-  const lines = S.data.voice.map((v) => `<tr>
-    <td class="mono">${v.shot_id}</td><td class="mono muted">${mmss(v.start_s)}</td>
-    <td>${v.duration_s ? `${v.duration_s.toFixed(1)} s` : "–"}${v.overruns_s ? ` <span class="pill needs_redo">+${v.overruns_s}s overrun</span>` : ""}</td>
-    <td style="font-family:var(--serif);font-size:15px">${esc(v.text)}</td>
-    <td>${v.file ? `<audio controls preload="none" src="${v.url}" style="height:30px;width:200px"></audio>` : `<span class="pill">waiting</span>`}</td>
-    <td><button class="btn small${busy("line-" + v.shot_id)}" data-act="regen-line" data-id="${v.shot_id}"${dis("line-" + v.shot_id)}>${v.file ? "Regenerate" : "Generate"}</button></td></tr>`).join("");
+  const lang = S.data.language;
+  const langOpts = (sel) => Object.entries(S.data.languages).map(([code, name]) =>
+    `<option value="${code}"${code === sel ? " selected" : ""}>${esc(name)}</option>`).join("");
+  const missing = S.data.missing_translations;
+  const lines = S.data.voice.map((v) => {
+    const tr = (S.data.translations[v.shot_id] || {})[lang] || "";
+    const src = shot(v.shot_id).narration.text;
+    return `<div class="line-edit${shot(v.shot_id).timeline === "memory" ? " memory" : ""}">
+      <div class="line-head">
+        <span class="mono">${v.shot_id}</span>
+        <label class="f inline">starts at <input type="text" inputmode="decimal" size="5" id="start-${v.shot_id}" value="${v.start_s}"> s</label>
+        <span class="muted">${v.duration_s ? `${v.duration_s.toFixed(1)} s spoken` : "not voiced yet"}</span>
+        ${v.overruns_s ? `<span class="pill needs_redo">runs ${v.overruns_s}s into the next line</span>` : ""}
+        <span class="spacer"></span>
+        ${v.file ? `<audio controls preload="none" src="${v.url}" style="height:30px;width:200px"></audio>` : `<span class="pill">waiting</span>`}
+      </div>
+      <label class="f">English (the words as written)<textarea rows="2" id="text-${v.shot_id}">${esc(src)}</textarea></label>
+      ${lang !== "en" ? `<label class="f">${esc(S.data.languages[lang] || lang)} (spoken)${missing.includes(v.shot_id) ? ' <span class="pill needs_redo">needed</span>' : ""}
+        <textarea rows="2" id="tr-${v.shot_id}" lang="${lang}" placeholder="Your own ${esc(S.data.languages[lang] || lang)} words for this line">${esc(tr)}</textarea></label>` : ""}
+      <div class="row">
+        <button class="btn small${busy("ln-" + v.shot_id)}" data-act="save-line" data-id="${v.shot_id}"${dis("ln-" + v.shot_id)}>Save line</button>
+        <button class="btn small${busy("line-" + v.shot_id)}" data-act="regen-line" data-id="${v.shot_id}"${dis("line-" + v.shot_id)}>${v.file ? "Re-voice" : "Voice it"}</button>
+        ${shot(v.shot_id).timeline === "memory" ? `<span class="faint" style="font-size:12px">Memory line: your real words, only you change them.</span>` : ""}
+      </div></div>`;
+  }).join("");
   const radio = Object.entries(S.data.radio_cut).map(([r, url]) => `<div class="field" style="flex:${r === "16:9" ? 2 : 1} 1 240px">
      <span class="label">${r}</span>${url ? `<video controls preload="metadata" src="${url}" style="width:100%;max-height:420px;background:#000;border-radius:8px"></video>`
        : `<div class="empty">Not built yet</div>`}</div>`).join("");
   return `
   <div class="panel">
-    <div class="panel-head"><h2>Voice</h2></div>
+    <div class="panel-head"><h2>Language and voice</h2></div>
     <div class="row" style="align-items:flex-end">
+      <label class="f">Narration spoken in<select id="lang">${langOpts(lang)}</select></label>
+      <label class="f">Subtitles in<select id="sublang">${langOpts(S.data.subtitle_language)}</select></label>
+      <button class="btn${busy("lang")}" data-act="save-lang"${dis("lang")}>Save language</button>
+      <span class="spacer"></span>
       <label class="f">Voice<select id="voice">${S.data.voices.map((v) => `<option${v === ns.voice ? " selected" : ""}>${v}</option>`).join("")}</select></label>
-      <label class="f" style="flex:1;min-width:260px">Delivery style<input type="text" id="style" value="${esc(ns.style)}"></label>
+      <label class="f" style="flex:1;min-width:240px">Delivery style<input type="text" id="style" value="${esc(ns.style)}"></label>
       <button class="btn${busy("voice")}" data-act="save-voice"${dis("voice")}>Save voice</button>
     </div>
-    <p class="note">Changing the voice or style re-voices all ${S.data.voice.length} lines. Gemini's free tier allows about 10 voice requests a day and 3 a minute; the studio waits when asked.</p>
+    ${missing.length ? `<p class="note" style="color:var(--warn)">Write the ${esc(S.data.languages[lang] || lang)} words for ${missing.join(", ")} before voicing. The studio never translates your story itself.</p>` : ""}
+    <p class="note">Gemini's free tier allows about 10 voice requests a day and 3 a minute; the studio waits when asked. Changing voice, style or language re-voices every line.</p>
   </div>
   <div class="panel">
-    <div class="panel-head"><h2>Narration</h2>
-      <button class="btn primary${busy("gen")}" data-act="gen-missing"${dis("gen")}>Generate missing lines</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Shot</th><th>At</th><th>Length</th><th>Line</th><th>Listen</th><th></th></tr></thead><tbody>${lines}</tbody></table></div>
+    <div class="panel-head"><h2>Narration lines</h2>
+      <button class="btn primary${busy("gen")}" data-act="gen-missing"${dis("gen")}>Voice missing lines</button></div>
+    <p class="note">Edit the words and the moment each line starts. Saving keeps the previous version in storyboard_history/. The music is always silent while a line plays.</p>
+    ${lines}
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Radio cut</h2>
       <button class="btn${busy("subs")}" data-act="subs"${dis("subs")}>Build subtitles</button>
       <button class="btn primary${busy("radio")}" data-act="radio"${dis("radio")}>Build radio cut</button></div>
-    <p class="note">The whole film's sound over black, with soft subtitles. Judge the story by ear before any picture exists.</p>
+    <p class="note">The whole film's sound over black, with soft subtitles: judge the story by ear before any picture exists.</p>
     <div class="row" style="align-items:flex-start">${radio}</div>
     ${S.data.subtitles ? `<details><summary class="muted">Subtitles (SRT)</summary><pre class="code">${esc(S.data.subtitles)}</pre></details>` : ""}
   </div>`;
@@ -323,13 +350,90 @@ function viewScenes() {
     <div class="grid">${cards}</div>`;
 }
 
-// ---------- coming soon ----------
-const viewMusic = () => `<div class="empty"><h2>Music arrives in step 7</h2>
-  <p>An ACE-Step notebook on Kaggle makes three instrumental candidates from the music cues: sparse piano, soft strings, a quiet krar texture, about 64 BPM.
-  You'll listen to them here and choose one. The timeline already shows where the music rises and falls.</p></div>`;
-const viewFilm = () => `<div class="empty"><h2>The film arrives in step 10</h2>
-  <p>Assemble both versions (9:16 and 16:9) with grades, transitions, ducking, burned-in subtitles and loudness at −14 LUFS, then play them here.
-  Until then, the radio cut on the Sound page is the whole film by ear.</p></div>`;
+// ---------- music ----------
+function viewMusic() {
+  const m = S.data.music;
+  const src = S.musicSource || "hf";
+  const sourceTabs = [["hf", "Generate (Hugging Face)"], ["kaggle", "Generate (Kaggle GPU)"], ["import", "Import a licensed track"]]
+    .map(([id, label]) => `<button data-act="music-source" data-src="${id}" class="${src === id ? "on" : ""}" aria-pressed="${src === id}">${label}</button>`).join("");
+  const panels = {
+    hf: `<p class="note">ACE-Step 1.5 on the official Hugging Face demo: about 10 seconds a track. Free daily GPU time is small
+        (about one track a day without a token${m.hf_token ? "; your Hugging Face token is set, so you get more" : ". Add a free Hugging Face token in Setup for more"}).</p>
+      <label class="f">Describe the music<textarea id="hf-prompt" rows="3">${esc(m.caption)}</textarea></label>
+      <div class="row" style="align-items:flex-end">
+        <label class="f">Length (s)<input type="text" inputmode="decimal" id="hf-dur" size="5" value="${S.data.duration}"></label>
+        <label class="f">Seed<input type="text" inputmode="numeric" id="hf-seed" size="7" value="${7101 + m.tracks.filter((t) => t.source === "hf").length}"></label>
+        <button class="btn primary${busy("hf")}" data-act="hf-gen"${dis("hf")}>Generate</button>
+      </div>`,
+    kaggle: `<ol class="note" style="margin:0;padding-left:18px;line-height:1.8">
+        <li>On kaggle.com, import <span class="mono">notebooks/ace_step_music.ipynb</span> (File › Import notebook).</li>
+        <li>Settings: accelerator <b>GPU T4</b>, internet <b>on</b>. Add your <span class="mono">storyboard.json</span> as a dataset.</li>
+        <li>Run all (about 10 minutes the first time). Download <span class="mono">twenty_birr_music.zip</span>.</li>
+        <li>Paste its path below and import. Three candidates appear in the library.</li></ol>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:300px">Downloaded zip or folder
+          <input type="text" id="merge-path" placeholder="C:\\Users\\you\\Downloads\\twenty_birr_music.zip"></label>
+        <button class="btn primary${busy("merge")}" data-act="merge"${dis("merge")}>Import from Kaggle</button>
+        <button class="btn${busy("mockmusic")}" data-act="mock-music"${dis("mockmusic")}>Make placeholder beds</button></div>`,
+    import: `<p class="note">Use a track you're allowed to use in a film: for example from the <b>YouTube Audio Library</b> (YouTube Studio › Audio Library, free tracks
+        made for creators), Pixabay Music or Free Music Archive. The studio doesn't download audio from YouTube videos: that breaks YouTube's terms, and most music
+        there isn't licensed for reuse. The credit you enter appears in the film's end card.</p>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:240px">Audio file<input type="file" id="imp-file" accept="audio/*,.flac,.wav,.mp3,.m4a,.ogg,.opus"></label>
+        <label class="f" style="flex:1;min-width:180px">Title<input type="text" id="imp-title"></label>
+        <label class="f" style="flex:1;min-width:180px">Artist / creator<input type="text" id="imp-artist"></label></div>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:2;min-width:240px">Link to the source<input type="text" id="imp-url" placeholder="https://"></label>
+        <label class="f" style="flex:1;min-width:220px">Licence<select id="imp-license"><option value="">choose…</option>${Object.entries(m.licenses)
+          .map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
+        <label class="f" style="flex:1;min-width:180px">Note (licence details)<input type="text" id="imp-note"></label>
+        <button class="btn primary${busy("imp")}" data-act="import-track"${dis("imp")}>Import</button></div>`,
+  };
+  const tracks = m.tracks.length ? m.tracks.map((t) => `<div class="panel track${m.chosen === t.id ? " chosen" : ""}" style="background:var(--card)">
+      <div class="panel-head"><h2>${esc(t.label)}</h2>
+        <span class="pill">${{ kaggle: "ACE-Step · Kaggle", hf: "ACE-Step · Hugging Face", import: "imported", mock: "placeholder" }[t.source]}</span>
+        ${t.duration_s ? `<span class="muted mono" style="font-size:12px">${t.duration_s} s</span>` : ""}
+        ${m.chosen === t.id ? `<span class="pill approved">in the film${m.start_at_s ? ` from ${m.start_at_s} s` : ""}</span>` : ""}</div>
+      ${t.prompt ? `<p class="note" style="margin:0">“${esc(t.prompt)}”${t.seed ? ` · seed ${t.seed}` : ""}</p>` : ""}
+      ${t.credit ? `<p class="note" style="margin:0">${esc(t.credit.title)} by ${esc(t.credit.artist)} · ${esc(t.credit.license_name)}${t.credit.url ? ` · <a href="${esc(t.credit.url)}" target="_blank" rel="noopener">source</a>` : ""}</p>` : ""}
+      <audio controls preload="none" src="${t.url}" style="width:100%"></audio>
+      <div class="row" style="align-items:flex-end">
+        <label class="f inline">Start the track at <input type="text" inputmode="decimal" size="5" id="start-at-${t.id}" value="${m.chosen === t.id ? m.start_at_s : 0}"> s</label>
+        <button class="btn small${m.chosen === t.id ? "" : " primary"}${busy("choose")}" data-act="choose" data-id="${t.id}"${dis("choose")}>${m.chosen === t.id ? "Update" : "Use in the film"}</button>
+      </div></div>`).join("")
+    : `<div class="empty">No tracks yet. Generate one, import one, or make placeholder beds.</div>`;
+  return `
+  <div class="panel">
+    <div class="panel-head"><h2>Music</h2><span class="muted mono" style="font-size:12px">brief hash ${m.hash}</span></div>
+    <p class="note">Always silent while narration plays (see the striped gaps on the Timeline). It plays in the spaces between lines and follows the cue levels.
+      ${m.chosen ? `In the film: <b>${esc(m.chosen)}</b>${m.reason ? ` · <i>${esc(m.reason)}</i>` : ""}.` : "No track chosen yet."}</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Add a track</h2><div class="seg-ctl" role="group" aria-label="Source">${sourceTabs}</div></div>
+    ${panels[src]}
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Library</h2><span class="muted">${m.tracks.length} track(s)</span></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${tracks}</div></div>`;
+}
+
+// ---------- film: end card and credits ----------
+function viewFilm() {
+  const lines = S.data.end_card.lines.map((l, i) => `<div class="row" style="align-items:flex-end">
+      <label class="f" style="flex:3;min-width:260px">Line ${i + 1}${l.role ? ` · ${l.role}` : ""}<input type="text" id="ec-text-${i}" value="${esc(l.text)}"${l.role === "disclosure" ? " readonly title='Written by the studio so it stays true'" : ""}></label>
+      <label class="f">from (s)<input type="text" inputmode="decimal" size="5" id="ec-start-${i}" value="${l.start_s}"></label>
+      <label class="f">to (s)<input type="text" inputmode="decimal" size="5" id="ec-end-${i}" value="${l.end_s}"></label>
+      <input type="hidden" id="ec-role-${i}" value="${l.role || ""}"></div>`).join("");
+  const preview = S.data.end_card_preview.map((l) => `<p style="margin:0;${l.role === "message" ? "font:20px/1.4 var(--serif)" : "font-size:12px;color:var(--muted)"}">${esc(l.text)}</p>`).join("");
+  return `
+  <div class="panel"><div class="panel-head"><h2>End card</h2>
+      <button class="btn primary${busy("ec")}" data-act="save-endcard"${dis("ec")}>Save end card</button></div>
+    <p class="note">Your closing words and when each appears. The AI disclosure is written by the studio from what the film really uses, and any music you imported is credited automatically.</p>
+    ${lines}</div>
+  <div class="panel"><div class="panel-head"><h2>Preview</h2><span class="muted">${mmss(S.data.shots[S.data.shots.length - 1].start_s)}–${mmss(S.data.duration)}</span></div>
+    <div style="background:#000;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">${preview}</div></div>
+  <div class="empty"><h2>Assembling the film arrives in step 10</h2>
+    <p>Both versions (9:16 and 16:9) with grades, transitions, the music silent under every line, burned-in subtitles and loudness at −14 LUFS, then playable here.</p></div>`;
+}
 
 // ---------- setup ----------
 function viewSetup() {
@@ -413,6 +517,51 @@ const actions = {
   },
   "test-keys": () => run("keytest", async () => { S.keys = await api("GET", "/api/keys?test=true"); }, { done: "Keys tested." }),
   "reload-log": () => loadLog(),
+  "mock-music": () => run("mockmusic", () => api("POST", "/api/music/mock"), { done: (r) => r.message }),
+  choose: (el) => {
+    const id = el.dataset.id;
+    const start_at_s = Number(($("start-at-" + id) || {}).value || 0);
+    const reason = prompt(`Why this track${start_at_s ? ` (from ${start_at_s} s)` : ""}? It goes into EXPERIMENTS.md.`);
+    if (!reason) return;
+    return run("choose", () => api("POST", "/api/music/choose", { id, reason, start_at_s }), { done: (r) => r.message });
+  },
+  "music-source": (el) => { S.musicSource = el.dataset.src; render(); },
+  "hf-gen": () => run("hf", () => api("POST", "/api/music/hf", { prompt: $("hf-prompt").value,
+    duration_s: Number($("hf-dur").value), seed: Number($("hf-seed").value) }), { done: (r) => r.message }),
+  "import-track": () => {
+    const f = $("imp-file").files[0];
+    if (!f) return toast("Choose an audio file first.", "err");
+    const fd = new FormData();
+    fd.append("file", f);
+    for (const k of ["title", "artist", "url", "note"]) fd.append(k, $("imp-" + k).value);
+    fd.append("license", $("imp-license").value);
+    return run("imp", async () => {
+      const res = await fetch("/api/music/import", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }, { done: (r) => r.message });
+  },
+  "save-lang": () => run("lang", () => api("POST", "/api/language", { language: $("lang").value, subtitle_language: $("sublang").value }),
+    { done: (r) => r.message }),
+  "save-line": (el) => {
+    const id = el.dataset.id;
+    const body = { shot: id, text: $("text-" + id).value, start_s: Number($("start-" + id).value) };
+    const tr = $("tr-" + id);
+    if (tr) { body.language = S.data.language; body.translation = tr.value; }
+    return run("ln-" + id, () => api("POST", "/api/narration/line", body), { done: (r) => r.message });
+  },
+  "save-endcard": () => {
+    const lines = S.data.end_card.lines.map((_, i) => ({ text: $("ec-text-" + i).value, start_s: Number($("ec-start-" + i).value),
+      end_s: Number($("ec-end-" + i).value), role: $("ec-role-" + i).value || undefined }));
+    return run("ec", () => api("POST", "/api/endcard", { lines }), { done: (r) => r.message });
+  },
+  merge: () => {
+    const path = $("merge-path").value;
+    if (!path.trim()) return toast("Paste the path of the downloaded zip or folder first.", "err");
+    return run("merge", () => api("POST", "/api/merge", { path }),
+      { done: (r) => `Imported ${r.copied.length} file(s), ${r.skipped.length} already here, ${r.log_lines} log line(s).` });
+  },
 };
 async function loadKeys() { S.keys = await api("GET", "/api/keys"); render(); }
 async function loadLog() { S.log = await api("GET", "/api/log?n=80"); render(); }

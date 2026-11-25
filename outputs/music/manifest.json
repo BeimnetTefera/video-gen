@@ -1,0 +1,106 @@
+{
+  "hash": "f1b54366fc84",
+  "inputs": {
+    "model": "ACE-Step 1.5",
+    "caption": "instrumental, sparse, intimate, solo piano with soft strings and a quiet krar texture, warm, reflective, no drums, slow",
+    "instrumental": true,
+    "bpm": 64,
+    "duration_s": 85.0,
+    "candidates": 3,
+    "cues": [
+      [
+        0,
+        18,
+        "silent"
+      ],
+      [
+        18,
+        21,
+        "note"
+      ],
+      [
+        21,
+        48,
+        "underscore"
+      ],
+      [
+        48,
+        59,
+        "near_silent"
+      ],
+      [
+        61,
+        73,
+        "returns"
+      ],
+      [
+        73,
+        85,
+        "resolve"
+      ]
+    ]
+  },
+  "chosen": null,
+  "start_at_s": 0.0,
+  "tracks": [
+    {
+      "id": "mock-c1",
+      "file": "mock_music_f1b54366fc84_c1_s7001.wav",
+      "source": "mock",
+      "label": "Placeholder bed 1",
+      "ai": true,
+      "prompt": null,
+      "seed": 7001,
+      "model": "mock",
+      "duration_s": 85.0,
+      "credit": null,
+      "created": null
+    },
+    {
+      "id": "mock-c2",
+      "file": "mock_music_f1b54366fc84_c2_s7002.wav",
+      "source": "mock",
+      "label": "Placeholder bed 2",
+      "ai": true,
+      "prompt": null,
+      "seed": 7002,
+      "model": "mock",
+      "duration_s": 85.0,
+      "credit": null,
+      "created": null
+    },
+    {
+      "id": "mock-c3",
+      "file": "mock_music_f1b54366fc84_c3_s7003.wav",
+      "source": "mock",
+      "label": "Placeholder bed 3",
+      "ai": true,
+      "prompt": null,
+      "seed": 7003,
+      "model": "mock",
+      "duration_s": 85.0,
+      "credit": null,
+      "created": null
+    },
+    {
+      "id": "import-8cf543df",
+      "file": "import_8cf543dfe8f4.mp3",
+      "source": "import",
+      "label": "Quiet by Someone",
+      "ai": false,
+      "prompt": null,
+      "seed": null,
+      "model": null,
+      "duration_s": 2.0,
+      "credit": {
+        "title": "Quiet",
+        "artist": "Someone",
+        "url": "https://example.org",
+        "license": "cc0",
+        "license_name": "CC0 / public domain",
+        "note": ""
+      },
+      "created": "2026-11-25T13:19:27+00:00"
+    }
+  ]
+}

@@ -12,3 +12,6 @@ outputs/tmp/
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Mock music beds are large placeholder WAVs, regenerated in seconds (real FLAC candidates ARE committed)
+outputs/music/mock_*

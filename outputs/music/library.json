@@ -1,0 +1,22 @@
+[
+  {
+    "id": "import-8cf543df",
+    "file": "import_8cf543dfe8f4.mp3",
+    "source": "import",
+    "label": "Quiet by Someone",
+    "ai": false,
+    "prompt": null,
+    "seed": null,
+    "model": null,
+    "duration_s": 2.0,
+    "credit": {
+      "title": "Quiet",
+      "artist": "Someone",
+      "url": "https://example.org",
+      "license": "cc0",
+      "license_name": "CC0 / public domain",
+      "note": ""
+    },
+    "created": "2026-11-25T13:19:27+00:00"
+  }
+]
