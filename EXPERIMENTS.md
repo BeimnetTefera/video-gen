@@ -50,3 +50,17 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** first 20 s of the 16:9 film, same graph; one variable at a time: (a) baseline `medium`; (b) no text overlays; (c) `veryfast`; (d) no flashback grain.
 - **Result:** (a) 97.3 s; (b) 72.6 s; (c) 41.8 s; (d) 70.4 s. (d) can't be a real gain: the first 20 s contain no flashback shot, so ±25 s is run-to-run noise on this laptop. Full film after the change: 196 s (9:16) and 146 s (16:9), down from 388 s and 441 s; 45 MB per file.
 - **Decision:** `veryfast` at crf 18 for the exports. A re-run with nothing changed is a cache hit and takes seconds.
+
+## E-08 Same picture in both ratios: separate generations vs. crops of one master
+
+- **Hypothesis:** generating 9:16 and 16:9 separately with the same prompt and seed (D-63) gives the same scene; the author saw it doesn't.
+- **Change:** keyframe method only; prompts, seeds and references unchanged. (a) two generations per shot (576×1024 and 1024×576); (b) one 1024×1024 master per shot, cropped to 576×1024 and 1024×576.
+- **Result:** (a) different people, places and poses in the two ratios for every shot (contact sheets `outputs/tmp/review_*.jpg`, 2026-11-25); the seed fixes the starting noise, and noise of a different shape is a different picture. (b) both ratios are pixel-identical crops of one image (tested in `tests/test_keyframes.py`), 19 model calls instead of 38, 2 min 21 s for all masters. A centred 16:9 band cut off heads in full-body shots, so the band was moved to 42% of the height.
+- **Decision:** (b), D-76.
+
+## E-09 Amharic narration (Addis AI) vs. English (Gemini TTS): timing
+
+- **Hypothesis:** Amharic lines would run longer than English and overrun the next line.
+- **Change:** language only: English with Gemini `Enceladus` → Amharic with Addis AI `am-hamen` (machine-drafted translation, D-80). Same start times.
+- **Result (manifests, the five lines with unchanged English: S05, S06, S07, S08, S11):** English 27.16 s in total, Amharic 19.33 s (29% shorter). S05 went from 8.09 s (ran 2.1 s into S06) to 4.82 s (ends 1.2 s before S06). No line overruns now. Addis AI took about 5 s per line.
+- **Decision:** keep the start times. The music now has more room between lines (D-56 mute windows are shorter).

@@ -163,3 +163,10 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What broke:** in mock mode the voices are silence and no score is chosen; loudnorm measured -inf LUFS and pass 2 failed: `Error applying option 'measured_I' ... Result too large`.
 - **What fixed it:** below -70 LUFS the mix is copied unnormalised and the log says `normalization: skipped: silent mix`. The loudness test chooses a mock score bed so there is sound to measure.
 - **Evidence:** tests/test_mixer.py first run.
+
+## F-25 Translation: the Gemini model was "experiencing high demand" (503), then 429
+
+- **What broke:** `translate --to am` failed three times: `Gemini HTTP 503: This model is currently experiencing high demand`; retrying then ran into the per-minute free quota (429). The first version also crashed with a traceback.
+- **What I tried:** waiting and retrying the same model (same result); listing the models the key can use (15 Flash models).
+- **What fixed it:** `providers.director.params.fallback_models` (gemini-3.7-flash, gemini-3.6-flash), tried in order on 503/429; the translation records which model made it. 3.7 was also busy; 3.6 translated all 7 lines. Failures now print a clear message and save nothing.
+- **Evidence:** runs.jsonl stage `translate`, 2026-11-25 16:06–16:08 UTC: 12 errors on gemini-3.8-flash, 3 on 3.7, ok on 3.6.
