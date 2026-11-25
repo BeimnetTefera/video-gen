@@ -161,9 +161,9 @@ def create_app() -> FastAPI:
                "mute_windows": music.voice_windows(
                    [{**e, "duration_s": e["duration_s"] or len(e["text"].split()) / 2.3} for e in manifest["lines"]]),
                "tracks": [{**t.public(), "url": file_url(t.path)} for t in music.library(b)]}
-        translations = {s["id"]: (s["narration"].get("translations") or {}) for s in b["shots"] if s["narration"]}
-        translation_sources = {s["id"]: (s["narration"].get("translation_source") or {})
-                               for s in b["shots"] if s["narration"]}
+        nlines = sb.narration_lines(b)
+        translations = {l["id"]: (l.get("translations") or {}) for l in nlines}
+        translation_sources = {l["id"]: (l.get("translation_source") or {}) for l in nlines}
         return {
             "title": b["title"], "language": b["language"], "subtitle_language": b["subtitle_language"],
             "duration": total, "shots": shots, "characters": chars, "voice": voice,
@@ -173,6 +173,8 @@ def create_app() -> FastAPI:
                                                                      b["language"] if b["language"] in tts.ADDIS_LANGUAGES else "am")["voice_id"],
                                    "tempo": float(b["providers"]["narration"]["params"].get("tempo") or 1.0)},
             "voices": VOICES, "radio_cut": radio, "music": mus, "translations": translations,
+            "lines": [{k: l[k] for k in ("id", "shot", "start_s", "text")} for l in nlines],
+            "narration_rules": sb.narration_rules(b),
             "translation_sources": translation_sources,
             "films": {r: file_url(assemble_mod.film_path(r)) for r in b["aspect_ratios"]},
             "aspect_ratios_order": ["16:9", "9:16"],
@@ -468,7 +470,7 @@ def create_app() -> FastAPI:
             lang = b["language"]
             if lang not in tts.ADDIS_LANGUAGES:
                 raise UserError("Try-outs are for Addis AI voices (Amharic, Afaan Oromo, Tigrinya).")
-            s = next((x for x in b["shots"] if x["id"] == shot and x["narration"]), None)
+            s = next((x for x in sb.narration_lines(b) if x["id"] == shot), None)
             if not s:
                 raise UserError(f"{shot} has no narration line.")
             text = narration.line_text(s, lang)
@@ -604,7 +606,7 @@ def create_app() -> FastAPI:
             save(b)
             narration.write_manifest(b)
         need = b["language"] != "en" and not (n.get("translations") or {}).get(b["language"])
-        return {"ok": True, "message": f"Line added to {shot} at {n['start_s']:g} s."
+        return {"ok": True, "message": f"Line {n['id']} added over {shot} at {n['start_s']:g} s."
                 + (f" Next: 'Draft {edits.LANGUAGES.get(b['language'], b['language'])}' for it (or type it), " if need else " Next: ")
                 + "'Voice it', then 'Update film'."}
 

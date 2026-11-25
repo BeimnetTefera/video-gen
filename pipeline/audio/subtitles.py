@@ -79,7 +79,8 @@ def subtitle_texts(board: dict) -> dict[str, str] | None:
     lang = board["subtitle_language"]
     if lang == board["language"]:
         return None
-    return {s["id"]: narration.line_text(s, lang) for s in board["shots"] if s["narration"]}
+    from pipeline.core import storyboard as sb
+    return {l["id"]: narration.line_text(l, lang) for l in sb.narration_lines(board)}
 
 
 def build(board: dict, out_dir: Path | None = None) -> tuple[Path, bool]:

@@ -177,3 +177,10 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **Cause:** the `client_request_id` (which makes a retried request free and idempotent) was built from voice and text only. Addis treated the second request as a replay of the first and returned the same clip.
 - **What fixed it:** the id is now a hash of the whole request body, so any setting change is a new request. Test: `test_request_id_changes_with_every_setting`.
 - **Evidence:** speed test 2026-11-25: before the fix 3.66 s / 3.66 s; after, 3.19 s / 3.16 s (two real generations).
+
+## F-27 Amharic narration did not sound natural; narration switched to English
+
+- **What broke:** the Amharic narration from Addis AI (voices `am-hamen`, then `am-yohanes-calm`, with the studio's own atempo pace, E-10) was intelligible but did not sound natural to the author: the rhythm and stress read as a machine voice, which works against a quiet, personal memory.
+- **What I tried:** a male voice instead of the female default, a calmer catalogue voice, slower pace (0.85–0.9 through atempo, since Addis `speed` had no effect at first, F-26).
+- **What fixed it / workaround:** the author decided to switch narration and subtitles to English (`language: en`, `subtitle_language: en`), voiced by Gemini TTS ("Enceladus") with a documentary-style direction. The narration became a top-level list of lines with their own start times (N01–N11), locked by the author. Amharic stays a one-field switch (`language: am`) for a later version.
+- **Evidence:** Amharic takes in `outputs/narration/` (earlier commits, `runs.jsonl` stage `narration`, provider Addis AI); the English lines log as `N01`…`N11` with model `gemini-3.8-flash-tts`. The first English run measured three overruns against the locked starts (N01 +1.70 s, N02 +1.68 s, N05 +0.95 s), which validation now reports instead of hiding.

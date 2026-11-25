@@ -5,6 +5,7 @@ import json
 import shutil
 
 import pytest
+from fixed_script import line, use_fixed_script
 
 from pipeline.cli import main
 from pipeline.core import runlog
@@ -18,7 +19,8 @@ FAKE_KEY = "AIzaFAKE-director-key-123"
 @pytest.fixture
 def board_file(tmp_path):
     path = tmp_path / "storyboard.json"
-    shutil.copy(sb.STORYBOARD_PATH, path)
+    data = use_fixed_script(sb.load(sb.STORYBOARD_PATH))      # never the film's current lines
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return path
 
 
@@ -95,7 +97,7 @@ def test_real_without_key_falls_back_and_says_why(board_file, capsys):
 # --- real mode, faked Gemini ---
 
 def shorten_s07(b):
-    b["shots"][8]["narration"]["text"] = "Next morning, a family took five of us in."
+    line(b, "S07")["text"] = "Next morning, a family took five of us in."
 
 
 def test_edit_shows_diff_and_saves_only_on_yes(real_board, gemini, capsys):
@@ -105,14 +107,14 @@ def test_edit_shows_diff_and_saves_only_on_yes(real_board, gemini, capsys):
 
     assert direct.run_edit(board, "shorten the narration in S07", real_board, confirm=no) == 0
     out = capsys.readouterr().out
-    assert "~ S07.narration.text" in out and "Next morning" in out
+    assert "~ narration.S07.text" in out and "Next morning" in out
     assert "memory shot" in out                       # S07 is a real event: flagged
     assert "Not saved" in out
-    assert sb.load(real_board)["shots"][8]["narration"]["text"].startswith("The following morning")
+    assert line(sb.load(real_board), "S07")["text"].startswith("The following morning")
 
     queue.append((200, edited(real_board, shorten_s07)))
     direct.run_edit(sb.load(real_board), "shorten the narration in S07", real_board, confirm=yes)
-    assert sb.load(real_board)["shots"][8]["narration"]["text"] == "Next morning, a family took five of us in."
+    assert line(sb.load(real_board), "S07")["text"] == "Next morning, a family took five of us in."
     assert list((real_board.parent / "storyboard_history").glob("*.json"))   # old version kept
 
     # the request: key in header only, schema and instruction included, JSON mode on

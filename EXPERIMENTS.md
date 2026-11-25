@@ -78,3 +78,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** 9 shots (S01b, S04a, S04b, S09, S10b, S11, S12a, S12c, S13b), 2 seeds each (7101, 7202), 1024×1024, same model. Prompts in `outputs/candidates/*_prompt.txt`, script `outputs/candidates/make_candidates.py`. The first attempt failed because the PC lost its internet connection (DNS errors, nothing charged); the rerun made all 18.
 - **Result:** fixed in at least one take: S04a, S09 (a frash on the floor at last), S10b, S11 (now the present-day man), S12a, S12c, S13b (shoes on the road, matching S10a), S01b (take 1 hides the note's printing). Not fixed: S04b, where both takes still show the parents. S11 is still full-body, not a close-up.
 - **Decision:** the author chooses takes on the review page and sets them per shot in the Studio (upload + crop, D-83). The prompt changes belong in the storyboard if the takes are approved.
+
+## E-12 Amharic (Addis AI) vs English (Gemini TTS) narration
+
+- **Hypothesis:** a narration in the author's own language will feel more personal than English, as long as the voice sounds natural.
+- **Change:** same seven-to-eleven lines, same calm and slow direction; Addis AI Amharic (`am-yohanes-calm`, studio pace 0.9) against Gemini TTS English ("Enceladus", style text in `storyboard.json`). Judged by ear by the author, in the Studio scene player with subtitles.
+- **Result:** the Amharic voice was clear but did not sound natural for an intimate memory (F-27). The English voice sounded calm and human, with soft sentence ends. English lines run longer than the Amharic ones at the same pace: three of the first seven measured English lines overrun the next start (N01 6.70 s from 0 s, N02 5.68 s from 5 s, N05 7.45 s from 24.5 s).
+- **Decision:** narrate in English with English subtitles. The script and start times are locked by the author; overruns are reported, never fixed by moving lines. Amharic remains available through the `language` field.

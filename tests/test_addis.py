@@ -10,6 +10,7 @@ import pytest
 from pipeline.core import paths, retry
 from pipeline.core import storyboard as sb
 from pipeline.audio import narration, subtitles, tts
+from fixed_script import line, use_fixed_script
 
 AMHARIC = {"S01a": "ሃያ ብር።", "S01b": "ወደ ቤቴ ለመመለስ ያለኝ ያ ብቻ ነበር።", "S05": "ሀ", "S06": "ለ",
            "S07": "ሐ", "S08": "መ", "S11": "ያንን ጊዜ ፈጽሞ አልረሳውም።"}   # test strings, not the film's lines
@@ -40,14 +41,11 @@ def outdirs(tmp_path, monkeypatch):
 
 @pytest.fixture
 def board():
-    b = copy.deepcopy(sb.load())
+    b = use_fixed_script(copy.deepcopy(sb.load()))
     b["providers"]["narration"]["mode"] = "real"
-    b["providers"]["narration"]["params"].pop("addis", None)      # the real project may have chosen a voice
-    b["providers"]["narration"]["params"].pop("tempo", None)
     b["language"], b["subtitle_language"] = "am", "en"
-    for s in b["shots"]:
-        if s["narration"]:
-            s["narration"]["translations"] = {"am": AMHARIC[s["id"]]}
+    for l in b["narration"]:
+        l["translations"] = {"am": AMHARIC[l["id"]]}
     return b
 
 
@@ -80,7 +78,7 @@ def test_subtitles_stay_english_with_amharic_timing(outdirs, board, fake_addis):
     narration.generate(board)
     narration.write_manifest(board)
     srt = subtitles.build(board)[0].read_text(encoding="utf-8")
-    first = next(s for s in board["shots"] if s["narration"])["narration"]["text"]
+    first = board["narration"][0]["text"]
     assert first.split()[0] in srt and "ሃያ" not in srt
 
 
@@ -139,13 +137,9 @@ class FakeModel:
 
 @pytest.fixture
 def en_board(monkeypatch):
-    b = copy.deepcopy(sb.load())
+    b = use_fixed_script(copy.deepcopy(sb.load()))
     b["providers"]["director"].update(mode="real")
     b["providers"]["director"]["params"]["fallback_models"] = ["backup-flash"]
-    for s in b["shots"]:
-        if s["narration"]:
-            s["narration"].pop("translations", None)
-            s["narration"].pop("translation_source", None)
     monkeypatch.setenv("GEMINI_API_KEY", "g" * 20)
     from pipeline.core import providers
     monkeypatch.setitem(providers._REGISTRY, ("director", "real"), FakeModel)
@@ -154,19 +148,18 @@ def en_board(monkeypatch):
 
 
 def all_lines(b, text="ሀ"):
-    return json.dumps({"translations": {s["id"]: f"{text} {s['id']}" for s in b["shots"] if s["narration"]}})
+    return json.dumps({"translations": {l["id"]: f"{text} {l['id']}" for l in b["narration"]}})
 
 
 def test_translate_fills_every_line_marks_it_machine_and_keeps_english(en_board):
-    english = {s["id"]: s["narration"]["text"] for s in en_board["shots"] if s["narration"]}
+    english = {l["id"]: l["text"] for l in en_board["narration"]}
     FakeModel.replies = [all_lines(en_board)]
     done, source = tr.translate(en_board, "am")
     assert len(done) == 7 and source.startswith("machine: ")
-    for s in en_board["shots"]:
-        if s["narration"]:
-            assert s["narration"]["translations"]["am"] == f"ሀ {s['id']}"
-            assert s["narration"]["translation_source"]["am"].startswith("machine")
-            assert s["narration"]["text"] == english[s["id"]]          # subtitles stay as they were
+    for l in en_board["narration"]:
+        assert l["translations"]["am"] == f"ሀ {l['id']}"
+        assert l["translation_source"]["am"].startswith("machine")
+        assert l["text"] == english[l["id"]]          # subtitles stay as they were
     sb.validate(en_board)
 
 
@@ -181,14 +174,14 @@ def test_partial_reply_saves_nothing(en_board):
     FakeModel.replies = [json.dumps({"translations": {"S01a": "ሀ"}})]
     with pytest.raises(tr.TranslateError, match="skipped"):
         tr.translate(en_board, "am")
-    assert not any((s["narration"] or {}).get("translations") for s in en_board["shots"])
+    assert not any(l.get("translations") for l in en_board["narration"])
 
 
 def test_authors_edit_replaces_the_machine_mark(en_board):
     FakeModel.replies = [all_lines(en_board)]
     tr.translate(en_board, "am")
     edits.edit_line(en_board, "S11", language="am", translation="ያንን ጊዜ አልረሳውም።")
-    n = next(s for s in en_board["shots"] if s["id"] == "S11")["narration"]
+    n = line(en_board, "S11")
     assert n["translation_source"]["am"] == "author"
     FakeModel.replies = []
     assert tr.translate(en_board, "am") == ({}, "nothing to translate")      # nothing left; --force to redo
@@ -239,7 +232,7 @@ def test_translate_one_line_sends_the_rest_as_context(en_board):
     done, _ = tr.translate(en_board, "am", only="S06")
     assert done == {"S06": "አዲስ"}
     assert "S06 (at" in asked[0] and "For context only" in asked[0] and "S11:" in asked[0]
-    n = next(s for s in en_board["shots"] if s["id"] == "S06")["narration"]
+    n = line(en_board, "S06")
     assert "English changed" not in n["translation_source"]["am"]
 
 

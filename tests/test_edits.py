@@ -3,6 +3,7 @@
 import copy
 
 import pytest
+from fixed_script import line, use_fixed_script
 
 from pipeline.core import edits
 from pipeline.core import storyboard as sb
@@ -10,12 +11,7 @@ from pipeline.core import storyboard as sb
 
 @pytest.fixture
 def board():
-    b = copy.deepcopy(sb.load())
-    for s in b["shots"]:          # the real storyboard may already hold translations (F-09)
-        if s["narration"]:
-            s["narration"].pop("translations", None)
-            s["narration"].pop("translation_source", None)
-    return b
+    return use_fixed_script(copy.deepcopy(sb.load()))   # never the film's current lines (F-09)
 
 
 def test_switching_to_amharic_lists_lines_needing_words(board):
@@ -34,8 +30,7 @@ def test_bad_language_code(board):
 def test_edit_text_and_start(board):
     edits.edit_line(board, "S06", start_s=34)
     edits.edit_line(board, "s05", text="During my first year at Woldia University, conflict broke out.")
-    s06 = next(s for s in board["shots"] if s["id"] == "S06")
-    assert s06["narration"]["start_s"] == 34
+    assert line(board, "S06")["start_s"] == 34
     assert sb.validate(board).ok
 
 
@@ -44,7 +39,7 @@ def test_edit_rejects_empty_text_bad_time_and_silent_shot(board):
         edits.edit_line(board, "S06", text="  ")
     with pytest.raises(edits.EditError, match="between 0 and 85"):
         edits.edit_line(board, "S06", start_s=90)
-    with pytest.raises(edits.EditError, match="no narration"):
+    with pytest.raises(edits.EditError, match="No narration line S02"):
         edits.edit_line(board, "S02", text="x")
 
 
@@ -62,9 +57,10 @@ def test_end_card_must_keep_disclosure(board):
 
 def test_add_line_to_a_shot_without_one(board):
     n = edits.add_line(board, "S09", "I sat up and began to fold it away.")
-    s09 = next(s for s in board["shots"] if s["id"] == "S09")
-    assert n == {"text": "I sat up and began to fold it away.", "start_s": 48.3} and s09["narration"] is n
-    assert sb.validate(board).ok
+    assert n == {"id": "N01", "shot": "S09", "start_s": 48.3, "text": "I sat up and began to fold it away."}
+    assert line(board, "N01") is n and sb.validate(board).ok
+    n2 = edits.add_line(board, "S09", "A second line over the same shot.", start_s=50.5)   # several per shot now
+    assert n2["id"] == "N02" and [l["id"] for l in board["narration"]][-3:] == ["N01", "N02", "S11"]   # kept in time order
 
 
 def test_add_line_with_translation_marks_it_the_authors(board):
@@ -73,7 +69,7 @@ def test_add_line_with_translation_marks_it_the_authors(board):
 
 
 @pytest.mark.parametrize("shot,text,start,msg", [
-    ("S05", "x", None, "already has a line"), ("S14", "x", None, "end card"),
+    ("S05", "x", 25, "already starts at 25"), ("S14", "x", None, "end card"),
     ("S09", "  ", None, "Write the line"), ("S09", "x", 999, "between 0 and"), ("S99", "x", None, "No shot")])
 def test_add_line_refuses_bad_input(board, shot, text, start, msg):
     with pytest.raises(edits.EditError, match=msg):
@@ -82,21 +78,29 @@ def test_add_line_refuses_bad_input(board, shot, text, start, msg):
 
 def test_remove_line_but_never_the_last(board):
     edits.remove_line(board, "S11")
-    assert next(s for s in board["shots"] if s["id"] == "S11")["narration"] is None
+    assert not any(l["id"] == "S11" for l in board["narration"])
     with pytest.raises(edits.EditError, match="no narration"):
         edits.remove_line(board, "S11")
-    for sid in [s["id"] for s in board["shots"] if s["narration"]][:-1]:
-        edits.remove_line(board, sid)
-    last = next(s["id"] for s in board["shots"] if s["narration"])
+    for lid in [l["id"] for l in board["narration"]][:-1]:
+        edits.remove_line(board, lid)
+    last = board["narration"][0]["id"]
     with pytest.raises(edits.EditError, match="last narration line"):
         edits.remove_line(board, last)
 
 
 def test_changing_english_flags_a_machine_translation(board):
-    n = next(s for s in board["shots"] if s["id"] == "S06")["narration"]
+    n = line(board, "S06")
     n["translations"], n["translation_source"] = {"am": "ሀ"}, {"am": "machine: m, 2026-11-25"}
     edits.edit_line(board, "S06", text="That night, we slept in a church.")
     assert "English changed" in n["translation_source"]["am"]
     n["translation_source"]["am"] = "author"
     edits.edit_line(board, "S06", text="That night, we found shelter.")
     assert n["translation_source"]["am"] == "author"                     # the author's own words aren't flagged
+
+
+def test_start_inside_a_silence_is_refused(board):
+    board["narration_rules"] = {"pause_s": 0.6, "silences": [[48, 54]]}
+    with pytest.raises(edits.EditError, match="inside the silence"):
+        edits.add_line(board, "S09", "x", start_s=50)
+    with pytest.raises(edits.EditError, match="inside the silence"):
+        edits.edit_line(board, "S08", start_s=49)

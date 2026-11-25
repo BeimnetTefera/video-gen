@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "The 20 Birr",
-  "language": "am",
+  "language": "en",
   "subtitle_language": "en",
   "duration_target_s": 85,
   "aspect_ratios": [
@@ -101,7 +101,7 @@
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": {
         "voice": "Enceladus",
-        "style": "calm, warm, slow, like someone remembering, not performing",
+        "style": "One adult male narrator: calm, low, warm and slow, like a documentary narrator remembering something personal. Unhurried, with space between sentences. Every sentence ends softly and falls; never an announcer's upward lift. Intimate, not performing.",
         "mock_words_per_second": 2.3,
         "addis": {
           "voices": {
@@ -109,7 +109,7 @@
           }
         }
       },
-      "notes": "English: Gemini TTS (Enceladus). Amharic: Addis AI am-yohanes-calm (male, narration, low-key reflective), chosen 2026-11-25 over am-hamen (female) - see D-84."
+      "notes": "English narration with Gemini TTS, prebuilt voice Enceladus (male), chosen 2026-11-25 after the Amharic Addis AI voices didn't sound natural (FAILURES F-27, EXPERIMENTS E-12). Not a clone of any real person. Lines with … are voiced in segments joined by narration_rules.pause_s."
     },
     "music": {
       "mode": "mock",
@@ -246,16 +246,7 @@
         "direction": "in",
         "zoom": 1.05
       },
-      "narration": {
-        "text": "Some evenings, everything you have fits in one hand.",
-        "start_s": 0.6,
-        "translations": {
-          "am": "አንዳንድ ምሽቶች፣ ያለህ ነገር ሁሉ በአንድ እጅ ይበቃል።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "Ordinary end of the day",
       "seed": 1001,
@@ -277,16 +268,7 @@
         "direction": "in",
         "zoom": 1.06
       },
-      "narration": {
-        "text": "That evening, it was twenty birr. Just enough to get home.",
-        "start_s": 5,
-        "translations": {
-          "am": "በዚያች ምሽት፣ ሃያ ብር ነበር። ወደ ቤት ለመመለስ ያህል ብቻ።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "Establish the 20 birr is all he has",
       "seed": 1002,
@@ -401,16 +383,7 @@
         "direction": "left",
         "zoom": 1.05
       },
-      "narration": {
-        "text": "During my first year at Woldia University, conflict broke out. We had to leave.",
-        "start_s": 24.3,
-        "translations": {
-          "am": "በወልዲያ ዩኒቨርሲቲ የመጀመሪያ ዓመት ተማሪ ሳለሁ፣ ግጭት ተነሳ። መውጣት ነበረብን።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "Leaving the university",
       "seed": 1007,
@@ -432,16 +405,7 @@
         "direction": "in",
         "zoom": 1.05
       },
-      "narration": {
-        "text": "That night, we found shelter in a church.",
-        "start_s": 31,
-        "translations": {
-          "am": "በዚያች ሌሊት፣ በአንድ ቤተ ክርስቲያን ውስጥ መጠለያ አገኘን።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "Shelter at the church",
       "seed": 1008,
@@ -464,16 +428,7 @@
         "direction": "in",
         "zoom": 1.04
       },
-      "narration": {
-        "text": "The following morning, a family welcomed five of us into their home.",
-        "start_s": 37,
-        "translations": {
-          "am": "በማግስቱ ጧት፣ አንድ ቤተሰብ አምስታችንን ወደ ቤቱ ተቀበለን።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "The welcome",
       "seed": 1009,
@@ -495,16 +450,7 @@
         "direction": "in",
         "zoom": 1.04
       },
-      "narration": {
-        "text": "They didn't have much themselves. But they gave us their own sleeping space.",
-        "start_s": 43,
-        "translations": {
-          "am": "ለራሳቸውም ቢሆን ብዙ አልነበራቸውም። ግን የራሳቸውን የመተኛ ቦታ ሰጡን።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "cut",
       "reason": "The gift of the frash",
       "seed": 1010,
@@ -607,16 +553,7 @@
         "direction": "none",
         "zoom": 1.0
       },
-      "narration": {
-        "text": "I never forgot that moment.",
-        "start_s": 59,
-        "translations": {
-          "am": "ያንን ቅጽበት በጭራሽ አልረሳሁትም።"
-        },
-        "translation_source": {
-          "am": "machine: gemini-3.6-flash, 2026-11-25"
-        }
-      },
+      "narration": null,
       "transition_in": "dissolve",
       "reason": "Memory into decision",
       "seed": 1014,
@@ -784,5 +721,87 @@
       "seed": 1020,
       "status": "draft"
     }
-  ]
+  ],
+  "narration": [
+    {
+      "id": "N01",
+      "shot": "S01a",
+      "start_s": 0.0,
+      "text": "Some kindness happens once… and stays with you for a lifetime."
+    },
+    {
+      "id": "N02",
+      "shot": "S01b",
+      "start_s": 5.0,
+      "text": "Twenty birr. Folded once. Just enough for the ride home."
+    },
+    {
+      "id": "N03",
+      "shot": "S02",
+      "start_s": 9.0,
+      "text": "The city was rushing home. So was I."
+    },
+    {
+      "id": "N04",
+      "shot": "S03",
+      "start_s": 16.0,
+      "text": "But some faces won't let you pass. They take you back."
+    },
+    {
+      "id": "N05",
+      "shot": "S05",
+      "start_s": 24.5,
+      "text": "Woldia. My first year of university. Conflict broke out, and we had to leave."
+    },
+    {
+      "id": "N06",
+      "shot": "S06",
+      "start_s": 31.0,
+      "text": "That night, a church gave us shelter."
+    },
+    {
+      "id": "N07",
+      "shot": "S07",
+      "start_s": 37.0,
+      "text": "The next morning, a family opened their door to the five of us."
+    },
+    {
+      "id": "N08",
+      "shot": "S08",
+      "start_s": 42.5,
+      "text": "Three children. Little to spare. And still… they gave us their own mattress."
+    },
+    {
+      "id": "N09",
+      "shot": "S10a",
+      "start_s": 54.0,
+      "text": "So that we could rest… they had slept on the bare floor."
+    },
+    {
+      "id": "N10",
+      "shot": "S12a",
+      "start_s": 61.0,
+      "text": "Years later. Another mother. Three more children. And… twenty birr that was never really mine."
+    },
+    {
+      "id": "N11",
+      "shot": "S13a",
+      "start_s": 70.0,
+      "text": "That night, I walked home. Their floor… my road. The same kindness, still moving forward."
+    }
+  ],
+  "narration_rules": {
+    "pause_s": 0.6,
+    "silences": [
+      [
+        48,
+        54
+      ],
+      [
+        59,
+        61
+      ]
+    ],
+    "min_gap_s": 0.0
+  }
 }

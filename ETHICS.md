@@ -18,7 +18,7 @@ The real family is not depicted. The host family in the film (R4) is invented; t
 
 ## Voice
 
-The narration voice is not a clone of anyone. English narration uses a stock Gemini TTS voice ("Enceladus", chosen by ear, EXPERIMENTS E-02); Amharic narration uses a stock Addis AI catalogue voice (`am-hamen`). Neither is trained on or imitates the author or any real person.
+The narration voice is not a clone of anyone. The film is narrated in English with a stock Gemini TTS voice, **"Enceladus"** (recorded in `storyboard.json` at `providers.narration.params.voice`), directed as one calm adult male documentary narrator. The earlier Amharic version used a stock Addis AI catalogue voice (`am-yohanes-calm`); it was dropped because it did not sound natural (FAILURES F-27). Neither is trained on or imitates the author or any real person.
 
 ## Reference image provenance
 - <!-- ref:R1 --> **R1** (Adult protagonist): `references/R1_adult.jpg`, sha256 `2f852c95730e`, imported by the author. SOURCE AND TERMS: fill in (who made it, which tool, licence). Recorded 2026-11-25.

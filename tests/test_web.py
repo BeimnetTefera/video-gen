@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from fixed_script import line, use_fixed_script
 from fastapi.testclient import TestClient
 
 from pipeline.core import catalog, config, paths
@@ -13,13 +14,9 @@ from pipeline.web import server
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     board = tmp_path / "storyboard.json"
-    data = json.loads(sb.STORYBOARD_PATH.read_text(encoding="utf-8"))
-    data["language"], data["subtitle_language"] = "en", "en"
+    data = use_fixed_script(sb.load(sb.STORYBOARD_PATH))   # never the film's current lines
     for s in data["shots"]:
         s["status"] = "draft"   # the real storyboard moves on; these tests need a fresh one
-        if s["narration"]:
-            s["narration"].pop("translations", None)
-            s["narration"].pop("translation_source", None)
     board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
     for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC", "SHOTS", "TMP"):
@@ -100,10 +97,10 @@ def test_mock_narration_then_subtitles_through_api(client, monkeypatch):
     b["providers"]["narration"]["mode"] = "mock"
     sb.save(b, server.STORYBOARD)
     r = client.post("/api/narration/generate", json={"shot": None, "force": False}).json()
-    lines = [x for x in b["shots"] if x["narration"]]
+    lines = b["narration"]
     assert len(r["lines"]) == len(lines)
     s = client.post("/api/subtitles").json()
-    first = min(x["narration"]["start_s"] for x in lines)          # follows the real storyboard's timing
+    first = min(x["start_s"] for x in lines)
     assert s["srt"].startswith(f"1\n00:00:{int(first):02d},{round(first % 1 * 1000):03d}")
 
 
@@ -127,8 +124,8 @@ def test_language_line_and_endcard_through_api(client):
     assert client.post("/api/narration/line", json={"shot": "S06", "start_s": 34}).json()["ok"]
     assert client.post("/api/narration/line", json={"shot": "S01a", "language": "am", "translation": "ሃያ ብር።"}).json()["ok"]
     b = sb.load(server.STORYBOARD)
-    assert b["language"] == "am" and b["shots"][0]["narration"]["translations"]["am"] == "ሃያ ብር።"
-    assert next(s for s in b["shots"] if s["id"] == "S06")["narration"]["start_s"] == 34
+    assert b["language"] == "am" and line(b, "S01a")["translations"]["am"] == "ሃያ ብር።"
+    assert line(b, "S06")["start_s"] == 34
     bad = client.post("/api/endcard", json={"lines": [{"text": "hi", "start_s": 77, "end_s": 85}]})
     assert bad.status_code == 400 and "disclosure" in bad.json()["error"]
 
@@ -231,9 +228,9 @@ def test_scene_data_has_voice_and_subtitles_relative_to_the_shot(client):
 
 def test_add_and_remove_a_narration_line_through_the_api(client):
     r = client.post("/api/narration/add", json={"shot": "S09", "text": "I sat up and began to fold it away.", "start_s": 48.5})
-    assert r.status_code == 200, r.text
+    assert r.status_code == 200, r.text and "N01" in r.json()["message"]
     st = client.get("/api/state").json()
-    assert any(v["shot_id"] == "S09" for v in st["voice"])
-    assert client.post("/api/narration/add", json={"shot": "S09", "text": "again"}).status_code == 400
-    assert client.post("/api/narration/remove", json={"shot": "S09"}).status_code == 200
-    assert not any(v["shot_id"] == "S09" for v in client.get("/api/state").json()["voice"])
+    assert any(v["id"] == "N01" and v["shot"] == "S09" for v in st["voice"])
+    assert client.post("/api/narration/add", json={"shot": "S09", "text": "again", "start_s": 48.5}).status_code == 400
+    assert client.post("/api/narration/remove", json={"shot": "N01"}).status_code == 200
+    assert not any(v["id"] == "N01" for v in client.get("/api/state").json()["voice"])

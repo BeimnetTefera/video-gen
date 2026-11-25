@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from fixed_script import use_fixed_script
 from PIL import Image
 
 from pipeline.cli import main
@@ -18,7 +19,7 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(sb, "ROOT", tmp_path)
     for name in ("KEYFRAMES", "SHOTS", "TMP", "NARRATION", "SUBTITLES", "FILM", "MUSIC"):
         monkeypatch.setattr(paths, name, tmp_path / "outputs" / name.lower())
-    data = json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))
+    data = use_fixed_script(sb.migrate_narration(json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))))
     for _s in data["shots"]:   # the real project's own picture choices aren't part of these tests
         _s.pop("keyframe_image", None)
         _s.pop("framing", None)
@@ -54,7 +55,7 @@ def test_changing_one_line_regenerates_only_that_line_subtitles_and_the_mix(proj
     assert regenerated(second) == [], regenerated(second)        # second run: all cache hits
 
     data = json.loads((project / "storyboard.json").read_text(encoding="utf-8"))
-    next(s for s in data["shots"] if s["id"] == "S06")["narration"]["text"] = "That night, we slept in a church."
+    next(l for l in data["narration"] if l["id"] == "S06")["text"] = "That night, we slept in a church."
     (project / "storyboard.json").write_text(json.dumps(data), encoding="utf-8")
     capsys.readouterr()
     third = film_run(project, "--report")

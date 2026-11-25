@@ -23,26 +23,13 @@ def outdirs(tmp_path, monkeypatch):
 
 
 # A fixed English script, so these tests don't depend on the film's current words or language (F-09).
-SCRIPT = {"S01a": "Twenty birr.", "S01b": "That was all I had for my journey home.",
-          "S05": "During my first year at Woldia University, conflict broke out. We had to leave.",
-          "S06": "That night, we found shelter in a church.",
-          "S07": "The following morning, a family welcomed five of us into their home.",
-          "S08": "They didn't have much themselves. But they gave us their own sleeping space.",
-          "S11": "I never forgot that moment."}
-
-
-STARTS = {"S01a": 1, "S01b": 5, "S05": 25, "S06": 31, "S07": 37, "S08": 43, "S11": 59}
+from fixed_script import line, use_fixed_script   # noqa: E402
 
 
 @pytest.fixture
 def board():
-    b = copy.deepcopy(sb.load())
+    b = use_fixed_script(copy.deepcopy(sb.load()))
     b["providers"]["narration"]["mode"] = "mock"
-    b["language"], b["subtitle_language"] = "en", "en"
-    b["providers"]["narration"]["params"].pop("addis", None)
-    b["providers"]["narration"]["params"].pop("tempo", None)
-    for s in b["shots"]:     # exactly the original seven lines, at their original times
-        s["narration"] = ({"text": SCRIPT[s["id"]], "start_s": STARTS[s["id"]]} if s["id"] in SCRIPT else None)
     return b
 
 
@@ -67,7 +54,7 @@ def test_second_run_all_cache_hits_and_text_change_regenerates_one(outdirs, boar
     narration.generate(board)
     again, _ = narration.generate(board)
     assert all(m.cache_hit for m in again)
-    board["shots"][8]["narration"]["text"] = "Next morning, a family took five of us in."
+    line(board, "S07")["text"] = "Next morning, a family took five of us in."
     third, _ = narration.generate(board)
     assert [m.item.shot_id for m in third if not m.cache_hit] == ["S07"]
 
@@ -91,7 +78,7 @@ def test_manifest_has_real_durations_and_never_generates(outdirs, board):
 
 
 def test_only_unknown_shot_explains(outdirs, board):
-    with pytest.raises(narration.NarrationError, match="S02 has no narration line"):
+    with pytest.raises(narration.NarrationError, match="No narration line S02"):
         narration.generate(board, only="S02")
 
 
@@ -99,17 +86,17 @@ def test_other_language_needs_author_translation(outdirs, board):
     board["language"] = "am"
     with pytest.raises(narration.NarrationError, match="translate --to am"):   # D-80: points to the draft tool
         narration.generate(board)
-    for s in board["shots"]:
-        if s["narration"]:
-            s["narration"]["translations"] = {"am": "ሃያ ብር"}
+    for l in board["narration"]:
+        l["translations"] = {"am": "ሃያ ብር"}
     made, _ = narration.generate(board)
     assert made[0].item.text == "ሃያ ብር"
 
 
 def test_overrun_warning(outdirs, board, tmp_path, capsys):
-    board["shots"][0]["narration"]["text"] = " ".join(["word"] * 20)   # ~8.7 s, next line at 5 s
-    assert main(["--storyboard", str(board_file(tmp_path, board)), "narration"]) == 0
-    assert "S01a runs" in capsys.readouterr().out
+    line(board, "S01a")["text"] = " ".join(["word"] * 20)   # ~8.7 s, next line at 5 s
+    assert main(["--storyboard", str(board_file(tmp_path, board)), "narration"]) == 1   # timing check fails
+    out = capsys.readouterr().out
+    assert "S01a" in out and "Timing check FAILED" in out and "runs +4.70 s into the next line" in out
 
 
 # --- subtitles ---
@@ -186,7 +173,7 @@ def test_gemini_tts_request_and_reply(outdirs, board, monkeypatch):
     assert url.endswith("/v1beta/interactions") and headers["x-goog-api-key"] == "fake-gemini-key-123456"
     assert body["model"] == "gemini-3.8-flash-tts"
     assert body["input"][0]["content"][0]["text"] == "I never forgot that moment."
-    assert body["input"][0]["content"][0]["annotations"][0]["style"].startswith("calm, warm, slow")
+    assert body["input"][0]["content"][0]["annotations"][0]["style"] == board["providers"]["narration"]["params"]["style"]
     assert body["generation_config"]["speech_config"] == [{"voice": board["providers"]["narration"]["params"]["voice"]}]
     assert "fake-gemini-key-123456" not in runlog.RUNLOG_PATH.read_text(encoding="utf-8")
 

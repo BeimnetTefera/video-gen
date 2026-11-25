@@ -90,8 +90,9 @@ def find_assets(board: dict, shot: dict) -> dict:
     return {
         "keyframe": _current_keyframes(board, shot),
         "clip": _current_clips(board, shot),
-        "narration": (None if not shot["narration"]
-                      else any(paths.NARRATION.glob(f"{sid}_*.wav"))),
+        # the lines that play over this shot: "yes" when each has a voice file
+        "narration": (None if not (mine := [l for l in sb.narration_lines(board) if l["shot"] == sid])
+                      else all(any(paths.NARRATION.glob(f"{l['id']}_*.wav")) for l in mine)),
     }
 
 

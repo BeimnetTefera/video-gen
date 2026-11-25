@@ -30,9 +30,12 @@ class StageResult:
 def _narration(board, path):
     from pipeline.audio import narration
     made, note = narration.generate(board)
-    narration.write_manifest(board)
+    manifest = narration.write_manifest(board)
     fresh = sum(1 for m in made if not m.cache_hit)
-    return f"{fresh} made, {len(made) - fresh} cached" + (f" ({note})" if note else "")
+    _, problems = narration.timing_report(board, manifest)
+    if problems:   # reported as a failed stage; the film still assembles with what exists
+        raise RuntimeError("timing check failed: " + "; ".join(problems))
+    return f"{fresh} made, {len(made) - fresh} cached, timing ok" + (f" ({note})" if note else "")
 
 
 def _subtitles(board, path):

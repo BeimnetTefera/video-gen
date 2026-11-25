@@ -59,7 +59,10 @@ const dis = (key) => (S.busy.has(key) ? " disabled" : "");
 
 // ---------- derived data ----------
 const shot = (id) => S.data.shots.find((s) => s.id === id) || S.data.shots[0];
-const voiceFor = (id) => S.data.voice.find((v) => v.shot_id === id);
+// narration lines are independent of shots: v.id (= v.shot_id) names the line, v.shot the shot it plays over
+const voiceFor = (id) => S.data.voice.find((v) => v.id === id || v.shot_id === id) || S.data.voice.find((v) => v.shot === id);
+const linesFor = (shotId) => S.data.voice.filter((v) => v.shot === shotId);
+const lineSrc = (id) => (S.data.lines.find((l) => l.id === id) || {}).text || "";
 const charById = (id) => S.data.characters.find((c) => c.id === id);
 function progress() {
   const d = S.data;
@@ -159,7 +162,7 @@ function viewTimeline() {
   const sel = shot(S.sel);
   const ticks = [0, 10, 20, 30, 40, 50, 60, 70, total].map((t) => `<span>${mmss(t)}</span>`).join("");
   const script = S.data.voice.map((v) => {
-    const s = shot(v.shot_id);
+    const s = shot(v.shot || v.shot_id);
     const state = v.file ? `<audio controls preload="none" src="${v.url}"></audio>`
                          : `<span class="pill">waiting</span>`;
     return `<div class="script-line ${s.timeline}">
@@ -361,7 +364,7 @@ document.addEventListener("timeupdate", (e) => { if (e.target.classList && e.tar
 
 function inspector() {
   const s = shot(S.sel);
-  const v = voiceFor(s.id);
+  const v = linesFor(s.id)[0];
   const kf = s.keyframes.length ? `<span class="pill approved">keyframe ${s.keyframes.join(" + ")}</span>` : "";
   const refs = s.references.length ? s.references.map((r) => {
     const c = charById(r);
@@ -393,7 +396,7 @@ function viewStory() {
   const rows = S.data.shots.map((s) => `<tr class="clickable${s.id === S.sel ? " sel" : ""}" data-pick="${s.id}">
     <td class="mono">${s.id}</td><td class="mono muted">${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)}</td>
     <td><span class="pill ${s.timeline}">${s.timeline.replace("_", " ")}</span></td><td>${s.method}</td>
-    <td>${esc(s.reason)}</td><td class="muted">${esc(s.narration ? s.narration.text : "")}</td>
+    <td>${esc(s.reason)}</td><td class="muted">${esc(linesFor(s.id).map((v) => lineSrc(v.id)).join(" / "))}</td>
     <td><span class="pill ${s.status}">${s.status}</span></td></tr>`).join("");
   const p = S.proposal;
   let result = "";
@@ -481,14 +484,14 @@ function addisPanel() {
 }
 
 function addLinePanel(lang) {
-  const free = S.data.shots.filter((s) => !s.narration && s.timeline !== "end_card");
+  const free = S.data.shots.filter((s) => s.timeline !== "end_card");
   if (!free.length) return "";
   const langName = S.data.languages[lang] || lang;
   const opts = free.map((s) => `<option value="${s.id}">${s.id} · ${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)} · ${s.timeline} · ${esc(s.reason)}</option>`).join("");
   return `<div class="panel">
     <div class="panel-head"><h2>Add a narration line</h2>
       <button class="btn primary${busy("add-line")}" data-act="add-line"${dis("add-line")}>Add line</button></div>
-    <p class="note">A new line belongs to a shot that has none yet (one line per shot). It starts where you say, by default just after the shot begins; it may run into the next shot. Then draft or type the ${esc(langName)}, voice it, and press <b>Update film</b>. The memory part is your real story: add only what happened.</p>
+    <p class="note">Lines are independent of shot boundaries: pick the shot it mainly plays over and when it starts (default 0.3 s into the shot). A “…” in the text becomes a real pause. Lines may not overlap or fall in the silences (${S.data.narration_rules.silences.map((x) => x.join("–") + " s").join(", ") || "none"}). Then draft or type the ${esc(langName)}, voice it, and press <b>Update film</b>. The memory part is your real story: add only what happened.</p>
     <div class="row" style="align-items:flex-end">
       <label class="f" style="flex:2;min-width:280px">Shot<select id="add-shot">${opts}</select></label>
       <label class="f">Starts at (s)<input type="text" inputmode="decimal" size="6" id="add-start" placeholder="auto"></label>
@@ -506,10 +509,11 @@ function viewSound() {
   const missing = S.data.missing_translations;
   const lines = S.data.voice.map((v) => {
     const tr = (S.data.translations[v.shot_id] || {})[lang] || "";
-    const src = shot(v.shot_id).narration.text;
-    return `<div class="line-edit${shot(v.shot_id).timeline === "memory" ? " memory" : ""}">
+    const src = lineSrc(v.id);
+    const sh = shot(v.shot) || {};
+    return `<div class="line-edit${sh.timeline === "memory" ? " memory" : ""}">
       <div class="line-head">
-        <span class="mono">${v.shot_id}</span>
+        <span class="mono">${v.id}</span><span class="faint mono" title="the shot it plays over">${v.shot}</span>${v.segments > 1 ? `<span class="faint" title="split at … and joined with a ${S.data.narration_rules.pause_s}s pause">${v.segments} parts</span>` : ""}
         <label class="f inline">starts at <input type="text" inputmode="decimal" size="5" id="start-${v.shot_id}" value="${v.start_s}"> s</label>
         <span class="muted">${v.duration_s ? `${v.duration_s.toFixed(1)} s spoken` : "not voiced yet"}</span>
         ${v.overruns_s ? `<span class="pill needs_redo">runs ${v.overruns_s}s into the next line</span>` : ""}
@@ -528,7 +532,7 @@ function viewSound() {
         ${lang !== "en" ? `<button class="btn small${busy("tr-" + v.shot_id)}" data-act="tr-line" data-id="${v.shot_id}"${dis("tr-" + v.shot_id)} title="AI draft of this line only, from the English above (save the English first)">Draft ${esc((S.data.languages[lang] || lang).split(" ")[0])}</button>` : ""}
         <span class="spacer"></span>
         <button class="btn small${busy("rm-" + v.shot_id)}" data-act="rm-line" data-id="${v.shot_id}"${dis("rm-" + v.shot_id)}>Remove line</button>
-        ${shot(v.shot_id).timeline === "memory" ? `<span class="faint" style="font-size:12px">Memory line: your real words, only you change them.</span>` : ""}
+        ${sh.timeline === "memory" ? `<span class="faint" style="font-size:12px">Memory line: your real words, only you change them.</span>` : ""}
       </div></div>`;
   }).join("");
   const radio = Object.entries(S.data.radio_cut).map(([r, url]) => `<div class="field" style="flex:${r === "16:9" ? 2 : 1} 1 240px">

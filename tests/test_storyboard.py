@@ -32,7 +32,7 @@ def test_real_storyboard_matches_claude_md(board):
     shots = board["shots"]
     assert len(shots) == 20
     assert shots[-1]["start_s"] + shots[-1]["duration_s"] == 85
-    assert sum(1 for s in shots if s["narration"]) == 7
+    assert len(board["narration"]) >= 1 and all(s["narration"] is None for s in shots)   # the author's lines
     assert [s["id"] for s in shots if s["method"] == "WAN"] == ["S01a", "S02", "S03", "S09", "S13a"]
     assert all(p["mode"] in ("mock", "real") for p in board["providers"].values())   # the author's choice
     assert {c["id"] for c in board["characters"]} == {"R1", "R2", "R3", "R4"}

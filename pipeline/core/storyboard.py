@@ -78,10 +78,40 @@ def load_schema() -> dict:
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
+DEFAULT_PAUSE_S = 0.6
+
+
+def migrate_narration(data: dict) -> dict:
+    """Older storyboards kept one line inside each shot. Move them to the top-level `narration`
+    list (id = the shot id, so their voice files keep their names). Idempotent."""
+    if "narration" not in data:
+        lines = []
+        for s in data.get("shots", []):
+            n = s.get("narration")
+            if n:
+                lines.append({"id": s["id"], "shot": s["id"], **{k: v for k, v in n.items()}})
+            if "narration" in s:
+                s["narration"] = None
+        data["narration"] = sorted(lines, key=lambda l: l["start_s"])
+    return data
+
+
+def narration_lines(data: dict) -> list[dict]:
+    """The narration lines in time order (the dicts themselves, so edits apply)."""
+    migrate_narration(data)
+    return sorted(data["narration"], key=lambda l: l["start_s"])
+
+
+def narration_rules(data: dict) -> dict:
+    r = data.get("narration_rules") or {}
+    return {"pause_s": float(r.get("pause_s", DEFAULT_PAUSE_S)), "silences": [tuple(x) for x in r.get("silences", [])],
+            "min_gap_s": float(r.get("min_gap_s", 0.0))}
+
+
 def load(path: Path | None = None) -> dict:
     """Read and validate the storyboard. Raises StoryboardError if it fails."""
     path = Path(path or STORYBOARD_PATH)
-    data = read_json(path)
+    data = migrate_narration(read_json(path))
     report = validate(data)
     if not report.ok:
         raise StoryboardError(path, report)
@@ -173,8 +203,34 @@ def film_issues(data: dict) -> Report:
         if s["method"] != "WAN" and s["motion_prompt"]:
             r.warnings.append(Issue(f"{tag}.motion_prompt", "only WAN shots use a motion prompt; it will be ignored"))
         n = s["narration"]
+        if n and "narration" in data:
+            r.errors.append(Issue(f"{tag}.narration", "narration lives in the top-level `narration` list; "
+                                                      "set this to null"))
         if n and not 0 <= n["start_s"] < total:
             r.errors.append(Issue(f"{tag}.narration.start_s", f"{n['start_s']:g} is outside the film (0-{total:g} s)"))
+
+    # Narration lines: unique ids, real shots, inside the film, in order, never starting in a silence
+    if "narration" in data:
+        ids = {s["id"] for s in shots}
+        rules = narration_rules(data)
+        seen: set[str] = set()
+        prev = None
+        for i, line in enumerate(data["narration"]):
+            where = f"narration[{i}] ({line['id']})"
+            if line["id"] in seen:
+                r.errors.append(Issue(where, f"duplicate id {line['id']}"))
+            seen.add(line["id"])
+            if line["shot"] not in ids:
+                r.errors.append(Issue(f"{where}.shot", f"{line['shot']} is not a shot"))
+            if not 0 <= line["start_s"] < total:
+                r.errors.append(Issue(f"{where}.start_s", f"{line['start_s']:g} is outside the film (0-{total:g} s)"))
+            if prev is not None and line["start_s"] <= prev:
+                r.errors.append(Issue(f"{where}.start_s", f"{line['start_s']:g} must be after the previous line "
+                                                         f"({prev:g}); keep lines in time order"))
+            prev = line["start_s"]
+            for a, b in rules["silences"]:
+                if a <= line["start_s"] < b:
+                    r.errors.append(Issue(f"{where}.start_s", f"{line['start_s']:g} is inside the silence {a:g}-{b:g} s"))
 
     # Music cues: inside the film, in order, not overlapping
     prev_end = 0.0
@@ -215,7 +271,7 @@ def validate(data: dict) -> Report:
 def summary(data: dict) -> str:
     shots = data["shots"]
     total = shots[-1]["start_s"] + shots[-1]["duration_s"]
-    lines = sum(1 for s in shots if s["narration"])
+    lines = len(data["narration"]) if "narration" in data else sum(1 for s in shots if s["narration"])
     modes = " ".join(f"{k}={v['mode']}" for k, v in data["providers"].items())
     return (f"{len(shots)} shots · {total:g} s · {lines} narration lines · "
             f"{len(data['characters'])} characters · language {data['language']}\n"
@@ -264,4 +320,16 @@ def cmd_validate(args) -> int:
     print(f"{path.name} is valid · {summary(data)}")
     for w in validate(data).warnings:
         print(f"  warning: {w}")
+    # With voice files made, check the REAL durations too: no overlaps, nothing in a silence.
+    from pipeline.audio import narration
+    try:
+        manifest = narration.write_manifest(data)
+    except Exception:  # noqa: BLE001 - no narration yet / mock: the static checks above are all there is
+        return 0
+    if any(l["file"] for l in manifest["lines"]):
+        rows, problems = narration.timing_report(data, manifest)
+        print(narration.timing_table(rows))
+        if problems:
+            print("Narration timing FAILED:\n  " + "\n  ".join(problems))
+            return 1
     return 0

@@ -21,6 +21,7 @@ import re
 from datetime import date
 
 from pipeline.core import providers as registry
+from pipeline.core import storyboard as sb
 from pipeline.director.providers import Conversation
 
 LANGUAGE_NAMES = {"am": "Amharic", "om": "Afaan Oromo", "ti": "Tigrinya", "en": "English"}
@@ -46,17 +47,18 @@ class TranslateError(Exception):
 def lines_to_translate(board: dict, lang: str, force: bool = False, only: str | None = None) -> list[dict]:
     """Lines without a translation, or whose machine translation is of English that has since changed.
     With `only`, just that shot's line (redone even if it has one)."""
+    lines = sb.narration_lines(board)
     if only:
-        shot = next((s for s in board["shots"] if s["id"].lower() == only.lower() and s["narration"]), None)
-        if not shot:
-            raise TranslateError(f"{only} has no narration line.")
-        return [shot]
+        line = next((l for l in lines if l["id"].lower() == only.lower()), None)
+        if not line:
+            raise TranslateError(f"No narration line {only}.")
+        return [line]
 
     def needs(n: dict) -> bool:
         has = (n.get("translations") or {}).get(lang, "").strip()
         stale = "English changed" in (n.get("translation_source") or {}).get(lang, "")
         return force or not has or stale
-    return [s for s in board["shots"] if s["narration"] and needs(s["narration"])]
+    return [l for l in lines if needs(l)]
 
 
 def _parse(text: str) -> dict[str, str]:
@@ -84,13 +86,14 @@ def translate(board: dict, lang: str, force: bool = False, only: str | None = No
                              + " Or type the lines yourself on the Sound page.")
     name = LANGUAGE_NAMES.get(lang, lang)
     convo = Conversation(SYSTEM.format(name=name, script=SCRIPT.get(lang, "its usual script")))
-    script = "\n".join(f"{s['id']} (at {s['narration']['start_s']} s): {s['narration']['text']}" for s in shots)
+    script = "\n".join(f"{s['id']} (at {s['start_s']} s): {s['text']}" for s in shots)
     ask = f"Translate these narration lines into {name}:\n\n{script}"
-    if len(shots) < sum(1 for s in board["shots"] if s["narration"]):
+    all_lines = sb.narration_lines(board)
+    if len(shots) < len(all_lines):
         # translating part of the script: show the whole film's narration so the voice stays consistent
-        whole = "\n".join(f"{s['id']}: {s['narration']['text']}" + (
-            f"  [{name}: {s['narration']['translations'][lang]}]" if (s['narration'].get('translations') or {}).get(lang) else "")
-            for s in board["shots"] if s["narration"])
+        whole = "\n".join(f"{s['id']}: {s['text']}" + (
+            f"  [{name}: {s['translations'][lang]}]" if (s.get('translations') or {}).get(lang) else "")
+            for s in all_lines)
         ask += f"\n\nFor context only (do not return these), the whole narration:\n{whole}"
     convo.turns.append(("user", ask))
     # A busy model (HTTP 503) is common on the free tier: fall back to the next model in
@@ -114,9 +117,8 @@ def translate(board: dict, lang: str, force: bool = False, only: str | None = No
     if missing:
         raise TranslateError(f"The model skipped {', '.join(missing)}; nothing was saved. Try again.")
     source = f"machine: {used}, {date.today().isoformat()}"
-    for s in shots:
-        n = s["narration"]
-        n.setdefault("translations", {})[lang] = got[s["id"]]
+    for n in shots:
+        n.setdefault("translations", {})[lang] = got[n["id"]]
         n.setdefault("translation_source", {})[lang] = source
     return {s["id"]: got[s["id"]] for s in shots}, source
 
@@ -139,7 +141,7 @@ def cmd_translate(args) -> int:
         return 0
     sb.save(board, Path(args.storyboard))
     for sid, text in done.items():
-        eng = next(s for s in board["shots"] if s["id"] == sid)["narration"]["text"]
+        eng = next(l for l in sb.narration_lines(board) if l["id"] == sid)["text"]
         print(f"{sid:5} {text}\n      ({eng})")
     print(f"\nSaved as a draft ({source}). Check the words on the Sound page, then: "
           f"python -m pipeline narration")

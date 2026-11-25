@@ -45,12 +45,13 @@ def _walk(old: Any, new: Any, path: str, out: list[Change], memory: bool) -> Non
         out.append(Change(path, old, new, memory))
 
 
-def _by_id(old_list: list, new_list: list, prefix: str, out: list[Change], is_shot: bool) -> None:
+def _by_id(old_list: list, new_list: list, prefix: str, out: list[Change], is_shot: bool,
+           memory_shots: set | None = None) -> None:
     old_map = {x["id"]: x for x in old_list}
     new_map = {x["id"]: x for x in new_list}
     for i in list(old_map) + [i for i in new_map if i not in old_map]:
         o, n = old_map.get(i, _MISSING), new_map.get(i, _MISSING)
-        mem = is_shot and any(x is not _MISSING and x.get("timeline") == "memory" for x in (o, n))
+        mem = (is_shot and any(x is not _MISSING and x.get("timeline") == "memory" for x in (o, n))) or             bool(memory_shots and any(x is not _MISSING and x.get("shot") in memory_shots for x in (o, n)))
         label = f"{prefix}{i}"
         if o is _MISSING or n is _MISSING:
             out.append(Change(label, o, n, mem))
@@ -68,6 +69,11 @@ def diff(old: dict, new: dict) -> list[Change]:
         o, n = old.get(key, _MISSING), new.get(key, _MISSING)
         if key == "shots" and isinstance(o, list) and isinstance(n, list):
             _by_id(o, n, "", out, is_shot=True)
+        elif key == "narration" and isinstance(o, list) and isinstance(n, list):
+            # lines over memory shots tell the real story: flag them like memory shots
+            memory = {s["id"] for s in (old.get("shots") or []) + (new.get("shots") or [])
+                      if s.get("timeline") == "memory"}
+            _by_id(o, n, "narration.", out, is_shot=False, memory_shots=memory)
         elif key == "characters" and isinstance(o, list) and isinstance(n, list):
             _by_id(o, n, "characters.", out, is_shot=False)
         else:
