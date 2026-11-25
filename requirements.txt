@@ -9,3 +9,5 @@ uvicorn>=0.30         # runs the Studio web app (app.py)
 httpx>=0.27           # tests: FastAPI TestClient
 python-multipart>=0.0.9  # Studio: uploading an imported music track
 gradio_client>=1.3    # Studio: ACE-Step on the Hugging Face Space
+kaggle>=2.2           # GPU notebooks on the user's Kaggle account (pipeline/core/kaggle_runner.py)
+six>=1.16             # needed by kaggle 2.2.5 but not declared by it

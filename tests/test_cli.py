@@ -14,6 +14,7 @@ PLANNED = {
     "direct", "characters", "narration", "subtitles", "radio-cut", "music",
     "merge-kaggle", "keyframes", "shots", "assemble", "film",
     "studio",   # the web app, brought forward from step 13
+    "kaggle",   # GPU notebooks on the user's Kaggle account (pipeline/core/kaggle_runner.py)
 }
 
 

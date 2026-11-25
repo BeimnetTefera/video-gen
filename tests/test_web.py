@@ -166,3 +166,11 @@ def test_state_reports_clip_source_per_ratio(client):
     assert all(c["source"] in ("wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
     end = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S14")
     assert end["clip_info"] == {}
+
+
+def test_kaggle_without_key_says_where_to_get_one(client, monkeypatch):
+    for n in ("KAGGLE_USERNAME", "KAGGLE_KEY", "KAGGLE_API_TOKEN"):
+        monkeypatch.delenv(n, raising=False)
+    r = client.post("/api/kaggle/wan/send")
+    assert r.status_code == 400 and "kaggle" in r.json()["error"].lower()
+    assert client.post("/api/kaggle/nope/send").status_code == 400

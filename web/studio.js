@@ -367,7 +367,9 @@ function viewScenes() {
       <span class="spacer"></span><span class="pill ${s.status}">${s.status}</span></div></div></button>`).join("");
   return `<div class="panel-head"><p class="note" style="margin:0">Each shot gets a 9:16 and a 16:9 keyframe, conditioned on its characters' images. Approved shots are kept. Moving shots arrive in step 9.</p>
     <span class="spacer"></span><button class="btn primary${busy("kf-all")}" data-act="gen-kf-all"${dis("kf-all")}>Generate missing keyframes</button>
-    <button class="btn${busy("clip-all")}" data-act="render-clips"${dis("clip-all")}>Render clips</button></div>
+    <button class="btn${busy("clip-all")}" data-act="render-clips"${dis("clip-all")}>Render clips</button>
+    <button class="btn${busy("kg-wan-send")}" data-act="kaggle" data-job="wan" data-action="send"${dis("kg-wan-send")} title="Wan 2.2 image-to-video for the 5 WAN shots, on your Kaggle account's free GPU">Make Wan clips on Kaggle</button>
+    <button class="btn${busy("kg-wan-check")}" data-act="kaggle" data-job="wan" data-action="check"${dis("kg-wan-check")}>Check Kaggle</button></div>
     <div class="grid">${cards}</div>`;
 }
 
@@ -386,7 +388,10 @@ function viewMusic() {
         <label class="f">Seed<input type="text" inputmode="numeric" id="hf-seed" size="7" value="${7101 + m.tracks.filter((t) => t.source === "hf").length}"></label>
         <button class="btn primary${busy("hf")}" data-act="hf-gen"${dis("hf")}>Generate</button>
       </div>`,
-    kaggle: `<ol class="note" style="margin:0;padding-left:18px;line-height:1.8">
+    kaggle: `<div class="row"><button class="btn primary${busy("kg-music-send")}" data-act="kaggle" data-job="music" data-action="send"${dis("kg-music-send")}>Run on my Kaggle (free GPU)</button>
+        <button class="btn${busy("kg-music-check")}" data-act="kaggle" data-job="music" data-action="check"${dis("kg-music-check")}>Check Kaggle</button>
+        <span class="muted" style="font-size:12px">Uses your Kaggle key from Setup. Or do it by hand:</span></div>
+      <ol class="note" style="margin:0;padding-left:18px;line-height:1.8">
         <li>On kaggle.com, import <span class="mono">notebooks/ace_step_music.ipynb</span> (File › Import notebook).</li>
         <li>Settings: accelerator <b>GPU T4</b>, internet <b>on</b>. Add your <span class="mono">storyboard.json</span> as a dataset.</li>
         <li>Run all (about 10 minutes the first time). Download <span class="mono">twenty_birr_music.zip</span>.</li>
@@ -525,6 +530,11 @@ const actions = {
     const s = shot(el.dataset.id);
     if (s.keyframes.length && !confirm(`Remake both keyframes for ${s.id}? It uses image quota.`)) return;
     return run("kf-" + s.id, () => api("POST", "/api/keyframes/generate", { shot: s.id, force: s.keyframes.length > 0 }), { done: (r) => r.message });
+  },
+  kaggle: (el) => {
+    const { job, action } = el.dataset;
+    if (action === "send" && !confirm(`Start the ${job === "wan" ? "Wan video" : "music"} notebook on your Kaggle account? It uses your free weekly GPU hours.`)) return;
+    return run(`kg-${job}-${action}`, () => api("POST", `/api/kaggle/${job}/${action}`), { done: (r) => r.message });
   },
   film: () => run("film", () => api("POST", "/api/film/assemble", { everything: false }), { done: (r) => r.message }),
   "film-all": () => {

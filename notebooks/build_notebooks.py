@@ -221,8 +221,10 @@ from pathlib import Path
 found = glob.glob('/kaggle/input/**/storyboard.json', recursive=True)
 assert found, 'Attach the dataset made from outputs/tmp/wan_input.zip'
 board = json.load(open(found[0], encoding='utf-8'))
-kf_manifest = glob.glob('/kaggle/input/**/keyframes/manifest.json', recursive=True)
-assert kf_manifest, 'keyframes/manifest.json missing from the dataset'
+# manual upload: keyframes/manifest.json; uploaded by `python -m pipeline kaggle`: keyframes_manifest.json
+kf_manifest = (glob.glob('/kaggle/input/**/keyframes/manifest.json', recursive=True)
+               or glob.glob('/kaggle/input/**/keyframes_manifest.json', recursive=True))
+assert kf_manifest, 'keyframe manifest missing from the dataset'
 KF_DIR = Path(kf_manifest[0]).parent
 manifest = json.load(open(kf_manifest[0], encoding='utf-8'))
 print(board['title'], '| keyframes in', KF_DIR)

@@ -67,6 +67,13 @@ def _shots_args(p: argparse.ArgumentParser) -> None:
                    help="zip storyboard + WAN keyframes for notebooks/wan_shots.ipynb, then stop")
 
 
+def _kaggle_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("action", choices=["send", "check", "fetch", "run"],
+                   help="send: upload + start; check: status (merges when done); fetch: download + merge; "
+                        "run: send and wait")
+    p.add_argument("job", choices=["wan", "music"], help="wan: moving shots; music: score candidates")
+
+
 def _merge_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("path", help="folder of outputs downloaded from Kaggle")
 
@@ -121,6 +128,8 @@ COMMANDS: list[Command] = [
             handler="pipeline.audio.radio_cut:cmd_radio_cut"),
     Command("music", "make or choose the score", "audio", "7", add_args=_music_args,
             handler="pipeline.audio.music:cmd_music"),
+    Command("kaggle", "run a GPU notebook on your Kaggle account: send, check, fetch, run", "core", "9",
+            add_args=_kaggle_args, handler="pipeline.core.kaggle_runner:cmd_kaggle"),
     Command("merge-kaggle", "bring in clips, music and logs downloaded from Kaggle", "core", "7",
             add_args=_merge_args, handler="pipeline.core.merge:cmd_merge_kaggle"),
     # Scenes

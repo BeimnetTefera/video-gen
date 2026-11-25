@@ -442,6 +442,33 @@ def create_app() -> FastAPI:
             save(b)
         return {"ok": True, "message": "End card saved."}
 
+    @app.post("/api/kaggle/{job}/{action}")
+    def kaggle_job(job: str, action: str) -> dict:
+        """send: upload inputs and start the notebook (returns at once). check: status; merges when done."""
+        from pipeline.core import kaggle_runner as kr
+        if job not in kr.JOBS or action not in ("send", "check"):
+            raise UserError("Unknown Kaggle job or action")
+        try:
+            with _job:
+                b = board()
+                if action == "send":
+                    kid = kr.push(job, b, STORYBOARD)
+                    return {"ok": True, "message": f"Started on Kaggle (GPU T4 x2): https://www.kaggle.com/code/{kid}\n"
+                                                   "It runs for a while (about an hour for the Wan clips). "
+                                                   "Press 'Check Kaggle' later; results are merged automatically."}
+                c = kr.check(job)
+                if job == "music":
+                    music.write_manifest(b)
+                if c.merged is not None:
+                    tail = (" Now press 'Render clips' (Scenes) to use them." if job == "wan"
+                            else " Choose one on this page.")
+                    return {"ok": True, "message": f"Kaggle: {c.status}. Merged {len(c.merged['copied'])} "
+                                                   f"file(s).{tail}"}
+                hint = {"error": " The notebook failed; open it on kaggle.com to see the error."}.get(c.status, "")
+                return {"ok": True, "message": f"Kaggle: {c.status}.{hint}"}
+        except kr.KaggleError as e:
+            raise UserError(str(e)) from e
+
     @app.post("/api/merge")
     def merge_kaggle(path: str = Body(..., embed=True)) -> dict:
         with _job:

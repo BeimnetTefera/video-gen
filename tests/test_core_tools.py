@@ -41,7 +41,7 @@ def test_missing_tool_is_none(monkeypatch):
 
 def test_optional_provider_without_key_is_not_a_failure():
     rows = setup.key_rows()
-    hf = next(r for r in rows if r["optional"])
+    hf = next(r for r in rows if r["optional"] and "HF_TOKEN" in r["found"])
     table = setup.format_table(rows)
     assert "optional, not set" in table
     assert "huggingface.co/settings/tokens" not in table.split("To unlock real mode:")[-1]
