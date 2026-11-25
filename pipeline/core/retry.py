@@ -30,7 +30,7 @@ def with_retries(
     factor: float = 2.0,
     jitter: float = 0.1,
     on_failure: Callable[[int, Exception, float | None], None] | None = None,
-    sleep: Callable[[float], None] = time.sleep,
+    sleep: Callable[[float], None] | None = None,
 ) -> T:
     """Call fn() until it succeeds or attempts run out.
 
@@ -51,5 +51,5 @@ def with_retries(
                 on_failure(attempt, e, wait)
             if last:
                 raise
-            sleep(wait)
+            (sleep or time.sleep)(wait)   # looked up at call time, so tests can patch it
     raise AssertionError("unreachable")

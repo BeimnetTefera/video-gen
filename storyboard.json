@@ -49,21 +49,21 @@
 
   "providers": {
     "director": {
-      "mode": "mock",
-      "model": "gemini-2.5-flash",
+      "mode": "real",
+      "model": "gemini-3.8-flash",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": { "temperature": 0.4 },
-      "notes": "Verify current model id in step 4."
+      "notes": "gemini-2.5-flash is deprecated (docs checked 2026-11-25); see FAILURES F-04."
     },
     "characters": {
-      "mode": "mock",
+      "mode": "real",
       "model": "@cf/black-forest-labs/flux-1-schnell",
       "endpoint": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/",
       "params": { "steps": 4 },
       "notes": "Check whether FLUX.2 klein is available on Workers AI in step 5."
     },
     "narration": {
-      "mode": "mock",
+      "mode": "real",
       "model": "gemini-2.5-flash-preview-tts",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": {
@@ -71,7 +71,7 @@
         "style": "calm, warm, slow, like someone remembering, not performing",
         "mock_words_per_second": 2.3
       },
-      "notes": "Verify model id, voice list and language support in step 6."
+      "notes": "Docs on 2026-11-25 list gemini-3.8-flash-tts as current; verify voices and language support in step 6."
     },
     "music": {
       "mode": "mock",

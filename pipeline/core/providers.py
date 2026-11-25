@@ -9,12 +9,11 @@ mock and says which key would unlock it. The film always assembles.
 
 from __future__ import annotations
 
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from pipeline.core import catalog, config
+from pipeline.core import catalog, config, tools
 
 STAGES = ["director", "characters", "narration", "music", "keyframes", "motion", "mixer"]
 
@@ -61,7 +60,7 @@ def missing_requirement(stage: str, env_path: Path | None = None) -> str | None:
     test = prov.get("test") or {}
     if "local_command" in test:
         exe = test["local_command"][0]
-        if not shutil.which(exe):
+        if not tools.which(exe):
             return (f"{stage} is set to real, but {prov['name']} isn't installed. "
                     f"Running in mock mode. Install: {prov['how_to'][0]}")
         return None

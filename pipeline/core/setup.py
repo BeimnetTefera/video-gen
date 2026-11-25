@@ -100,6 +100,8 @@ def _found_cell(row: dict) -> str:
 
 def _test_cell(row: dict) -> str:
     t = row["test"]
+    if row["optional"] and row["found"] and not any(row["found"].values()):
+        return "optional, not set"
     if t is None:
         return "-"
     return ("pass: " if t.ok else "FAIL: ") + t.message
@@ -117,7 +119,8 @@ def format_table(rows: list[dict]) -> str:
         if i == 0:
             lines.append("  ".join("-" * w for w in widths) + "  " + "-" * 4)
 
-    todo = [r for r in rows if (not all(r["found"].values()) and r["found"]) or (r["test"] and not r["test"].ok)]
+    todo = [r for r in rows if not r["optional"] and
+            ((r["found"] and not all(r["found"].values())) or (r["test"] and not r["test"].ok))]
     if todo:
         lines.append("")
         lines.append("To unlock real mode:")

@@ -8,7 +8,6 @@ provider's cheap test call, and checks that every link still resolves.
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from dataclasses import dataclass
 from datetime import date
@@ -17,6 +16,7 @@ from pathlib import Path
 import requests
 
 from pipeline import ROOT
+from pipeline.core import tools
 
 CATALOG_PATH = ROOT / "providers_catalog.json"
 TIMEOUT_S = 15
@@ -75,10 +75,12 @@ def run_test(provider: dict, values: dict[str, str]) -> TestResult:
 
     if "local_command" in test:
         exe = test["local_command"][0]
-        if not shutil.which(exe):
+        path = tools.which(exe)
+        if not path:
             return TestResult(False, f"{exe} is not installed or not on PATH")
         try:
-            out = subprocess.run(test["local_command"], capture_output=True, text=True, timeout=TIMEOUT_S)
+            out = subprocess.run([path, *test["local_command"][1:]], capture_output=True, text=True,
+                                 timeout=TIMEOUT_S)
         except (OSError, subprocess.TimeoutExpired) as e:
             return TestResult(False, f"{exe} failed to run: {type(e).__name__}")
         first = (out.stdout or "").splitlines()[0] if out.stdout else ""

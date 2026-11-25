@@ -169,3 +169,45 @@ The 20 Birr studio turns one storyboard file into a finished short film.
 
 - **Chose:** `keys --check-links` GETs every catalog URL and stores the status code and date in the catalog. Sites that block bots are recorded as such, not as broken.
 - **Why:** the challenge asks that setup instructions work. Recording the check makes "all links resolved on date X" a fact in the repo, not a claim.
+
+## D-29 The Director proposes; the human decides
+
+- **Chose:** every Director run follows the same path: ask the model, parse, validate against the schema and film rules, show a diff, save only on an exact `yes`. The old version always goes to history first.
+- **Considered:** letting the agent write `storyboard.json` directly.
+- **Why:** the storyboard drives every paid or quota-limited call after it. An AI edit that breaks timing or adds an invented fact to a real memory must be impossible to apply by accident. Typing `yes` is a small cost for that guarantee.
+
+## D-30 Story integrity is enforced in three layers
+
+- **Chose:** (1) the system prompt forbids adding facts to `memory` shots and tells the model to ask instead, with a `questions` field in the reply format; (2) the diff flags every change to a memory shot with "check no facts were added"; (3) the human approves.
+- **Why:** a prompt alone can't guarantee a model won't invent details. The author's real story is the one thing in the film that must not be fabricated, so the code makes those changes impossible to miss, and the model has a legitimate way to say "I need more information" instead of guessing.
+
+## D-31 A readable diff that matches shots by id
+
+- **Chose:** the diff compares shots and characters by `id`, prints `~ S07.narration.text` with was/now values, and reports added or removed shots and reordering separately.
+- **Considered:** a plain text diff of the JSON.
+- **Why:** a text diff turns one inserted shot into twenty changed blocks. Matching by id shows what a director would say: "you added S02b".
+
+## D-32 One repair attempt when the model's reply is invalid
+
+- **Chose:** if the reply isn't valid JSON or fails validation, the exact problems are sent back once in the same conversation. If the second reply also fails, nothing is saved and the problems are shown.
+- **Why:** most model formatting slips are fixed by showing the error, but unlimited loops burn free-tier quota. One retry is the cheap middle ground.
+
+## D-33 Gemini over plain REST, JSON mode on
+
+- **Chose:** `requests` to `models/{model}:generateContent` with `responseMimeType: application/json`, the key in the `x-goog-api-key` header, and the model id and temperature taken from `storyboard.json`. 400/401/403/404 are permanent (no retry); 429/5xx and network errors are retried with backoff. Every attempt is logged.
+- **Considered:** the `google-genai` SDK.
+- **Why:** one fewer dependency on brand-new Python 3.14, a request we can fully see and test, and the same header-auth pattern as the key test in step 3b. JSON mode makes the model return parseable output far more reliably.
+
+## Pending: real-mode check of the Director
+
+The real Gemini path is covered by tests with a faked API (diff, yes/no, repair, retries, bad key). It has not yet run against the live API, because no key is set on this machine. Keys will be added through the Studio UI later. The first live `direct --edit` should be logged in EXPERIMENTS.md.
+
+## D-34 Find local tools robustly instead of trusting PATH
+
+- **Chose:** one helper, `tools.which()`, used for FFmpeg everywhere: explicit `FFMPEG_BINARY` override, then PATH, then on Windows the registry's saved PATH and winget's install folder.
+- **Why:** "installed but not found" is the most common Windows setup failure (see F-05), and it would otherwise block the whole mixer. The override also lets anyone point the studio at a specific FFmpeg build.
+
+## D-35 Optional providers never show as failures
+
+- **Chose:** an optional provider with no key shows "optional, not set" and isn't listed under "To unlock real mode".
+- **Why:** a red FAIL on something the user doesn't need teaches them to ignore red FAILs.

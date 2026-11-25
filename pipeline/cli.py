@@ -96,7 +96,7 @@ COMMANDS: list[Command] = [
     Command("costs", "write COSTS.md from runs.jsonl", "core", "11"),
     # Director
     Command("direct", "story agent: edit the storyboard or draft a new one", "director", "4",
-            add_args=_direct_args),
+            add_args=_direct_args, handler="pipeline.director.direct:cmd_direct"),
     # Characters
     Command("characters", "import or generate character reference sheets", "characters", "5",
             add_args=_characters_args),
