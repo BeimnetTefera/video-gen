@@ -4,3 +4,6 @@ python-dotenv>=1.0    # step 3: load the user's own keys from .env
 pytest>=8.3           # tests for every step
 requests>=2.32        # step 3b: key test calls; later the Cloudflare and Gemini APIs
 pillow>=11.0          # step 5: mock placeholder images, convert API output to PNG
+fastapi>=0.115        # Studio web app (pipeline/web/server.py)
+uvicorn>=0.30         # runs the Studio web app (app.py)
+httpx>=0.27           # tests: FastAPI TestClient

@@ -118,6 +118,9 @@ COMMANDS: list[Command] = [
     Command("assemble", "edit the final film in both aspect ratios", "mixer", "10"),
     Command("film", "run every stage in order, from validate to assemble", "mixer", "10",
             add_args=_film_args),
+    # Studio
+    Command("studio", "open the Studio web app at http://127.0.0.1:7860", "core", "13",
+            handler="pipeline.cli:cmd_studio"),
 ]
 
 
@@ -160,6 +163,12 @@ def build_parser() -> argparse.ArgumentParser:
             cmd.add_args(p)
         p.set_defaults(cmd=cmd)
     return parser
+
+
+def cmd_studio(_args) -> int:
+    import app
+    app.main()
+    return 0
 
 
 def _utf8_output() -> None:

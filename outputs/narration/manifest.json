@@ -23,11 +23,11 @@
     {
       "shot_id": "S05",
       "start_s": 25,
-      "duration_s": null,
-      "end_s": null,
+      "duration_s": 8.09,
+      "end_s": 33.09,
       "text": "During my first year at Woldia University, conflict broke out. We had to leave.",
-      "file": null,
-      "overruns_s": 0.0
+      "file": "S05_66f809e25d20.wav",
+      "overruns_s": 2.09
     },
     {
       "shot_id": "S06",

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 20 Birr Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">20</div>
+      <div><div class="brand-name">20 Birr Studio</div><div class="brand-sub" id="brand-sub">loading…</div></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Studio sections"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <div class="workspace">
+      <section class="view" id="view" aria-live="polite"></section>
+      <aside class="inspector" id="inspector" aria-label="Selected shot"></aside>
+    </div>
+    <footer class="dock" id="dock" aria-label="Timeline"></footer>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status"></div>
+<script type="module" src="/static/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+"""Studio web app: API behaviour and safety. Uses a copy of the storyboard and temp outputs."""
+
+import shutil
+
+import pytest
+from fastapi.testclient import TestClient
+
+from pipeline.core import catalog, config, paths
+from pipeline.core import storyboard as sb
+from pipeline.web import server
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    board = tmp_path / "storyboard.json"
+    shutil.copy(sb.STORYBOARD_PATH, board)
+    monkeypatch.setattr(server, "STORYBOARD", board)
+    for name in ("NARRATION", "SUBTITLES", "FILM"):
+        monkeypatch.setattr(paths, name, tmp_path / name.lower())
+    return TestClient(server.create_app())
+
+
+def test_page_and_assets_load(client):
+    assert "The 20 Birr Studio" in client.get("/").text
+    assert client.get("/static/studio.js").status_code == 200
+    assert client.get("/static/studio.css").status_code == 200
+
+
+def test_state_has_everything_the_page_needs(client):
+    s = client.get("/api/state").json()
+    assert len(s["shots"]) == 20 and len(s["characters"]) == 4 and len(s["voice"]) == 7
+    assert s["duration"] == 85 and len(s["modes"]) == 7
+    assert s["characters"][0]["url"].startswith("/files/references/")
+
+
+@pytest.mark.parametrize("path", ["/files/.env", "/files/../.env", "/files/pipeline/web/server.py",
+                                  "/files/storyboard.json", "/files/outputs/../.env"])
+def test_files_never_serves_secrets_or_code(client, path):
+    assert client.get(path).status_code == 404
+
+
+def test_files_serves_references(client):
+    assert client.get("/files/references/R1_adult.jpg").status_code == 200
+
+
+def test_key_save_rejects_failing_key_and_never_echoes(client, monkeypatch):
+    monkeypatch.setattr(catalog, "run_test", lambda p, v: catalog.TestResult(False, "HTTP 400: key rejected"))
+    r = client.post("/api/keys/text", json={"GEMINI_API_KEY": "AIzaFAKE-web-key-123456"})
+    assert r.status_code == 400 and "nothing saved" in r.json()["error"]
+    assert "AIzaFAKE" not in r.text and config.get_key("GEMINI_API_KEY") is None
+
+
+def test_key_save_accepts_passing_key(client, monkeypatch):
+    monkeypatch.setattr(catalog, "run_test", lambda p, v: catalog.TestResult(True, "HTTP 200, key accepted"))
+    r = client.post("/api/keys/text", json={"GEMINI_API_KEY": "AIzaFAKE-web-key-123456"})
+    assert r.json()["ok"] and "AIzaFAKE" not in r.text
+    assert config.get_key("GEMINI_API_KEY") == "AIzaFAKE-web-key-123456"
+
+
+def test_keys_listing_has_no_values(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaFAKE-listed-key-999")
+    r = client.get("/api/keys")
+    assert "AIzaFAKE" not in r.text
+    text_row = next(k for k in r.json() if k["category"] == "text")
+    assert text_row["env"][0]["set"] is True
+
+
+def test_modes_save_to_the_storyboard_copy(client):
+    assert client.post("/api/modes", json={"music": "real"}).json()["ok"]
+    assert sb.load(server.STORYBOARD)["providers"]["music"]["mode"] == "real"
+    assert client.post("/api/modes", json={"music": "maybe"}).status_code == 400
+
+
+def test_director_mock_proposes_no_changes(client):
+    r = client.post("/api/director/propose", json={"instruction": "test"}).json()
+    assert r["usable"] and r["proposed"] is None and r["diff"] == "No changes."
+
+
+def test_director_save_validates(client):
+    bad = sb.load(server.STORYBOARD)
+    bad["shots"][0]["method"] = "WAM"
+    r = client.post("/api/director/save", json={"storyboard": bad})
+    assert r.status_code == 400 and "WAM" in r.json()["error"]
+
+
+def test_status_change_on_draft_explains(client):
+    r = client.post("/api/status/S03/approve")
+    assert r.status_code == 400 and "nothing generated" in r.json()["error"]
+
+
+def test_mock_narration_then_subtitles_through_api(client, monkeypatch):
+    b = sb.load(server.STORYBOARD)
+    b["providers"]["narration"]["mode"] = "mock"
+    sb.save(b, server.STORYBOARD)
+    r = client.post("/api/narration/generate", json={"shot": None, "force": False}).json()
+    assert len(r["lines"]) == 7
+    s = client.post("/api/subtitles").json()
+    assert s["srt"].startswith("1\n00:00:01,000")
+
+
+def test_daily_quota_is_explained_plainly(client, monkeypatch):
+    from pipeline.core import retry
+    from pipeline.audio import narration
+    msg = ("Gemini TTS quota: Rate limit exceeded for model gemini-3.8-flash-tts "
+           "(limit: 10 requests per day on Free Tier). Please retry in 19h16m49s or upgrade.")
+    def boom(*a, **k):
+        raise retry.QuotaExceeded(msg)
+    monkeypatch.setattr(narration, "generate", boom)
+    r = client.post("/api/narration/generate", json={"shot": None, "force": False})
+    assert r.status_code == 400
+    e = r.json()["error"]
+    assert "free daily limit is used up (10 requests per day on Free Tier)" in e and "19h16m49s" in e

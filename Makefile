@@ -9,3 +9,6 @@ validate status smoke setup keys costs direct characters narration subtitles rad
 	$(PY) -m pipeline $@ $(ARGS)
 test:
 	$(PY) -m pytest -q
+
+studio:
+	$(PY) app.py

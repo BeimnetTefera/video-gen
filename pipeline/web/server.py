@@ -1,0 +1,295 @@
+"""Studio server: every endpoint calls the same pipeline function the CLI uses.
+
+Safety:
+- binds to 127.0.0.1 only (see app.py); no CORS, so other sites can't call it;
+- /files serves only outputs/ and references/, never .env or code;
+- keys are accepted, tested and written to .env, never returned or logged;
+- one mutating job at a time (the pipeline writes shared files).
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+from pathlib import Path
+from typing import Any
+
+from fastapi import Body, FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from pipeline import ROOT
+from pipeline.core import catalog, config, paths, retry, runlog, setup
+from pipeline.core import providers as registry
+from pipeline.core import status as status_mod
+from pipeline.core import storyboard as sb
+
+# Importing these registers every stage's mock/real provider.
+from pipeline.audio import narration, radio_cut, subtitles, tts  # noqa: F401
+from pipeline.characters import sheets
+from pipeline.director import direct
+from pipeline.director.diff import format_diff
+
+WEB_DIR = ROOT / "web"
+SERVABLE = ("outputs", "references")
+VOICES = ["Enceladus", "Algieba", "Sulafat", "Charon", "Achernar", "Vindemiatrix", "Gacrux", "Iapetus",
+          "Umbriel", "Schedar", "Achird", "Kore", "Puck", "Zephyr", "Fenrir", "Leda", "Orus", "Aoede",
+          "Callirrhoe", "Autonoe", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Alnilam",
+          "Pulcherrima", "Zubenelgenubi", "Sadachbia", "Sadaltager"]
+
+STORYBOARD: Path = sb.STORYBOARD_PATH      # tests point this at a copy
+_job = threading.Lock()
+
+
+def board() -> dict:
+    return sb.load(STORYBOARD)
+
+
+def save(b: dict) -> Path | None:
+    return sb.save(b, STORYBOARD)
+
+
+def scrub(text: str) -> str:
+    for secret in config.secret_values():
+        text = text.replace(secret, "***")
+    return text
+
+
+def file_url(path: Path | None) -> str | None:
+    if not path or not Path(path).is_file():
+        return None
+    try:
+        rel = Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return None   # outside the project: never served
+    return f"/files/{rel}?v={int(Path(path).stat().st_mtime)}"
+
+
+class UserError(Exception):
+    """A problem the person can fix (shown as-is, HTTP 400)."""
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="The 20 Birr Studio", docs_url=None, redoc_url=None)
+
+    # Problems the person can fix → 400 with the message as-is. Registered per type: a handler
+    # for bare Exception runs in Starlette's error middleware, which re-raises after responding.
+    async def user_error(_req, exc: Exception):
+        return JSONResponse({"error": scrub(str(exc))}, status_code=400)
+
+    for exc_type in (UserError, sb.StoryboardError, status_mod.StatusError, narration.NarrationError):
+        app.add_exception_handler(exc_type, user_error)
+
+    async def provider_limit(_req, exc: Exception):
+        text = str(exc)
+        if isinstance(exc, retry.QuotaExceeded):
+            m = re.search(r"limit: ([^)]*)\)", text)
+            when = re.search(r"retry in ([0-9hms.]+)", text)
+            msg = (f"The free daily limit is used up ({m.group(1) if m else 'daily quota'}). "
+                   f"It resets in about {when.group(1) if when else 'a day'}. "
+                   f"Everything already made is kept; run it again after the reset and only the missing parts are requested.")
+        elif isinstance(exc, retry.RateLimited):
+            msg = "The provider asked us to slow down and the retries ran out. Wait a minute and try again."
+        else:
+            msg = f"The provider refused the request: {text}"
+        return JSONResponse({"error": scrub(msg)}, status_code=429 if isinstance(exc, retry.RateLimited) else 400)
+
+    for exc_type in (retry.QuotaExceeded, retry.RateLimited, retry.PermanentError):
+        app.add_exception_handler(exc_type, provider_limit)
+
+    @app.exception_handler(Exception)
+    async def unexpected(_req, exc: Exception):
+        return JSONResponse({"error": scrub(f"{type(exc).__name__}: {exc}")}, status_code=500)
+
+    # ---------- state ----------
+
+    @app.get("/api/state")
+    def state() -> dict:
+        b = board()
+        total = b["shots"][-1]["start_s"] + b["shots"][-1]["duration_s"]
+        manifest = narration.write_manifest(b)
+        lines = {e["shot_id"]: e for e in manifest["lines"]}
+        shots = []
+        for s in b["shots"]:
+            assets = status_mod.find_assets(b, s)
+            shots.append({**{k: s[k] for k in ("id", "start_s", "duration_s", "timeline", "method", "references",
+                                                 "keyframe_prompt", "motion_prompt", "camera", "reason", "status",
+                                                 "transition_in")},
+                          "narration": s["narration"], "keyframes": assets["keyframe"], "clips": assets["clip"]})
+        voice = []
+        for e in manifest["lines"]:
+            voice.append({**e, "url": file_url(paths.NARRATION / e["file"]) if e["file"] else None})
+        chars = [{**c, "url": file_url(ROOT / c["reference"])} for c in b["characters"]]
+        modes = []
+        for st in registry.STAGES:
+            ch = registry.choose(b, st)
+            modes.append({"stage": st, "requested": ch.requested, "mode": ch.mode, "reason": ch.reason,
+                          "model": b["providers"][st]["model"]})
+        radio = {r: file_url(paths.FILM / f"radio_cut_{paths.ratio_tag(r)}.mp4") for r in b["aspect_ratios"]}
+        srt = paths.SUBTITLES / f"subtitles_{b['subtitle_language']}.srt"
+        return {
+            "title": b["title"], "language": b["language"], "subtitle_language": b["subtitle_language"],
+            "duration": total, "shots": shots, "characters": chars, "voice": voice,
+            "voice_complete": manifest["complete"], "music_cues": b["music_cues"], "end_card": b["end_card"],
+            "modes": modes, "narration_settings": {k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
+            "voices": VOICES, "radio_cut": radio, "subtitles": srt.read_text(encoding="utf-8") if srt.is_file() else None,
+        }
+
+    @app.get("/api/log")
+    def log(n: int = 60) -> list[dict]:
+        return runlog.read()[-n:][::-1]
+
+    # ---------- setup: keys and modes ----------
+
+    @app.get("/api/keys")
+    def keys(test: bool = False) -> list[dict]:
+        cat = catalog.load()
+        rows = setup.key_rows(do_test=test, catalog=cat)
+        out = []
+        for c, r in zip(cat["categories"], rows):
+            p = catalog.default_provider(c)
+            out.append({"category": c["id"], "title": c["title"], "stages": c["stages"], "provider": p["name"],
+                        "used_for": p["used_for"], "free_tier": p["free_tier"], "how_to": p["how_to"],
+                        "links": {k: p.get(k) for k in ("signup_url", "key_url", "docs_url")},
+                        "env": [{"name": e["name"], "label": e["label"], "secret": e["secret"],
+                                 "set": r["found"].get(e["name"], False)} for e in p["env"]],
+                        "optional": r["optional"],
+                        "test": None if r["test"] is None else {"ok": r["test"].ok, "message": r["test"].message}})
+        return out
+
+    @app.post("/api/keys/{category}")
+    def save_keys(category: str, values: dict[str, str] = Body(...)) -> dict:
+        cat = next((c for c in catalog.load()["categories"] if c["id"] == category), None)
+        if not cat:
+            raise UserError(f"Unknown category {category}")
+        p = catalog.default_provider(cat)
+        names = catalog.env_names(p)
+        new = {k: v.strip() for k, v in values.items() if k in names and v and v.strip()}
+        if not new:
+            raise UserError("Paste a key first.")
+        merged = {**config.env_values(), **new}
+        missing = [n for n in names if n not in merged]
+        if missing:
+            raise UserError(f"Also needed: {', '.join(missing)}")
+        result = catalog.run_test(p, merged)
+        if not result.ok:
+            raise UserError(f"Test failed, nothing saved: {result.message}")
+        with _job:
+            setup.write_env(new)
+        return {"ok": True, "message": f"Saved to your .env ({result.message})"}
+
+    @app.post("/api/modes")
+    def set_modes(modes: dict[str, str] = Body(...)) -> dict:
+        with _job:
+            b = board()
+            for st, m in modes.items():
+                if st not in registry.STAGES or m not in ("mock", "real"):
+                    raise UserError(f"Bad mode {st}={m}")
+                b["providers"][st]["mode"] = m
+            save(b)
+        return {"ok": True}
+
+    # ---------- story ----------
+
+    @app.post("/api/director/propose")
+    def propose(instruction: str = Body(..., embed=True)) -> dict:
+        if not instruction.strip():
+            raise UserError("Type an instruction first.")
+        p = direct.propose(board(), instruction, "edit")
+        return {"mode": p.mode, "fallback": p.fallback_reason, "usable": p.usable, "problems": p.problems[:10],
+                "summary": p.reply.summary if p.reply else "", "questions": p.reply.questions if p.reply else [],
+                "diff": format_diff(p.changes) if p.usable else "",
+                "memory_touched": any(c.memory for c in p.changes),
+                "proposed": p.reply.storyboard if p.usable and p.changes else None}
+
+    @app.post("/api/director/save")
+    def save_story(storyboard: dict = Body(..., embed=True)) -> dict:
+        with _job:
+            backup = save(storyboard)
+        return {"ok": True, "backup": backup.name if backup else None}
+
+    # ---------- status (shots and characters) ----------
+
+    @app.post("/api/status/{item_id}/{action}")
+    def change_status(item_id: str, action: str) -> dict:
+        if action not in ("approve", "redo"):
+            raise UserError("action must be approve or redo")
+        with _job:
+            b = board()
+            iid, old, new = status_mod.set_status(b, item_id, action)
+            save(b)
+        return {"ok": True, "message": f"{iid}: {old} → {new}"}
+
+    # ---------- characters ----------
+
+    @app.post("/api/characters/import")
+    def import_refs() -> dict:
+        with _job:
+            b = board()
+            rows = sheets.import_references(b)
+            save(b)
+        return {"ok": True, "rows": [{"id": i, "message": m} for i, m in rows]}
+
+    @app.post("/api/characters/{cid}/generate")
+    def generate_char(cid: str) -> dict:
+        with _job:
+            b = board()
+            try:
+                msg, hit = sheets.generate(b, cid, force=True)
+            finally:
+                save(b)
+        return {"ok": True, "message": msg}
+
+    # ---------- sound ----------
+
+    @app.post("/api/narration/settings")
+    def voice_settings(voice: str = Body(...), style: str = Body(...)) -> dict:
+        if voice not in VOICES:
+            raise UserError(f"Unknown voice {voice}")
+        with _job:
+            b = board()
+            params = b["providers"]["narration"]["params"]
+            params["voice"], params["style"] = voice, style.strip()
+            save(b)
+            missing = sum(1 for e in narration.write_manifest(b)["lines"] if not e["file"])
+        return {"ok": True, "message": f"Saved. {missing} line(s) need generating."}
+
+    @app.post("/api/narration/generate")
+    def gen_narration(shot: str | None = Body(None), force: bool = Body(False)) -> dict:
+        with _job:
+            b = board()
+            try:
+                made, note = narration.generate(b, only=shot or None, force=force)
+            finally:
+                narration.write_manifest(b)
+        return {"ok": True, "note": note,
+                "lines": [{"id": m.item.shot_id, "cache_hit": m.cache_hit, "duration_s": m.duration_s} for m in made]}
+
+    @app.post("/api/subtitles")
+    def build_subtitles() -> dict:
+        with _job:
+            path, unchanged = subtitles.build(board())
+        return {"ok": True, "unchanged": unchanged, "srt": path.read_text(encoding="utf-8")}
+
+    @app.post("/api/radio-cut")
+    def build_radio() -> dict:
+        with _job:
+            results = radio_cut.build(board())
+        return {"ok": True, "files": [{"name": p.name, "duration": d, "url": file_url(p)} for p, d, _ in results]}
+
+    # ---------- files and the page ----------
+
+    @app.get("/files/{rel:path}")
+    def files(rel: str):
+        target = (ROOT / rel).resolve()
+        allowed = [(ROOT / d).resolve() for d in SERVABLE]
+        if not any(target.is_relative_to(a) for a in allowed) or not target.is_file():
+            raise HTTPException(status_code=404)
+        return FileResponse(target)
+
+    @app.get("/")
+    def index():
+        return FileResponse(WEB_DIR / "index.html")
+
+    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+    return app

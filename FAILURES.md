@@ -99,3 +99,16 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What happened:** the daily limit is classified as `QuotaExceeded`, so the run stopped immediately with no retries. Finished lines stayed cached. The S08 audition sample had exactly the pipeline's inputs (same text, model, voice, style), so it was placed in the cache as S08 instead of being requested again.
 - **Workaround:** the remaining 4 lines (S05, S06, S07, S11) generate on the next run after the reset. Meanwhile, setting the voice back to Algieba restores all 7 lines instantly from cache, and switching back to Enceladus later costs only the missing lines.
 - **Lesson for the budget:** at 10 TTS requests a day, auditions and voice changes must be planned. One full voice change costs 7 of the 10.
+
+## F-15 A user mistake turned into a server crash
+
+- **What broke:** in tests, "approve a draft shot" raised through the API as a crash instead of returning a friendly HTTP 400.
+- **What I tried:** the error handler was registered for bare `Exception` and sorted known errors from unknown ones inside it. In Starlette, a handler for `Exception` runs in the server-error middleware, which re-raises after responding.
+- **What fixed it:** one 400 handler registered per user-fixable error type (UserError, StoryboardError, StatusError, NarrationError), and the `Exception` handler kept only for real 500s.
+- **Evidence:** `4 failed, 12 passed`, then `16 passed`.
+
+## F-16 New Studio wouldn't start: port 7860 held by the old Gradio app
+
+- **What broke:** starting the new server printed "running at http://127.0.0.1:7860", but every API call returned 404. The old Gradio app (still open from earlier) owned the port, and uvicorn had failed to bind (`WinError 10048`) after the message was printed.
+- **What fixed it:** `app.py` checks the port before printing anything and explains: "Port 7860 is already in use, probably by an older Studio window … python app.py --port 7861". Added `--port` and `--no-browser`.
+- **Evidence:** `netstat` showed PID 6668 listening on 7860 and serving a Gradio page; on port 7862 every endpoint answered correctly.

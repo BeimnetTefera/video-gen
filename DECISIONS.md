@@ -276,3 +276,24 @@ The multipart field names (`prompt`, `width`, `height`, `seed`, `input_image_0..
 
 - **Chose:** on HTTP 429 with a per-minute limit, wait as long as the server asks (Retry-After or "retry in Ns", capped at 90 s). A daily quota stops immediately. Retries never switch keys or accounts.
 - **Why:** the legitimate way to live within free-tier limits (F-11). With caching, a rerun only requests what is missing.
+
+## D-48 Studio UI brought forward, built on the same functions
+
+- **Chose:** `app.py`, a Gradio 6 app (PLAN.md step 13) built now, after step 6, because the author drives generation by clicking. Tabs: Setup, Story, Characters, Narration & radio cut, Status & log; Music, Scenes and Film say which step brings them. Every button calls the same pipeline functions as the CLI.
+- **Considered:** waiting until step 13; a separate web backend.
+- **Why:** the importable-logic rule (D-08) made this cheap, with no duplicated logic, so the UI and the terminal can't disagree. Building it early means each later step adds its tab as it's built.
+
+## D-49 The UI is local-only and key-safe
+
+- **Chose:** binds to 127.0.0.1, `share=False`, one job at a time (`default_concurrency_limit=1`). Only `outputs/` and `references/` are served as files; `.env` returns 403 (checked). Key fields are password boxes, cleared after every attempt; a key is saved only after its test call passes; error messages are scrubbed of key values.
+- **Why:** the Setup tab writes real keys to disk, so the page must never be reachable from outside the machine or able to serve `.env`. One job at a time because stages write shared files (storyboard, manifest).
+
+## D-50 A custom Studio app replaces the Gradio prototype
+
+- **Chose:** the author picked direction A ("Edit Bay": dark, editor-style, sidebar with progress, shot inspector, bottom timeline) mixed with C ("Timeline First": picture, voice, music and subtitle tracks across the whole 85 s, plus a script view). Built as a FastAPI JSON API (`pipeline/web/server.py`) and a hand-written HTML/CSS/JS page (`web/`). No Node or build step: `python app.py` runs it. The Gradio version (D-48) is removed, and so is its heavy dependency.
+- **Considered:** restyling Gradio (it controls most layout, so it can't reach a product-quality design); React with a build step (adds Node to the toolchain for little gain at this size).
+- **Why:** the UI is what people see in the demo, so it should look like a film tool. Every endpoint still calls the same pipeline functions as the CLI (D-08), so the design changed without touching any stage logic. Designs compared on a canvas: three directions over the same real project data.
+
+## D-51 Web app safety rules (replacing D-49 for the new app)
+
+- **Chose:** binds to 127.0.0.1 only; no CORS; `/files` serves only `outputs/` and `references/` (`.env`, `../.env`, code and storyboard return 404: tested); key values are accepted, tested and written to `.env` but never returned, and the page clears key fields immediately after sending; one mutating job at a time (a lock); user-fixable errors return HTTP 400 with the message, anything else 500, both scrubbed of key values; the launcher checks the port first and explains what to do if it's taken.

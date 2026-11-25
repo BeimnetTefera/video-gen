@@ -170,7 +170,7 @@ def test_gemini_tts_request_and_reply(outdirs, board, monkeypatch):
     assert body["model"] == "gemini-3.8-flash-tts"
     assert body["input"][0]["content"][0]["text"] == "I never forgot that moment."
     assert body["input"][0]["content"][0]["annotations"][0]["style"].startswith("calm, warm, slow")
-    assert body["generation_config"]["speech_config"] == [{"voice": "Algieba"}]
+    assert body["generation_config"]["speech_config"] == [{"voice": board["providers"]["narration"]["params"]["voice"]}]
     assert "fake-gemini-key-123456" not in runlog.RUNLOG_PATH.read_text(encoding="utf-8")
 
 

@@ -13,6 +13,7 @@ PLANNED = {
     "validate", "status", "approve", "redo", "smoke", "setup", "keys", "costs",
     "direct", "characters", "narration", "subtitles", "radio-cut", "music",
     "merge-kaggle", "keyframes", "shots", "assemble", "film",
+    "studio",   # the web app, brought forward from step 13
 }
 
 
