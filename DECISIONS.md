@@ -98,3 +98,43 @@ The 20 Birr studio turns one storyboard file into a finished short film.
 
 - **Chose:** S04b ("EDIT+KB") is stored as `method: KB` with `transition_in: dissolve`, since the dissolve is the transition and the image is a Ken Burns still. S14 gets `timeline: end_card` (neither present nor memory, so no color grade). Ken Burns direction and zoom were chosen per shot as subtle defaults (zoom 1.03–1.06) and can be tuned with the Director. Seeds are fixed (1001–1020) for reproducibility.
 - **Why:** the schema stays strict, with one method per shot, without losing anything the table describes.
+
+## D-16 Cache by content hash, in the file name
+
+- **Chose:** each output is named `<shot>_<ratio>_<hash>.<ext>`, where the hash is the first 12 hex characters of SHA-256 over everything that shapes the output (prompt, references, seed, model, params, duration), serialized as sorted JSON. Reference images are hashed by their bytes, not their names.
+- **Considered:** timestamps or version numbers in file names; a separate cache database.
+- **Why:** if a file with the right name exists, the work is done. No database to get out of sync, and the Kaggle notebooks can compute the same names. Change one shot's prompt and only that shot's hash changes, which is what makes selective regeneration (the step 11 demo) automatic. Replacing a reference image invalidates every shot that used it, with no manual bookkeeping.
+
+## D-17 Generate to a temp file, then rename
+
+- **Chose:** `get_or_generate()` has the generator write `.<name>.partial`, then renames it into place only on success, and deletes it on failure.
+- **Why:** a crash or a Kaggle timeout must never leave a half-written file that looks like a valid cache hit.
+
+## D-18 One log line per call, same fields every time, keys redacted
+
+- **Chose:** `runs.jsonl` gets one JSON line per model call or cache hit with fixed fields (ts, module, stage, shot_id, model, params, seed, latency_s, gpu_minutes, cost_estimate_usd, status, error, cache_hit, output). Unknown fields are rejected. Any param named like key/token/secret is masked, and the user's actual key values are scrubbed from every field, including error messages.
+- **Why:** this log is the evidence behind EXPERIMENTS, FAILURES and COSTS. Fixed fields make it analyzable. Error messages from HTTP libraries often include the request URL, and some APIs put the key in the URL, so redacting by value matters, not only by field name.
+
+## D-19 Retries: 3 attempts with backoff, but never on permanent errors
+
+- **Chose:** waits of 1 s then 2 s (plus jitter). `PermanentError` and `QuotaExceeded` stop immediately. Every failure is reported to a callback, so it gets logged.
+- **Why:** free tiers have transient failures (timeouts, 429/503) worth retrying. Retrying a wrong key or a used-up daily quota only wastes time. `QuotaExceeded` lets keyframe generation stop cleanly and resume from cache the next day.
+
+## D-20 Status lifecycle enforced in code
+
+- **Chose:** `draft → generated → approved | needs_redo`. You can't approve something never generated, `redo` on a draft explains that it will be generated anyway, and typos get suggestions ("Did you mean S03?"). Every change is saved through `storyboard.save()`, so it is validated and backed up.
+- **Why:** status is the human-in-the-loop part of the studio. It has to be hard to put into a state that doesn't make sense.
+
+## D-21 Provider registry with automatic mock fallback
+
+- **Chose:** modules register implementations with `@register(stage, mode)`. `choose()` reads the mode from the storyboard and, if real mode lacks a key, falls back to mock with a message naming the missing key and the setup command.
+- **Why:** the film must always assemble, even on a fresh clone with no keys. Asking for real and silently getting mock would be confusing, so the status table marks fallbacks with `*` and explains them.
+
+## D-22 Storyboard history lives beside the storyboard it backs up
+
+- **Chose:** `save()` writes backups to `<storyboard folder>/storyboard_history/`.
+- **Why:** found by a test (see F-02). A storyboard saved elsewhere (a test copy, an alternate-language version) must never write into the main project's history.
+
+## Known limit (to tighten later)
+
+`status` currently finds assets by file name prefix (any `S03_16x9_*.png`). Once keyframes and narration exist (steps 6 and 8), each module will also confirm the hash matches the *current* inputs, so a stale file from an old prompt isn't reported as present.

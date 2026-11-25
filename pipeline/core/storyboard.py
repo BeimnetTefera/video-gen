@@ -231,7 +231,9 @@ def save(data: dict, path: Path | None = None, history_dir: Path | None = None) 
     Never writes an invalid storyboard.
     """
     path = Path(path or STORYBOARD_PATH)
-    history_dir = Path(history_dir or HISTORY_DIR)
+    # History lives beside the file it backs up, so saving a copy elsewhere
+    # (tests, an Amharic version) never touches the main history folder.
+    history_dir = Path(history_dir or path.parent / HISTORY_DIR.name)
     report = validate(data)
     if not report.ok:
         raise StoryboardError(path, report)
