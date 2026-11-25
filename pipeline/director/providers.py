@@ -79,6 +79,11 @@ class GeminiDirector:
     def _call(self, convo: Conversation) -> str:
         resp = http(self._url(), json=self._body(convo), timeout=TIMEOUT_S,
                     headers={"x-goog-api-key": self.key, "Content-Type": "application/json"})
+        if resp.status_code == 429:
+            msg = _error_text(resp)
+            if any(w in msg.lower() for w in ("per day", "quota exceeded for requests per day")):
+                raise retry.QuotaExceeded(f"Gemini daily quota: {msg}")
+            raise retry.RateLimited(f"Gemini HTTP 429: {msg}", retry.server_wait(resp, msg))
         if resp.status_code in (400, 401, 403, 404):
             raise retry.PermanentError(f"Gemini HTTP {resp.status_code}: {_error_text(resp)}")
         if resp.status_code != 200:

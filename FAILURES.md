@@ -66,3 +66,36 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What I tried:** every failure said `R1 ... generated, but outputs/characters/R1_746f607c95c3.png doesn't exist`. The character tests copied the *live* storyboard.json and ETHICS.md into a temp folder, so they inherited R1's new state without its image. Two older tests had the same flaw: one asserted the real history folder was empty, one assumed R1's image didn't exist.
 - **What fixed it:** tests now build a known clean state (characters reset to draft with their original paths, a fresh ETHICS.md) and check *relative* facts ("this test added no history files") instead of absolute ones ("the folder is empty").
 - **Evidence:** before: `12 failed, 89 passed, 2 errors`; after: `103 passed`. Lesson: as the studio gets used, the project's own state changes, so tests must never depend on it.
+
+## F-10 FFmpeg hung on the radio cut: mono audio at 192 kbps AAC
+
+- **What broke:** `radio-cut` never finished. With progress output on, the encode froze at frame 440 (18.3 s) with 0 KiB written, and never moved again.
+- **What I tried (in order, each disproved):** (1) FFmpeg waiting on stdin: added `-nostdin` and closed stdin, still hung. (2) A sparse subtitle track deadlocking the muxer: moved subtitles to a separate pass, still hung. (3) Generated video and a multi-input audio graph in one process: split into mix and picture passes, and the picture pass still hung. (4) Leading digital silence in the mix: an all-silent WAV encoded fine. Then I bisected the remaining options on the exact failing command.
+- **What fixed it:** the trigger was `-b:a 192k` with **mono** audio. Same command, same file: without `-b:a 192k` 12 s; with it, timeout every time; stereo at 192k 19 s; mono at 128k 10 s. The mix is now stereo (`-ac 2`), which a film should be anyway. The three-pass structure was kept because it is cleaner (the sound is mixed once for both ratios). Every FFmpeg call also has `-nostdin` and a 300 s timeout, so nothing can hang forever.
+- **Evidence:** progress line repeating `frame= 440 ... size= 0KiB time=00:00:30.95 ... speed=0.661x`; bisect results: `neither exit=0 12s`, `-r 24 only exit=0 14s`, `-b:a 192k only exit=124 40s`, `stereo 192k exit=0 19s`. F-08 stays open: it happened before any FFmpeg code existed.
+
+## F-11 Gemini TTS free tier: 3 requests per minute
+
+- **What broke:** the first real narration run made 6 of 7 lines, then failed with `HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 3 requests per minute on Free Tier). Please retry in 43s`.
+- **What I tried:** our backoff waited 1 s, then 2 s, far too short for a per-minute limit.
+- **What fixed it:** a `RateLimited` error that carries the wait the server asked for (the `Retry-After` header, or "retry in 43s" in the message). The retry loop waits that long plus 1 s, capped at 90 s, for Gemini text, Gemini TTS and Cloudflare. A daily quota is still `QuotaExceeded` and stops at once. The 6 finished lines were cache hits on the rerun, so only S11 was requested.
+- **Evidence:** runs.jsonl: S08 `retry` then `ok`; S11 `retry`, `retry`, `error`. After the fix: `S11 generated`, the other six `cache hit`.
+
+## F-12 A subtitle cue ended before it started
+
+- **What broke:** with real durations, S05's line overruns S06's start, and the SRT contained `00:00:31,693 --> 00:00:30,950` for "We had to leave."
+- **What I tried:** cues were clipped at the next line's start, but a second piece starting after that point was clipped to an end before its own start. Mock timings never overlap, so tests didn't catch it.
+- **What fixed it:** when a line overruns, its cues are compressed into the time before the next line, so they can never invert or overlap. A regression test uses the real S05/S06 numbers.
+- **Evidence:** after the fix: cue 3 `00:00:25,000 --> 00:00:29,729`, cue 4 `00:00:29,729 --> 00:00:30,950`.
+
+## F-13 Output file locked by a video player
+
+- **What broke:** rebuilding the radio cut failed with `PermissionError: [WinError 5] Access is denied` while replacing `radio_cut_9x16.mp4`; the file was open in a player.
+- **What fixed it:** the studio now says "radio_cut_9x16.mp4 is open in another program (a video player?). Close it and run radio-cut again." and removes its temp file.
+
+## F-14 Gemini TTS free tier: 10 requests per day
+
+- **What broke:** switching the voice to Enceladus needs all 7 lines again. After 2 lines: `QuotaExceeded: ... (limit: 10 requests per day on Free Tier). Please retry in 19h54m42s`. The day's 10 went on 7 Algieba lines, 3 audition samples (E-02), then S01a and S01b in Enceladus (some earlier attempts were 429s).
+- **What happened:** the daily limit is classified as `QuotaExceeded`, so the run stopped immediately with no retries. Finished lines stayed cached. The S08 audition sample had exactly the pipeline's inputs (same text, model, voice, style), so it was placed in the cache as S08 instead of being requested again.
+- **Workaround:** the remaining 4 lines (S05, S06, S07, S11) generate on the next run after the reset. Meanwhile, setting the voice back to Algieba restores all 7 lines instantly from cache, and switching back to Enceladus later costs only the missing lines.
+- **Lesson for the budget:** at 10 TTS requests a day, auditions and voice changes must be planned. One full voice change costs 7 of the 10.

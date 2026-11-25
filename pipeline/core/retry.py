@@ -8,6 +8,7 @@ burn time or quota.
 from __future__ import annotations
 
 import random
+import re
 import time
 from typing import Callable, TypeVar
 
@@ -20,6 +21,30 @@ class PermanentError(Exception):
 
 class QuotaExceeded(PermanentError):
     """The free daily allowance is used up. Stop cleanly; resume from cache later."""
+
+
+class RateLimited(Exception):
+    """Too many requests per minute. Retry after the wait the server asked for."""
+
+    def __init__(self, message: str, retry_after: float | None = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+MAX_SERVER_WAIT_S = 90.0
+
+
+def server_wait(resp, message: str = "") -> float | None:
+    """Seconds the server asked us to wait: Retry-After header, or 'retry in 43s' in the message."""
+    header = getattr(resp, "headers", {}) or {}
+    value = header.get("Retry-After") if hasattr(header, "get") else None
+    if value:
+        try:
+            return float(value)
+        except ValueError:
+            pass
+    m = re.search(r"retry (?:in|after) (\d+(?:\.\d+)?)\s*s", message, re.I)
+    return float(m.group(1)) if m else None
 
 
 def with_retries(
@@ -47,6 +72,8 @@ def with_retries(
         except Exception as e:  # noqa: BLE001 - network calls fail in many ways
             last = attempt == attempts
             wait = None if last else base_delay * factor ** (attempt - 1) * (1 + random.uniform(0, jitter))
+            if wait is not None and getattr(e, "retry_after", None):
+                wait = max(wait, min(float(e.retry_after) + 1.0, MAX_SERVER_WAIT_S))   # honour the server
             if on_failure:
                 on_failure(attempt, e, wait)
             if last:

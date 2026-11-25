@@ -103,6 +103,8 @@ class CloudflareFlux:
         msg = _cf_error(resp)
         if resp.status_code == 429 and any(w in msg.lower() for w in ("neuron", "daily", "quota", "limit exceeded")):
             raise retry.QuotaExceeded(f"Cloudflare free allowance used up: {msg}")
+        if resp.status_code == 429:
+            raise retry.RateLimited(f"Cloudflare HTTP 429: {msg}", retry.server_wait(resp, msg))
         if resp.status_code in (400, 401, 403, 404, 413):
             raise retry.PermanentError(f"Cloudflare HTTP {resp.status_code}: {msg}")
         if resp.status_code != 200:

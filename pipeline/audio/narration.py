@@ -1,0 +1,152 @@
+"""Narration: one WAV per narration line, and a manifest of what exists.
+
+Each file is named <shot>_<hash>.wav, where the hash covers the text, voice,
+style, language and model. outputs/narration/manifest.json lists, for every
+line, the file that matches the CURRENT storyboard, its start time and its
+REAL measured duration. Subtitles and the Mixer read that manifest (data in
+outputs/), never this module's code.
+
+Language rule: the line is spoken in storyboard.language. If that isn't the
+language the text is written in, the author must supply narration.translations;
+the studio never translates the real memory itself.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from pipeline.core import cache, paths
+from pipeline.core import providers as registry
+from pipeline.audio import tts  # noqa: F401  registers mock + real TTS
+
+SOURCE_LANGUAGE = "en"   # the language narration.text is written in (CLAUDE.md section 7)
+MANIFEST = "manifest.json"
+
+
+class NarrationError(Exception):
+    pass
+
+
+def line_text(shot: dict, language: str) -> str:
+    n = shot["narration"]
+    if language == SOURCE_LANGUAGE:
+        return n["text"]
+    text = (n.get("translations") or {}).get(language)
+    if not text:
+        raise NarrationError(
+            f"{shot['id']} has no {language!r} text. Add it to narration.translations.{language} "
+            f"in storyboard.json. The studio won't translate the real story itself.")
+    return text
+
+
+@dataclass
+class Planned:
+    shot_id: str
+    start_s: float
+    text: str
+    path: Path          # the file that matches the current storyboard
+    inputs: dict
+
+
+def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], registry.Choice]:
+    """Every narration line and the exact file it should produce. Generates nothing."""
+    out_dir = Path(out_dir or paths.NARRATION)
+    choice = registry.get(board, "narration")
+    cfg, lang = choice.config, board["language"]
+    model = cfg["model"] if choice.mode == "real" else "mock"
+    items = []
+    for shot in (s for s in board["shots"] if s["narration"]):
+        text = line_text(shot, lang)
+        inputs = {"text": text, "language": lang, "model": model,
+                  "voice": cfg["params"].get("voice"), "style": cfg["params"].get("style")}
+        if choice.mode == "mock":
+            inputs["words_per_second"] = cfg["params"].get("mock_words_per_second", 2.3)
+        items.append(Planned(shot["id"], shot["narration"]["start_s"], text,
+                             cache.output_path(out_dir, shot["id"], inputs, "wav"), inputs))
+    return items, choice
+
+
+@dataclass
+class Made:
+    item: Planned
+    cache_hit: bool
+    duration_s: float
+
+
+def generate(board: dict, only: str | None = None, force: bool = False,
+             out_dir: Path | None = None) -> tuple[list[Made], str | None]:
+    items, choice = plan(board, out_dir)
+    if only:
+        items = [i for i in items if i.shot_id.lower() == only.lower()]
+        if not items:
+            ids = ", ".join(s["id"] for s in board["shots"] if s["narration"])
+            raise NarrationError(f"{only} has no narration line. Shots with narration: {ids}")
+    made = []
+    for it in items:
+        log = {"module": "audio", "stage": "narration", "shot_id": it.shot_id, "model": it.inputs["model"],
+               "params": {k: v for k, v in it.inputs.items() if k != "text"}}
+        res = cache.get_or_generate(it.path, lambda tmp, it=it, log=log: choice.provider.synthesize(it.text, tmp, log),
+                                    log=log, force=force)
+        made.append(Made(it, res.cache_hit, round(tts.wav_duration(res.path), 3)))
+    return made, choice.reason
+
+
+def write_manifest(board: dict, out_dir: Path | None = None) -> dict:
+    """Describe every line's current file. Missing files are listed as missing, never generated."""
+    out_dir = Path(out_dir or paths.NARRATION)
+    items, _ = plan(board, out_dir)
+    total = board["shots"][-1]["start_s"] + board["shots"][-1]["duration_s"]
+    entries = []
+    for i, it in enumerate(items):
+        exists = it.path.is_file()
+        dur = round(tts.wav_duration(it.path), 3) if exists else None
+        nxt = items[i + 1].start_s if i + 1 < len(items) else total
+        entries.append({
+            "shot_id": it.shot_id, "start_s": it.start_s, "duration_s": dur,
+            "end_s": round(it.start_s + dur, 3) if exists else None, "text": it.text,
+            "file": it.path.name if exists else None,
+            "overruns_s": round(max(0.0, it.start_s + dur - nxt), 3) if exists else 0.0,
+        })
+    manifest = {"language": board["language"], "complete": all(e["file"] for e in entries), "lines": entries}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return manifest
+
+
+def read_manifest(out_dir: Path | None = None, require_complete: bool = True) -> dict:
+    path = Path(out_dir or paths.NARRATION) / MANIFEST
+    if not path.is_file():
+        raise NarrationError("No narration yet. Run: python -m pipeline narration")
+    m = json.loads(path.read_text(encoding="utf-8"))
+    if require_complete and not m["complete"]:
+        missing = ", ".join(e["shot_id"] for e in m["lines"] if not e["file"])
+        raise NarrationError(f"Narration is missing for {missing}. Run: python -m pipeline narration")
+    return m
+
+
+def cmd_narration(args) -> int:
+    board = args.board
+    try:
+        made, note = generate(board, only=args.shot, force=args.force)
+    except NarrationError as e:
+        print(e)
+        return 1
+    except Exception as e:  # provider failure after retries: keep what's done
+        write_manifest(board)
+        print(f"Narration failed: {type(e).__name__}: {e}\nLines already made are cached. Details in runs.jsonl.")
+        return 1
+    if note:
+        print(note)
+    for m in made:
+        print(f"{m.item.shot_id:5} {'cache hit' if m.cache_hit else 'generated':9}  "
+              f"at {m.item.start_s:4.1f}s  {m.duration_s:4.1f}s long  \"{m.item.text}\"")
+    manifest = write_manifest(board)
+    for e in manifest["lines"]:
+        if e["overruns_s"]:
+            print(f"warning: {e['shot_id']} runs {e['overruns_s']}s into the next line or past the end. "
+                  f"Shorten it or move the next line later.")
+    if not manifest["complete"]:
+        print("Some lines aren't generated yet: run without --shot to make them all.")
+    return 0

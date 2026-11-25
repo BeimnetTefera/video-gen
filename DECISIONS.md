@@ -246,3 +246,33 @@ The multipart field names (`prompt`, `width`, `height`, `seed`, `input_image_0..
 
 - **Chose:** R1–R4 are the author's own character sheets, stored as the original JPGs in `references/` (`R1_adult.jpg` and so on), with `reference` paths updated in storyboard.json and imported as approved.
 - **Why:** converting to PNG would change the bytes and make the recorded hash describe a different file than the author supplied. Provenance stays exact.
+
+## D-42 Narration through Gemini's Interactions API, voice and style as data
+
+- **Chose:** `POST /v1beta/interactions` with `gemini-3.8-flash-tts`, the style ("calm, warm, slow, like someone remembering, not performing") as a `speech_metadata` annotation, and a prebuilt voice, all set in `providers.narration`.
+- **Why:** the docs (2026-11-25) moved TTS to this endpoint, which returns a complete WAV (24 kHz mono). The model supports Amharic, so the language decision is only about who writes the Amharic text.
+
+## D-43 The narration manifest is the hand-off between Audio and the Mixer
+
+- **Chose:** `outputs/narration/manifest.json` lists every line with its start, its **measured** duration, its current file and any overrun. It is written from a `plan()` that computes expected file names without generating anything. Subtitles and the radio cut (and later the Mixer) read the manifest, not narration code.
+- **Why:** modules exchange data only through storyboard.json and outputs/. Real durations differ from estimates (E-03), so downstream timing must use measured values. A manifest that never triggers generation can't spend quota by accident.
+
+## D-44 The studio never translates the real memory
+
+- **Chose:** narration text is written in English. If `language` is another language (e.g. `am`), each line needs `narration.translations.<lang>` from the author; otherwise narration stops and says which line is missing.
+- **Why:** a machine translation of a real memory is an invented wording of real events. The author decides the words.
+
+## D-45 Subtitles from real timings, never overlapping
+
+- **Chose:** at most 2 lines of 40 characters per cue; long lines split at sentence or comma breaks with time shared by length; a 0.4 s hold after the voice ends; cues compressed when a line overruns the next.
+- **Why:** readable on a phone in 9:16, and always valid SRT even when the timeline has a problem. The overrun itself is reported by `narration` for the author to fix.
+
+## D-46 Radio cut in three passes
+
+- **Chose:** (1) mix the sound once: a placeholder tone whose level follows `music_cues`, plus narration at its start times, in stereo; (2) per ratio, a black picture plus that mix, H.264/AAC 24 fps; (3) add the SRT as a soft `mov_text` track by stream copy.
+- **Why:** the sound is mixed once and shared by both ratios; each pass is simple enough to debug alone, which mattered in F-10; the Mixer can reuse the structure with real pictures.
+
+## D-47 Respect the server's rate-limit wait
+
+- **Chose:** on HTTP 429 with a per-minute limit, wait as long as the server asks (Retry-After or "retry in Ns", capped at 90 s). A daily quota stops immediately. Retries never switch keys or accounts.
+- **Why:** the legitimate way to live within free-tier limits (F-11). With caching, a rerun only requests what is missing.

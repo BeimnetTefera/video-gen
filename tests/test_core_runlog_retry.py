@@ -88,3 +88,32 @@ def test_permanent_error_is_not_retried():
     with pytest.raises(retry.QuotaExceeded):
         retry.with_retries(fn, sleep=lambda s: None)
     assert calls["n"] == 1
+
+
+# --- rate limits: honour the server's requested wait ---
+
+class _Resp:
+    def __init__(self, headers=None):
+        self.headers = headers or {}
+
+
+def test_server_wait_from_message_and_header():
+    msg = "Rate limit exceeded (limit: 3 requests per minute on Free Tier). Please retry in 43s or upgrade."
+    assert retry.server_wait(_Resp(), msg) == 43.0
+    assert retry.server_wait(_Resp({"Retry-After": "12"}), "") == 12.0
+    assert retry.server_wait(_Resp(), "nothing here") is None
+
+
+def test_rate_limited_waits_as_long_as_asked_capped():
+    calls = {"n": 0}
+
+    def fn():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise retry.RateLimited("429", retry_after=43)
+        if calls["n"] == 2:
+            raise retry.RateLimited("429", retry_after=500)   # absurd: capped
+        return "ok"
+    waits = []
+    assert retry.with_retries(fn, sleep=waits.append, jitter=0) == "ok"
+    assert waits == [44.0, retry.MAX_SERVER_WAIT_S]

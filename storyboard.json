@@ -69,14 +69,14 @@
     },
     "narration": {
       "mode": "real",
-      "model": "gemini-2.5-flash-preview-tts",
+      "model": "gemini-3.8-flash-tts",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": {
-        "voice": null,
+        "voice": "Enceladus",
         "style": "calm, warm, slow, like someone remembering, not performing",
         "mock_words_per_second": 2.3
       },
-      "notes": "Docs on 2026-11-25 list gemini-3.8-flash-tts as current; verify voices and language support in step 6."
+      "notes": "Interactions API (POST /interactions), WAV 24 kHz mono. Supports Amharic. Voice chosen by ear, see EXPERIMENTS E-02."
     },
     "music": {
       "mode": "mock",
