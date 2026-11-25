@@ -69,7 +69,7 @@ A keyframe prompt is built in code, not hand-written per shot:
 
 `shot.keyframe_prompt + character blocks for shot.references + style block (present or flashback) + global constraints`
 
-The global constraints are: no readable text or numbers, no logos, subject centered so both aspect ratios work, photorealistic and not an illustration. Video (motion) prompts describe only motion and camera, never the subject again. Generate 9:16 and 16:9 as separate keyframes.
+The global constraints are: no readable text or numbers, no logos, subject centered so both aspect ratios work, photorealistic and not an illustration. Video (motion) prompts describe only motion and camera, never the subject again. Generate one square master per shot and crop it to 9:16 and 16:9 (centred, or moved by the shot's `framing`), so both ratios show the same picture.
 
 ## Provider notes
 

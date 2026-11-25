@@ -60,7 +60,7 @@ The other four students are background figures only: ordinary clothes, bags, see
 - **Flashback:** photorealistic cinematic film still, warmer and slightly desaturated, soft contrast, fine film grain, static framing, candlelight, window light or a single warm bulb.
 - **Always:** no readable text, letters or numbers anywhere; no logos; subject centered so 9:16 and 16:9 both work; not an illustration or 3D render.
 
-Generate both aspect ratios as separate keyframes. Do not crop.
+**Same picture in both versions.** Each shot gets ONE square master image; the 9:16 and 16:9 keyframes are crops of that master, so both films show the same scene and people and only the framing changes. The crop is centred; a shot can move it with `framing` (e.g. `{"9:16": 0.35}` slides the vertical crop left). Never generate the two ratios as separate images: the same seed at a different size gives a different picture. (Changed 2026-11-25 at the author's request; see DECISIONS D-76.)
 
 ## 6. Storyboard (convert into storyboard.json)
 

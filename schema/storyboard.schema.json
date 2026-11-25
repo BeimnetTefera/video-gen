@@ -457,6 +457,23 @@
         },
         "status": {
           "$ref": "#/$defs/status"
+        },
+        "framing": {
+          "description": "Where each ratio's crop sits in the square master: x centre for 9:16, y centre for 16:9, from 0 to 1. Default 0.5 (centred).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "9:16": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "16:9": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
         }
       }
     }

@@ -439,3 +439,10 @@ The notebook is generated and its hashing is tested, but it has not run on Kaggl
 
 - **Chose:** present: contrast 1.04, saturation 1.05, slightly warm. Flashback: contrast 0.93, saturation 0.78, warmer balance, fine moving grain (`noise=alls=5:allf=t`). Applied per clip by timeline.
 - **Why:** CLAUDE.md's style blocks ask for a warmer, desaturated, softer flashback. Grading in the Mixer (not in the keyframe prompt alone) makes every memory shot match, whatever the image model did.
+
+## D-76 One master image per shot; both ratios are crops of it (replaces D-63)
+
+- **Chose (the author's request, 2026-11-25):** each shot gets one square master from the image model (1024 px draft, 1536 px final), saved in `outputs/keyframes/masters/`. The 9:16 keyframe is a full-height column of it (576×1024) and the 16:9 keyframe a full-width band (1024×576). The column is centred; the band sits a little above centre (42%), because heads are in the upper part of a square frame and a centred band cut them off in the first pass. A shot can move either crop with `framing` (new optional field, 0–1). CLAUDE.md section 5 and the film-studio skill now say this.
+- **Considered:** D-63's two separate generations (same prompt and seed). The author saw that the two versions showed different people and places: a seed fixes the starting noise, and noise of a different shape gives a different picture. Also considered: generating 16:9 and re-drawing it as 9:16 with the image as a reference (similar but never identical), and outpainting.
+- **Why:** both films must tell the same story with the same picture. Cropping is exact, free and instant. One model call per shot instead of two also halves image quota use (19 calls for the whole film).
+- **Cost:** crops lose part of the frame, so the composition has to work in the centre (already a global constraint). Full-body standing shots (a reference-image problem, F-21) still lose feet in 16:9.

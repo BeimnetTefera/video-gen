@@ -90,7 +90,8 @@ def test_all_makes_both_ratios_for_every_shot_with_a_prompt(project):
         assert s["status"] == "generated"
     assert shot(project, "S14")["status"] == "draft"          # end card: no keyframe
     img = Image.open(project / "outputs" / "keyframes" / next(f for f in files if "_9x16_" in f))
-    assert img.size == tuple(keyframes.DEFAULT_SIZES["draft"]["9:16"])
+    assert img.size == (576, 1024)                                         # crop of a 1024 master
+    assert len(list((project / "outputs" / "keyframes" / "masters").glob("*.png"))) == len(with_prompt)
 
 
 def test_second_run_is_all_cache_hits(project):
@@ -99,7 +100,7 @@ def test_second_run_is_all_cache_hits(project):
     run(project, "keyframes", "--all")
     lines = [json.loads(l) for l in runlog.RUNLOG_PATH.read_text(encoding="utf-8").splitlines()]
     assert lines and all(l["cache_hit"] for l in lines)
-    assert all(l["module"] == "scenes" and l["stage"] == "keyframe" for l in lines)
+    assert all(l["module"] == "scenes" and l["stage"] in ("keyframe", "keyframe_crop") for l in lines)
 
 
 def test_editing_one_shot_regenerates_only_that_shot(project):
@@ -191,8 +192,9 @@ def test_real_sends_references_size_and_seed(real, monkeypatch):
         return FakeResp(200, {"success": True, "result": {"image": png_b64()}})
     monkeypatch.setattr(imagegen, "http", fake)
     assert run(real, "keyframes", "--shot", "S02", "--ratio", "9:16") == 0
+    assert len(calls) == 1                                               # one master per shot
     f = calls[0]["files"]
-    assert f["width"][1] == "576" and f["height"][1] == "1024" and f["seed"][1] == str(shot(real, "S02")["seed"])
+    assert f["width"][1] == "1024" and f["height"][1] == "1024" and f["seed"][1] == str(shot(real, "S02")["seed"])
     assert {"input_image_0", "input_image_1"} <= set(f) and "input_image_2" not in f
 
 
@@ -209,13 +211,13 @@ def test_quota_stops_cleanly_and_resumes_from_cache(real, monkeypatch, capsys):
     assert run(real, "keyframes", "--all") == 0
     out = capsys.readouterr().out
     assert "Stopped:" in out and "still to make" in out
-    assert len(kf_files(real)) == 3
+    assert len(kf_files(real)) == 6                                       # 3 masters, 2 crops each
 
     n["ok"] = -1000   # allowance reset
     runlog.RUNLOG_PATH.unlink()
     assert run(real, "keyframes", "--all") == 0
     lines = [json.loads(l) for l in runlog.RUNLOG_PATH.read_text(encoding="utf-8").splitlines()]
-    assert sum(l["cache_hit"] for l in lines) == 3
+    assert sum(l["cache_hit"] for l in lines) == 9                        # 3 masters + 6 crops
     assert keyframes.write_manifest(board(real))["complete"]
 
 
@@ -244,3 +246,28 @@ def test_reference_crop_sends_one_panel_and_changes_the_hash(real, monkeypatch):
     run(real, "keyframes", "--shot", "S01a", "--ratio", "16:9")
     assert sent == [(300, 100), (100, 100)]
     assert len(set(kf_files(real)) - set(before)) == 1      # new hash, new file
+
+
+def test_both_ratios_are_crops_of_the_same_master(project):
+    run(project, "keyframes", "--shot", "S03")
+    kdir = project / "outputs" / "keyframes"
+    master = Image.open(next((kdir / "masters").glob("S03_master_*.png"))).convert("RGB")
+    for ratio in ("9:16", "16:9"):
+        crop = Image.open(next(kdir.glob(f"S03_{ratio.replace(':', 'x')}_*.png"))).convert("RGB")
+        box = keyframes.crop_box(master.width, ratio, keyframes.DEFAULT_FOCUS[ratio])
+        assert list(crop.getdata()) == list(master.crop(box).getdata())
+
+
+def test_framing_moves_the_crop_and_only_that_crop(project):
+    run(project, "keyframes", "--shot", "S02")
+    before = set(kf_files(project))
+    data = json.loads((project / "storyboard.json").read_text(encoding="utf-8"))
+    next(s for s in data["shots"] if s["id"] == "S02")["framing"] = {"9:16": 0.2}
+    (project / "storyboard.json").write_text(json.dumps(data), encoding="utf-8")
+    runlog.RUNLOG_PATH.unlink()
+    run(project, "keyframes", "--shot", "S02")
+    fresh = [json.loads(l) for l in runlog.RUNLOG_PATH.read_text(encoding="utf-8").splitlines()
+             if not json.loads(l)["cache_hit"]]
+    assert [(l["stage"], l["params"]["ratio"]) for l in fresh] == [("keyframe_crop", "9:16")]  # master reused
+    assert keyframes.crop_box(1024, "9:16", 0.2) == (0, 0, 576, 1024)                      # clamped to the edge
+    assert len(set(kf_files(project)) - before) == 1
