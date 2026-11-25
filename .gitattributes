@@ -1,0 +1,7 @@
+# Store text with LF line endings in git on every OS
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary

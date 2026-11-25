@@ -50,3 +50,19 @@ The 20 Birr studio turns one storyboard file into a finished short film.
 
 - **Chose:** `.claude/skills/film-studio/SKILL.md`, committed with the code.
 - **Why:** the working rules (one step at a time, validate first, mock before real, log every call) travel with the project, so any coding session follows the same process.
+
+## D-07 Every command declared once, in one table
+
+- **Chose:** `pipeline/cli.py` holds a single `COMMANDS` list. Each entry names the command, its owning module, the PLAN.md step that builds it, and whether it works per shot. Generating commands get `--shot ID`, `--all` and `--force` automatically.
+- **Considered:** writing each argparse subcommand by hand.
+- **Why:** the full surface of the studio is visible in one place from day one, so it's easy to explain and review. Per-shot flags can't be forgotten on a new generating command. Commands not built yet say which step builds them and exit with code 3, so a script can never mistake a stub for success.
+
+## D-08 Thin CLI, logic in modules
+
+- **Chose:** a command only parses arguments and calls a function in its module.
+- **Why:** the same functions serve the terminal, the tests and the optional Gradio app (step 13), so there is one implementation of each stage.
+
+## D-09 Empty folders kept in git, line endings normalized
+
+- **Chose:** `.gitkeep` files in each `outputs/` subfolder (except `tmp/`), and `.gitattributes` storing text as LF.
+- **Why:** a fresh clone has the full folder layout, and the challenge requires `outputs/` to be committed. LF in git means Windows and Mac/Linux contributors produce identical files and hashes.

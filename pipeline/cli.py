@@ -1,0 +1,130 @@
+"""Command line interface.
+
+Commands are thin wrappers: they parse arguments and call functions inside
+the pipeline modules, so the Gradio app (step 13) can call the same functions.
+
+Every command is declared once in COMMANDS. Until its step is built, a command
+prints which step will build it and exits with code NOT_BUILT.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass, field
+from typing import Callable
+
+NOT_BUILT = 3  # exit code for a command whose step isn't built yet
+
+
+@dataclass
+class Command:
+    name: str
+    help: str
+    module: str          # which pipeline module owns it
+    step: str            # PLAN.md step that builds it
+    per_shot: bool = False   # generating command: gets --shot / --all / --force
+    add_args: Callable[[argparse.ArgumentParser], None] | None = None
+    handler: Callable[[argparse.Namespace], int] | None = None  # set when built
+    aliases: list[str] = field(default_factory=list)
+
+
+def _id_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument("id", help="shot or character id, e.g. S03 or R1")
+
+
+def _direct_args(p: argparse.ArgumentParser) -> None:
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--new", action="store_true", help="interview me to draft a new storyboard")
+    g.add_argument("--edit", metavar="INSTRUCTION", help="change the storyboard, e.g. \"shorten S07\"")
+
+
+def _characters_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--import", dest="import_refs", action="store_true",
+                   help="register the images in references/ as approved")
+    p.add_argument("--id", help="generate one character sheet, e.g. R1")
+    p.add_argument("--force", action="store_true", help="regenerate even if cached")
+
+
+def _music_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--choose", type=int, metavar="N", help="pick candidate N as the score")
+
+
+def _keyframes_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--ratio", choices=["9:16", "16:9", "both"], default="both")
+
+
+def _merge_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("path", help="folder of outputs downloaded from Kaggle")
+
+
+def _film_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--report", action="store_true", help="show cache hits vs regenerated per stage")
+
+
+COMMANDS: list[Command] = [
+    # Core
+    Command("validate", "check storyboard.json against the schema", "core", "2"),
+    Command("status", "table of every shot: status, keyframe, clip, narration", "core", "3"),
+    Command("approve", "mark a shot or character approved", "core", "3", add_args=_id_arg),
+    Command("redo", "mark a shot or character for regeneration", "core", "3", add_args=_id_arg),
+    Command("setup", "add your own free API keys, step by step", "core", "3b"),
+    Command("keys", "show which keys are set and where to get missing ones", "core", "3b"),
+    Command("smoke", "one cheap test call per real provider", "core", "11"),
+    Command("costs", "write COSTS.md from runs.jsonl", "core", "11"),
+    # Director
+    Command("direct", "story agent: edit the storyboard or draft a new one", "director", "4",
+            add_args=_direct_args),
+    # Characters
+    Command("characters", "import or generate character reference sheets", "characters", "5",
+            add_args=_characters_args),
+    # Audio
+    Command("narration", "one voice file per narration line", "audio", "6", per_shot=True),
+    Command("subtitles", "build the SRT from narration timings", "audio", "6"),
+    Command("radio-cut", "narration over a black screen, to test the story by ear", "audio", "6"),
+    Command("music", "make or choose the score", "audio", "7", add_args=_music_args),
+    Command("merge-kaggle", "bring in clips, music and logs downloaded from Kaggle", "core", "7",
+            add_args=_merge_args),
+    # Scenes
+    Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
+            per_shot=True, add_args=_keyframes_args),
+    Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True),
+    # Mixer
+    Command("assemble", "edit the final film in both aspect ratios", "mixer", "10"),
+    Command("film", "run every stage in order, from validate to assemble", "mixer", "10",
+            add_args=_film_args),
+]
+
+
+def _add_per_shot_args(p: argparse.ArgumentParser) -> None:
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--shot", metavar="ID", help="only this shot, e.g. S03")
+    g.add_argument("--all", action="store_true", help="every shot (default)")
+    p.add_argument("--force", action="store_true", help="regenerate even if cached")
+
+
+def _not_built(cmd: Command) -> Callable[[argparse.Namespace], int]:
+    def run(_args: argparse.Namespace) -> int:
+        print(f"'{cmd.name}' ({cmd.module}) is not built yet. It arrives in PLAN.md step {cmd.step}.")
+        return NOT_BUILT
+    return run
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m pipeline",
+        description="The 20 Birr film studio: storyboard.json in, finished film out.",
+    )
+    sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
+    for cmd in COMMANDS:
+        p = sub.add_parser(cmd.name, help=f"[{cmd.module}] {cmd.help}", description=cmd.help)
+        if cmd.per_shot:
+            _add_per_shot_args(p)
+        if cmd.add_args:
+            cmd.add_args(p)
+        p.set_defaults(func=cmd.handler or _not_built(cmd))
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
