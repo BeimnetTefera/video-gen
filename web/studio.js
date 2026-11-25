@@ -197,6 +197,15 @@ function dockTimeline() {
 }
 
 // ---------- inspector ----------
+function kfPair(s) {
+  if (!s.keyframe_prompt) return `<div class="insp-frame frame ${s.timeline}">No picture: made by the editor</div>`;
+  const u = s.keyframe_urls || {};
+  if (!u["16:9"] && !u["9:16"]) return `<div class="insp-frame frame ${s.timeline}">No keyframe yet</div>`;
+  const img = (r) => u[r] ? `<a href="${u[r]}" target="_blank" rel="noopener" title="${r}: open full size"><img src="${u[r]}" alt="${s.id} ${r} keyframe"></a>`
+    : `<span class="kf-missing">${r} missing</span>`;
+  return `<div class="kf-pair"><div class="kf-wide">${img("16:9")}</div><div class="kf-tall">${img("9:16")}</div></div>`;
+}
+
 function inspector() {
   const s = shot(S.sel);
   const v = voiceFor(s.id);
@@ -208,7 +217,7 @@ function inspector() {
   return `
     <div class="insp-title"><h2>${s.id}</h2><span class="muted">${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)} · ${s.method}</span></div>
     <div class="row"><span class="pill ${s.timeline}">${s.timeline.replace("_", " ")}</span><span class="pill ${s.status}">${s.status}</span>${kf}</div>
-    <div class="insp-frame frame ${s.timeline}">${s.keyframes.length ? "" : "No keyframe yet (step 8)"}</div>
+    ${kfPair(s)}
     <div class="field"><span class="label">Why this shot</span><span class="value">${esc(s.reason)}</span></div>
     <div class="field"><span class="label">Narration</span>${v ? `<span class="narr">${esc(v.text)}</span>
       ${v.file ? `<audio controls preload="none" src="${v.url}" style="width:100%"></audio>` : `<span class="muted">Not voiced yet</span>`}`
@@ -217,7 +226,7 @@ function inspector() {
     ${s.keyframe_prompt ? `<div class="field"><span class="label">Picture prompt</span><span class="prompt">${esc(s.keyframe_prompt)}</span></div>` : ""}
     <div class="field"><span class="label">Camera</span><span class="prompt">${esc(s.camera)}</span></div>
     <div class="row" style="margin-top:auto">
-      <button class="btn primary" disabled title="Arrives in step 8">Make keyframe</button>
+      ${s.keyframe_prompt ? `<button class="btn primary${busy("kf-" + s.id)}" data-act="gen-kf" data-id="${s.id}"${dis("kf-" + s.id)}>${s.keyframes.length ? "Remake keyframe" : "Make keyframe"}</button>` : ""}
       <button class="btn${busy("st-" + s.id)}" data-act="approve" data-id="${s.id}"${dis("st-" + s.id)}>Approve</button>
       <button class="btn${busy("st-" + s.id)}" data-act="redo" data-id="${s.id}"${dis("st-" + s.id)}>Redo</button>
     </div>`;
@@ -341,12 +350,12 @@ function viewSound() {
 // ---------- scenes (direction A grid) ----------
 function viewScenes() {
   const cards = S.data.shots.map((s) => `<button class="shot-card${s.id === S.sel ? " sel" : ""}" data-pick="${s.id}" aria-pressed="${s.id === S.sel}">
-    <div class="frame ${s.timeline}"><span>${s.id}</span><span class="faint" style="font-size:10px">${s.method}</span></div>
+    <div class="frame ${s.timeline}"${s.keyframe_urls && s.keyframe_urls["16:9"] ? ` style="background:center/cover url('${s.keyframe_urls["16:9"]}')"` : ""}><span>${s.id}</span><span class="faint" style="font-size:10px">${s.method}</span></div>
     <div class="body"><span class="why">${esc(s.reason)}</span>
       <div class="row"><span class="mono faint" style="font-size:11px">${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)}</span>
       <span class="spacer"></span><span class="pill ${s.status}">${s.status}</span></div></div></button>`).join("");
-  return `<div class="panel-head"><p class="note" style="margin:0">Keyframes (both 9:16 and 16:9) and moving shots arrive in steps 8 and 9. You can already approve or redo shots.</p>
-    <span class="spacer"></span><button class="btn" disabled title="Arrives in step 8">Generate all keyframes</button></div>
+  return `<div class="panel-head"><p class="note" style="margin:0">Each shot gets a 9:16 and a 16:9 keyframe, conditioned on its characters' images. Approved shots are kept. Moving shots arrive in step 9.</p>
+    <span class="spacer"></span><button class="btn primary${busy("kf-all")}" data-act="gen-kf-all"${dis("kf-all")}>Generate missing keyframes</button></div>
     <div class="grid">${cards}</div>`;
 }
 
@@ -494,6 +503,12 @@ const actions = {
   radio: () => run("radio", () => api("POST", "/api/radio-cut"), { done: (r) => "Radio cut built: " + r.files.map((f) => `${f.name} (${f.duration}s)`).join(", ") }),
   approve: (el) => run("st-" + el.dataset.id, () => api("POST", `/api/status/${el.dataset.id}/approve`), { done: (r) => r.message }),
   redo: (el) => run("st-" + el.dataset.id, () => api("POST", `/api/status/${el.dataset.id}/redo`), { done: (r) => r.message }),
+  "gen-kf": (el) => {
+    const s = shot(el.dataset.id);
+    if (s.keyframes.length && !confirm(`Remake both keyframes for ${s.id}? It uses image quota.`)) return;
+    return run("kf-" + s.id, () => api("POST", "/api/keyframes/generate", { shot: s.id, force: s.keyframes.length > 0 }), { done: (r) => r.message });
+  },
+  "gen-kf-all": () => run("kf-all", () => api("POST", "/api/keyframes/generate", { shot: null, force: false }), { done: (r) => r.message }),
   "gen-char": (el) => {
     if (!confirm(`Generate a new image for ${el.dataset.id}? It replaces the current reference (kept on disk) and uses image quota.`)) return;
     return run("gc-" + el.dataset.id, () => api("POST", `/api/characters/${el.dataset.id}/generate`), { done: (r) => r.message });

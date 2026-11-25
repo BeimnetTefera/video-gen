@@ -116,7 +116,7 @@ COMMANDS: list[Command] = [
             add_args=_merge_args, handler="pipeline.core.merge:cmd_merge_kaggle"),
     # Scenes
     Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
-            per_shot=True, add_args=_keyframes_args),
+            per_shot=True, add_args=_keyframes_args, handler="pipeline.scenes.keyframes:cmd_keyframes"),
     Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True),
     # Mixer
     Command("assemble", "edit the final film in both aspect ratios", "mixer", "10"),

@@ -130,3 +130,23 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What broke:** the second test call to the ACE-Step Space failed: `You have exceeded your ZeroGPU quota (180s requested vs. 178s left). Try again in 23:59:34.`
 - **What I tried:** the Space reserves 180 s of shared GPU per call; without an account the daily allowance is about that much.
 - **Workaround:** a free Hugging Face token raises the allowance (Setup page, optional "Model downloads" key). Quota errors from the Space are `QuotaExceeded`, shown plainly in the Studio. Kaggle and import remain available.
+
+## F-20 The mother appeared three times in one frame
+
+- **What broke:** first live S03 keyframe (16:9): three women in white netela behind him instead of one.
+- **What I tried:** looked at the reference: R3 (like R1, R2, R4) is a 2752×1536 sheet with three views of the same people side by side. FLUX.2 klein read each view as another person.
+- **What fixed it:** `reference_crop` per character in storyboard.json; only the front panel is sent (D-64, E-04).
+- **Evidence:** `outputs/experiments/E-04_S03_16x9_whole_sheet.png`; runs.jsonl S03 2026-11-25T13:55:19Z.
+
+## F-21 Reference images leak their studio look into scenes (open)
+
+- **What broke:** in 6 of 19 shots the keyframe copies the reference panel itself: a plain studio backdrop and a full-body front pose (S04a, S11, S12a, S12c, S10b, S13b). Two 16:9 frames came out as two side-by-side panels, like the sheet.
+- **What I tried:** nothing yet; this is the first full pass. Close-ups and unusual angles (feet on the road, a face close-up) are hit hardest: the prompt asks for a framing the reference doesn't show, and the reference wins.
+- **Workaround / next:** E-05 proposal: tell the model the references are for identity and clothing only. If that isn't enough: drop references for shots where faces aren't visible (S01b, S12b, S13b) and per-shot crops (face panel for close-ups).
+- **Evidence:** contact sheets in `outputs/tmp/`; files listed in `outputs/keyframes/manifest.json`.
+
+## F-22 Running the tests rewrote the real music library
+
+- **What broke:** after `pytest`, `outputs/music/library.json` and `manifest.json` showed as modified (only a `created` timestamp changed). The Studio test client redirected narration, subtitle and film folders to a temp dir, but not music, so the music-import test wrote into the real project.
+- **What fixed it:** `tests/test_web.py` now redirects `paths.MUSIC` too (found during step 8). Same family as F-02 and F-09: tests must never touch real outputs.
+- **Evidence:** `git diff outputs/music` after a test run: `"created": "2026-11-25T13:19:27"` → `"13:54:54"`.

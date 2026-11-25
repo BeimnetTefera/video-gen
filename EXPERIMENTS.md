@@ -22,3 +22,17 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** none. First real TTS run (Algieba), durations measured from the WAVs.
 - **Result:** S01a 1.45 s, S01b 4.64 s, S05 **8.42 s**, S06 4.24 s, S07 5.93 s, S08 8.01 s, S11 2.33 s (35.0 s of voice in an 85 s film). Only S05 doesn't fit: it starts at 0:25 and runs to 0:33.4, but S06's line starts at 0:31, an overlap of 2.42 s. The mock estimate (2.3 words/s) predicted 6.5 s for S05; the real voice is slower, about 1.8 words/s.
 - **Decision:** pending the author. Options: (a) move S06's line to 0:34; (b) start S05's line at 0:24 and accept a 1.4 s overlap; (c) shorten the S05 wording (a memory line, so only the author can reword it). For the mock, 1.8 words/s would predict this voice better than 2.3.
+
+## E-04 Whole reference sheet vs. its front panel (keyframes)
+
+- **Hypothesis:** the reference sheets hold three views side by side; sending only the front panel stops the model drawing a character several times, and keeps identity closer (E-01 option a).
+- **Change:** S03, seed 1004, same prompt, 576×1024 and 1024×576, references R1 and R3 downscaled to 512 px. Only the crop changed: whole sheet → `reference_crop` [0, 0, 0.3333, 1].
+- **Result:** whole sheet: 16:9 showed the mother **three times** (one per panel), 9:16 dropped the glasses. Front panel: one mother with her three children in 9:16; glasses, beard and backpack carried over in both ratios. The 16:9 front-panel frame lost the seated family (children stand at the minibus door) and has readable marks on the minibus. Latency 8–10 s per frame either way. Images: `outputs/experiments/E-04_S03_*`.
+- **Decision:** keep the front-panel crop for all four characters (D-64). Then all 38 draft frames were made: 40 live calls on 2026-11-25, 0 errors, 0 retries, mean 6.6 s, max 10.2 s, and the Cloudflare free daily allowance was not reached.
+
+## E-05 First full keyframe pass: review (pending the author's approval)
+
+- **What was made:** 19 shots × 2 ratios, draft size, front-panel references. Contact sheets: `outputs/tmp/review_16x9.jpg`, `outputs/tmp/review_9x16.jpg` (not committed).
+- **Usable as drafts:** S01a, S02, S05, S07, S10a, S13a (both ratios); S03 9:16; S12b 16:9.
+- **Wrong:** (1) the reference panel's **studio look leaks in**: plain grey or peach backdrop and a full-body standing pose in S04a, S11, S12a, S12c, S10b, S13b (F-21); (2) S10b 16:9 and S11 16:9 are split into two side-by-side panels; (3) S11 shows the 19-year-old (R2 is reference image 1) instead of the present-day man; (4) S04b shows the whole host family standing instead of the children on the doorstep (R4 front panel copied); (5) S13b shows him standing, not his shoes on the road at ground level, so the S10a/S13b rhyme is lost; (6) S09 is a bed, not a frash on the floor; S08 doesn't read as five students side by side; S06 is him posing, not shoulders in gabis.
+- **Decision:** pending. Proposed next experiment (one variable, seeds fixed): add one sentence to `build_prompt`, "The reference images show who the people are and what they wear; do not copy their pose, background or framing", and remake S04a, S11, S12c and S13b only.

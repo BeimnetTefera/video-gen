@@ -92,11 +92,21 @@ def find_assets(board: dict, shot: dict) -> dict:
                 if any(folder.glob(f"{sid}_{paths.ratio_tag(r)}_*.{ext}"))]
 
     return {
-        "keyframe": ratios(paths.KEYFRAMES, "png"),
+        "keyframe": _current_keyframes(board, shot),
         "clip": ratios(paths.SHOTS, "mp4"),
         "narration": (None if not shot["narration"]
                       else any(paths.NARRATION.glob(f"{sid}_*.wav"))),
     }
+
+
+def _current_keyframes(board: dict, shot: dict) -> list[str]:
+    """Ratios whose keyframe matches the shot's current inputs (a stale hash doesn't count)."""
+    from pipeline.scenes import keyframes  # late import: keyframes uses this module
+    if not keyframes.needs_keyframe(shot):
+        return []
+    choice = providers.choose(board, "keyframes")
+    items = keyframes.plan(board, choice, board["aspect_ratios"], only=shot["id"])
+    return [it.ratio for it in items if it.path.is_file()]
 
 
 # ---------- the table ----------

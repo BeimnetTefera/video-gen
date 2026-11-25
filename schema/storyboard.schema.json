@@ -6,177 +6,458 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "title", "language", "subtitle_language", "duration_target_s",
-    "aspect_ratios", "style_blocks", "characters", "providers", "music_cues", "end_card", "shots"
+    "schema_version",
+    "title",
+    "language",
+    "subtitle_language",
+    "duration_target_s",
+    "aspect_ratios",
+    "style_blocks",
+    "characters",
+    "providers",
+    "music_cues",
+    "end_card",
+    "shots"
   ],
   "properties": {
-    "schema_version": { "const": 1 },
-    "title": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
     "language": {
       "description": "Narration language as a BCP-47 code, e.g. en or am.",
-      "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
     },
-    "subtitle_language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
-    "duration_target_s": { "type": "number", "minimum": 60, "maximum": 90 },
+    "subtitle_language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "duration_target_s": {
+      "type": "number",
+      "minimum": 60,
+      "maximum": 90
+    },
     "aspect_ratios": {
-      "type": "array", "minItems": 1, "uniqueItems": true,
-      "items": { "enum": ["9:16", "16:9"] }
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "9:16",
+          "16:9"
+        ]
+      }
     },
     "style_blocks": {
-      "type": "object", "additionalProperties": false,
-      "required": ["present", "flashback", "global_constraints"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "flashback",
+        "global_constraints"
+      ],
       "properties": {
-        "present": { "type": "string", "minLength": 1 },
-        "flashback": { "type": "string", "minLength": 1 },
-        "global_constraints": { "type": "string", "minLength": 1 }
+        "present": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flashback": {
+          "type": "string",
+          "minLength": 1
+        },
+        "global_constraints": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "characters": {
-      "type": "array", "minItems": 1,
-      "items": { "$ref": "#/$defs/character" }
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/character"
+      }
     },
     "providers": {
       "description": "One provider per stage that calls a model. mode=mock makes placeholders.",
-      "type": "object", "additionalProperties": false,
-      "required": ["director", "characters", "narration", "music", "keyframes", "motion", "mixer"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "director",
+        "characters",
+        "narration",
+        "music",
+        "keyframes",
+        "motion",
+        "mixer"
+      ],
       "properties": {
-        "director": { "$ref": "#/$defs/provider" },
-        "characters": { "$ref": "#/$defs/provider" },
-        "narration": { "$ref": "#/$defs/provider" },
-        "music": { "$ref": "#/$defs/provider" },
-        "keyframes": { "$ref": "#/$defs/provider" },
-        "motion": { "$ref": "#/$defs/provider" },
-        "mixer": { "$ref": "#/$defs/provider" }
+        "director": {
+          "$ref": "#/$defs/provider"
+        },
+        "characters": {
+          "$ref": "#/$defs/provider"
+        },
+        "narration": {
+          "$ref": "#/$defs/provider"
+        },
+        "music": {
+          "$ref": "#/$defs/provider"
+        },
+        "keyframes": {
+          "$ref": "#/$defs/provider"
+        },
+        "motion": {
+          "$ref": "#/$defs/provider"
+        },
+        "mixer": {
+          "$ref": "#/$defs/provider"
+        }
       }
     },
     "music_cues": {
       "type": "array",
-      "items": { "$ref": "#/$defs/music_cue" }
+      "items": {
+        "$ref": "#/$defs/music_cue"
+      }
     },
     "end_card": {
-      "type": "object", "additionalProperties": false,
-      "required": ["lines"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lines"
+      ],
       "properties": {
         "lines": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["text", "start_s", "end_s"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "start_s",
+              "end_s"
+            ],
             "properties": {
-              "text": { "type": "string", "minLength": 1 },
-              "start_s": { "type": "number", "minimum": 0 },
-              "end_s": { "type": "number", "minimum": 0 },
-              "role": { "enum": ["message", "disclosure", "credit"] }
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "role": {
+                "enum": [
+                  "message",
+                  "disclosure",
+                  "credit"
+                ]
+              }
             }
           }
         }
       }
     },
     "shots": {
-      "type": "array", "minItems": 1,
-      "items": { "$ref": "#/$defs/shot" }
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/shot"
+      }
     }
   },
-
   "$defs": {
-    "status": { "enum": ["draft", "generated", "approved", "needs_redo"] },
-
+    "status": {
+      "enum": [
+        "draft",
+        "generated",
+        "approved",
+        "needs_redo"
+      ]
+    },
     "character": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "label", "description", "reference", "status"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "description",
+        "reference",
+        "status"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^R[0-9]+$" },
-        "label": { "type": "string" },
+        "id": {
+          "type": "string",
+          "pattern": "^R[0-9]+$"
+        },
+        "label": {
+          "type": "string"
+        },
         "description": {
           "description": "The exact text block added to every prompt that shows this character.",
-          "type": "string", "minLength": 1
+          "type": "string",
+          "minLength": 1
         },
-        "reference": { "type": "string", "description": "Path to the reference image, relative to the repo." },
-        "reference_hash": { "type": ["string", "null"] },
-        "status": { "$ref": "#/$defs/status" }
-      }
-    },
-
-    "provider": {
-      "type": "object", "additionalProperties": false,
-      "required": ["mode", "model", "endpoint", "params"],
-      "properties": {
-        "mode": { "enum": ["mock", "real"] },
-        "model": { "type": "string", "minLength": 1 },
-        "endpoint": { "type": "string", "minLength": 1 },
-        "params": { "type": "object" },
-        "notes": { "type": "string" }
-      }
-    },
-
-    "music_cue": {
-      "type": "object", "additionalProperties": false,
-      "required": ["start_s", "end_s", "level", "description"],
-      "properties": {
-        "start_s": { "type": "number", "minimum": 0 },
-        "end_s": { "type": "number", "minimum": 0 },
-        "level": { "enum": ["silent", "note", "underscore", "near_silent", "returns", "resolve"] },
-        "description": { "type": "string" }
-      }
-    },
-
-    "narration": {
-      "type": "object", "additionalProperties": false,
-      "required": ["text", "start_s"],
-      "properties": {
-        "text": { "type": "string", "minLength": 1, "description": "In the storyboard's language." },
-        "start_s": { "type": "number", "minimum": 0, "description": "Absolute time in the film." },
-        "translations": {
-          "description": "Same line in other languages, keyed by language code. Filled by the author, never invented.",
-          "type": "object", "additionalProperties": { "type": "string" }
+        "reference": {
+          "type": "string",
+          "description": "Path to the reference image, relative to the repo."
+        },
+        "reference_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "reference_crop": {
+          "description": "Part of the reference image sent to the image model, as fractions [left, top, right, bottom]. Use it to pick one panel of a multi-view sheet, so the model doesn't draw the character several times. null = whole image.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 4,
+          "maxItems": 4
         }
       }
     },
-
-    "shot": {
-      "type": "object", "additionalProperties": false,
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
       "required": [
-        "id", "start_s", "duration_s", "timeline", "method", "references", "keyframe_prompt",
-        "motion_prompt", "camera", "ken_burns", "narration", "transition_in", "reason", "seed", "status"
+        "mode",
+        "model",
+        "endpoint",
+        "params"
       ],
       "properties": {
-        "id": { "type": "string", "pattern": "^S[0-9]{2}[a-z]?$" },
-        "start_s": { "type": "number", "minimum": 0 },
-        "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "mode": {
+          "enum": [
+            "mock",
+            "real"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "music_cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_s",
+        "end_s",
+        "level",
+        "description"
+      ],
+      "properties": {
+        "start_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "level": {
+          "enum": [
+            "silent",
+            "note",
+            "underscore",
+            "near_silent",
+            "returns",
+            "resolve"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "start_s"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In the storyboard's language."
+        },
+        "start_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Absolute time in the film."
+        },
+        "translations": {
+          "description": "Same line in other languages, keyed by language code. Filled by the author, never invented.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start_s",
+        "duration_s",
+        "timeline",
+        "method",
+        "references",
+        "keyframe_prompt",
+        "motion_prompt",
+        "camera",
+        "ken_burns",
+        "narration",
+        "transition_in",
+        "reason",
+        "seed",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2}[a-z]?$"
+        },
+        "start_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "timeline": {
           "description": "present and memory pick the color grade; end_card is the black closing card.",
-          "enum": ["present", "memory", "end_card"]
+          "enum": [
+            "present",
+            "memory",
+            "end_card"
+          ]
         },
         "method": {
           "description": "WAN: keyframe then Wan 2.2 clip (Ken Burns fallback). KB: still with a slow move. EDIT: FFmpeg only.",
-          "enum": ["WAN", "KB", "EDIT"]
+          "enum": [
+            "WAN",
+            "KB",
+            "EDIT"
+          ]
         },
         "references": {
-          "type": "array", "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^R[0-9]+$" }
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^R[0-9]+$"
+          }
         },
         "keyframe_prompt": {
           "description": "What the frame shows. Character and style blocks are added in code.",
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "motion_prompt": {
           "description": "Motion and camera only, never the subject again. Required for WAN shots.",
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
-        "camera": { "type": "string" },
+        "camera": {
+          "type": "string"
+        },
         "ken_burns": {
-          "type": "object", "additionalProperties": false,
-          "required": ["direction", "zoom"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "direction",
+            "zoom"
+          ],
           "properties": {
-            "direction": { "enum": ["in", "out", "left", "right", "up", "down", "none"] },
-            "zoom": { "type": "number", "minimum": 1.0, "maximum": 1.3 }
+            "direction": {
+              "enum": [
+                "in",
+                "out",
+                "left",
+                "right",
+                "up",
+                "down",
+                "none"
+              ]
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 1.3
+            }
           }
         },
-        "narration": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/narration" }] },
-        "transition_in": { "enum": ["cut", "dissolve", "fade_in"] },
-        "reason": { "type": "string", "minLength": 1, "description": "Why this shot exists in the story." },
-        "seed": { "type": "integer", "minimum": 0 },
-        "status": { "$ref": "#/$defs/status" }
+        "narration": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/narration"
+            }
+          ]
+        },
+        "transition_in": {
+          "enum": [
+            "cut",
+            "dissolve",
+            "fade_in"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this shot exists in the story."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
       }
     }
   }

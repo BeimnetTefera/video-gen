@@ -360,3 +360,25 @@ The notebook's code cells compile and its hash matches the pipeline, but ACE-Ste
 ## Pending: first real Hugging Face track
 
 The Space's generate endpoint is reached by position (about 50 unnamed parameters, mapped by type and default on 2026-11-25). The first test call returned an error status that couldn't be read (the console couldn't print its emoji), and the second hit the anonymous daily GPU limit. With a Hugging Face token, the first real generation will confirm the mapping. If the Space changes its interface, this source breaks; Kaggle and import don't depend on it.
+
+## D-62 Keyframe prompts are assembled by one function
+
+- **Chose:** `pipeline/scenes/keyframes.py: build_prompt()` makes every keyframe prompt the same way: the shot's picture prompt, its camera line, one block per character ("Adult protagonist (description), as in reference image 1"), the style block chosen by timeline (present or flashback), then the global constraints. No prompt is hand-written per shot.
+- **Why:** consistency across 19 shots comes from repeating the same character text and style text word for word. Numbering the characters ("reference image 1, 2") tells the model which uploaded image belongs to which person when a shot has two.
+
+## D-63 Draft sizes first, both ratios generated separately
+
+- **Chose:** draft keyframes at 576×1024 (9:16) and 1024×576 (16:9); finals at 1088×1920 / 1920×1088 by setting `providers.keyframes.params.draft` to false. Sizes can be overridden in `params.sizes`. Each ratio is its own call with the same seed, never a crop of the other.
+- **Why:** drafts are cheap enough to review all 38 frames in one day's free allowance; only approved frames need the expensive size. The brief says don't crop, because a 16:9 crop of a 9:16 frame loses the composition.
+
+## D-64 Send one panel of each reference sheet, not the whole sheet
+
+- **Chose:** an optional `reference_crop` per character in storyboard.json ([left, top, right, bottom] as fractions). All four are set to the first, front-facing panel ([0, 0, 0.3333, 1]). The crop is part of the keyframe's input hash.
+- **Considered:** sending the full sheet (what E-01 did), or cutting new single-panel files into `references/`.
+- **Why:** each sheet holds three views side by side, and the model treated them as three people: in S03 the mother appeared three times (E-04). A crop in the contract keeps the author's original files untouched, is visible and editable, and changing it regenerates exactly the shots that use that character.
+- **Limit:** one crop per character. R4's front panel shows the family standing; S04b (children on the doorstep) might match better with panel 2 and S07 (parents at the door) with panel 3. If those frames come out wrong, the next step is a per-shot override.
+
+## D-65 A used-up daily allowance stops the run cleanly
+
+- **Chose:** when Cloudflare reports the free daily neurons are spent, `keyframes` stops, saves the storyboard and manifest, reports how many frames are still to make and exits 0. Running the same command after the reset continues from the cache.
+- **Why:** a quota is expected, not an error, on a free tier. Nothing finished is lost and nothing is retried pointlessly.

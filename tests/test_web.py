@@ -1,6 +1,6 @@
 """Studio web app: API behaviour and safety. Uses a copy of the storyboard and temp outputs."""
 
-import shutil
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,9 +13,12 @@ from pipeline.web import server
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     board = tmp_path / "storyboard.json"
-    shutil.copy(sb.STORYBOARD_PATH, board)
+    data = json.loads(sb.STORYBOARD_PATH.read_text(encoding="utf-8"))
+    for s in data["shots"]:
+        s["status"] = "draft"   # the real storyboard moves on; these tests need a fresh one
+    board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
-    for name in ("NARRATION", "SUBTITLES", "FILM"):
+    for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC"):
         monkeypatch.setattr(paths, name, tmp_path / name.lower())
     return TestClient(server.create_app())
 
@@ -141,3 +144,17 @@ def test_import_track_upload(client, tmp_path):
     bad = client.post("/api/music/import", files={"file": ("x.txt", b"hello", "text/plain")},
                       data={"title": "a", "artist": "b", "license": "cc0"})
     assert bad.status_code == 400
+
+
+def test_keyframes_generate_and_show_in_state(client):
+    r = client.post("/api/keyframes/generate", json={"shot": "S03", "force": False})
+    assert r.status_code == 200 and "2 generated" in r.json()["message"]
+    s = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S03")
+    assert sorted(s["keyframes"]) == ["16:9", "9:16"]
+    assert sorted(s["keyframe_urls"]) == ["16:9", "9:16"]   # urls are None here: tmp files are outside ROOT
+    assert s["status"] == "generated"
+
+
+def test_keyframe_for_end_card_is_a_clear_error(client):
+    r = client.post("/api/keyframes/generate", json={"shot": "S14"})
+    assert r.status_code == 400 and "no keyframe_prompt" in r.json()["error"]

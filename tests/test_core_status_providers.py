@@ -1,7 +1,7 @@
 """Step 3: status lifecycle, the status table, and the provider registry."""
 
 import copy
-import shutil
+import json
 
 import pytest
 
@@ -10,27 +10,36 @@ from pipeline.core import providers, status
 from pipeline.core import storyboard as sb
 
 
+def _all_draft(data: dict) -> dict:
+    """The real storyboard moves on as shots are generated; these tests need a fresh one."""
+    for s in data["shots"]:
+        s["status"] = "draft"
+    return data
+
+
 @pytest.fixture
 def board():
-    return copy.deepcopy(sb.load())
+    return _all_draft(copy.deepcopy(sb.load()))
 
 
 @pytest.fixture
 def board_file(tmp_path):
     path = tmp_path / "storyboard.json"
-    shutil.copy(sb.STORYBOARD_PATH, path)
+    data = _all_draft(json.loads(sb.STORYBOARD_PATH.read_text(encoding="utf-8")))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return path
 
 
 # --- status table ---
 
-def test_status_lists_every_shot_as_draft(capsys):
+def test_status_lists_every_shot_with_a_valid_status(capsys):
+    # reads the real storyboard, so only check shape, not which statuses it holds (see F-09)
     assert main(["status"]) == 0
     out = capsys.readouterr().out
     rows = [l for l in out.splitlines() if l.startswith("S")]
     assert len(rows) == 20
-    assert all(" draft " in r for r in rows)
-    assert "shots: 20 draft" in out
+    assert all(any(f" {st} " in r for st in ("draft", "generated", "approved", "needs_redo")) for r in rows)
+    assert "shots: " in out
 
 
 # --- lifecycle ---

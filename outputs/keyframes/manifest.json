@@ -1,0 +1,158 @@
+{
+  "mode": "real",
+  "complete": true,
+  "shots": {
+    "S01a": {
+      "status": "generated",
+      "method": "WAN",
+      "files": {
+        "9:16": "S01a_9x16_685749f0e877.png",
+        "16:9": "S01a_16x9_04f8197fa9bb.png"
+      }
+    },
+    "S01b": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S01b_9x16_61448114f48f.png",
+        "16:9": "S01b_16x9_19e24b21ed2b.png"
+      }
+    },
+    "S02": {
+      "status": "generated",
+      "method": "WAN",
+      "files": {
+        "9:16": "S02_9x16_2f54a335620c.png",
+        "16:9": "S02_16x9_99533afca615.png"
+      }
+    },
+    "S03": {
+      "status": "generated",
+      "method": "WAN",
+      "files": {
+        "9:16": "S03_9x16_70597044652d.png",
+        "16:9": "S03_16x9_d0102423b4a1.png"
+      }
+    },
+    "S04a": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S04a_9x16_654405a09ca8.png",
+        "16:9": "S04a_16x9_79b3763f11cc.png"
+      }
+    },
+    "S04b": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S04b_9x16_2364bd966b90.png",
+        "16:9": "S04b_16x9_67b0cf914fca.png"
+      }
+    },
+    "S05": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S05_9x16_d9da3b19da7d.png",
+        "16:9": "S05_16x9_4f5423cfb729.png"
+      }
+    },
+    "S06": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S06_9x16_23555ac355be.png",
+        "16:9": "S06_16x9_18500421eaff.png"
+      }
+    },
+    "S07": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S07_9x16_7c74a77029eb.png",
+        "16:9": "S07_16x9_9a1b90ff8746.png"
+      }
+    },
+    "S08": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S08_9x16_56a02e586693.png",
+        "16:9": "S08_16x9_e0ce24c3b462.png"
+      }
+    },
+    "S09": {
+      "status": "generated",
+      "method": "WAN",
+      "files": {
+        "9:16": "S09_9x16_3ce5ca3e5e17.png",
+        "16:9": "S09_16x9_23593cd3b08e.png"
+      }
+    },
+    "S10a": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S10a_9x16_6ec0c1c09d2c.png",
+        "16:9": "S10a_16x9_0ce1e866556a.png"
+      }
+    },
+    "S10b": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S10b_9x16_49aab15d5e32.png",
+        "16:9": "S10b_16x9_4e17b78d8e82.png"
+      }
+    },
+    "S11": {
+      "status": "generated",
+      "method": "EDIT",
+      "files": {
+        "9:16": "S11_9x16_9e9853bd9505.png",
+        "16:9": "S11_16x9_80f66083fff3.png"
+      }
+    },
+    "S12a": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S12a_9x16_fa281a40bdbc.png",
+        "16:9": "S12a_16x9_6e594a3991ca.png"
+      }
+    },
+    "S12b": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S12b_9x16_ddf61c2e44ba.png",
+        "16:9": "S12b_16x9_57edb5e16753.png"
+      }
+    },
+    "S12c": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S12c_9x16_313777d991a7.png",
+        "16:9": "S12c_16x9_ae49689a3c3e.png"
+      }
+    },
+    "S13a": {
+      "status": "generated",
+      "method": "WAN",
+      "files": {
+        "9:16": "S13a_9x16_70d1da2cb0ba.png",
+        "16:9": "S13a_16x9_8b9073d8c3a0.png"
+      }
+    },
+    "S13b": {
+      "status": "generated",
+      "method": "KB",
+      "files": {
+        "9:16": "S13b_9x16_4503151f5309.png",
+        "16:9": "S13b_16x9_bb1d4f951b4b.png"
+      }
+    }
+  }
+}

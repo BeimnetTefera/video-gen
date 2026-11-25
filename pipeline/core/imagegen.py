@@ -36,6 +36,7 @@ class ImageRequest:
     seed: int
     label: str                        # e.g. "R1 reference sheet" or "S03 16:9"
     references: list[Path] | None = None
+    reference_crops: list[list[float] | None] | None = None   # per reference: [l, t, r, b] fractions
 
 
 # ---------- mock ----------
@@ -94,8 +95,11 @@ class CloudflareFlux:
                   "height": (None, str(req.height)), "seed": (None, str(req.seed))}
         if steps:
             fields["steps"] = (None, str(steps))
+        side = int(self.cfg["params"].get("ref_max_side", REF_MAX_SIDE))
+        crops = req.reference_crops or []
         for i, ref in enumerate((req.references or [])[:MAX_REFERENCES]):
-            fields[f"input_image_{i}"] = (Path(ref).name, _shrink(Path(ref)), "image/png")
+            crop = crops[i] if i < len(crops) else None
+            fields[f"input_image_{i}"] = (Path(ref).name, _shrink(Path(ref), side, crop), "image/png")
         return {"headers": headers, "files": fields}
 
     def _call(self, req: ImageRequest) -> bytes:
@@ -129,9 +133,13 @@ register("characters", "real")(CloudflareFlux)
 register("keyframes", "real")(CloudflareFlux)
 
 
-def _shrink(path: Path) -> bytes:
+def _shrink(path: Path, max_side: int = REF_MAX_SIDE, crop: list[float] | None = None) -> bytes:
     img = Image.open(path).convert("RGB")
-    img.thumbnail((REF_MAX_SIDE, REF_MAX_SIDE))
+    if crop:
+        w, h = img.size
+        l, t, r, b = crop
+        img = img.crop((round(l * w), round(t * h), round(r * w), round(b * h)))
+    img.thumbnail((max_side, max_side))
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()

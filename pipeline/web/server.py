@@ -28,6 +28,7 @@ from pipeline.core import storyboard as sb
 
 # Importing these registers every stage's mock/real provider.
 from pipeline.audio import music, narration, radio_cut, subtitles, tts  # noqa: F401
+from pipeline.scenes import keyframes
 from pipeline.characters import sheets
 from pipeline.director import direct
 from pipeline.director.diff import format_diff
@@ -113,13 +114,17 @@ def create_app() -> FastAPI:
         total = b["shots"][-1]["start_s"] + b["shots"][-1]["duration_s"]
         manifest = narration.write_manifest(b)
         lines = {e["shot_id"]: e for e in manifest["lines"]}
+        kf = keyframes.write_manifest(b)["shots"]
         shots = []
         for s in b["shots"]:
             assets = status_mod.find_assets(b, s)
+            kf_urls = {r: file_url(paths.KEYFRAMES / f) if f else None
+                       for r, f in (kf.get(s["id"]) or {"files": {}})["files"].items()}
             shots.append({**{k: s[k] for k in ("id", "start_s", "duration_s", "timeline", "method", "references",
                                                  "keyframe_prompt", "motion_prompt", "camera", "reason", "status",
                                                  "transition_in")},
-                          "narration": s["narration"], "keyframes": assets["keyframe"], "clips": assets["clip"]})
+                          "narration": s["narration"], "keyframes": assets["keyframe"], "keyframe_urls": kf_urls,
+                          "clips": assets["clip"]})
         voice = []
         for e in manifest["lines"]:
             voice.append({**e, "url": file_url(paths.NARRATION / e["file"]) if e["file"] else None})
@@ -254,6 +259,29 @@ def create_app() -> FastAPI:
                 msg, hit = sheets.generate(b, cid, force=True)
             finally:
                 save(b)
+        return {"ok": True, "message": msg}
+
+    # ---------- scenes ----------
+
+    @app.post("/api/keyframes/generate")
+    def gen_keyframes(shot: str | None = Body(None), force: bool = Body(False)) -> dict:
+        with _job:
+            b = board()
+            try:
+                out = keyframes.generate(b, only=shot or None, force=force)
+            except keyframes.KeyframeError as e:
+                raise UserError(str(e)) from e
+            finally:
+                save(b)
+                keyframes.write_manifest(b)
+        made = [m for m in out.made if not m.cache_hit]
+        msg = f"Keyframes: {len(made)} generated, {len(out.made) - len(made)} already there."
+        if out.skipped:
+            msg += f" Skipped approved: {', '.join(out.skipped)}."
+        if out.stopped:
+            msg += f"\nStopped: {out.stopped}. Finished frames are cached; run again after the allowance resets."
+        if out.note:
+            msg += "\n" + out.note
         return {"ok": True, "message": msg}
 
     # ---------- sound ----------
