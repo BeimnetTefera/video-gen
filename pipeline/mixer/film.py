@@ -95,16 +95,40 @@ def run_film(board: dict, path: Path, force_final: bool = False) -> tuple[list[S
     return results, final
 
 
+def cache_report(lines: list[dict]) -> str:
+    """What this run regenerated and what it reused, per stage and item, from its runs.jsonl lines."""
+    rows: dict[tuple[str, str], dict[str, list[str]]] = {}
+    for l in lines:
+        if l.get("status") not in (None, "ok"):
+            continue
+        key = (l.get("module") or "", l.get("stage") or "")
+        item = l.get("shot_id") or (l.get("params") or {}).get("ratio") or "-"
+        bucket = rows.setdefault(key, {"made": [], "hit": []})
+        bucket["hit" if l.get("cache_hit") else "made"].append(str(item))
+    out = [f"{'module':8} {'stage':15} {'regenerated':>11} {'cache hits':>10}  regenerated items"]
+    for (module, stage), b in rows.items():
+        made = list(dict.fromkeys(b["made"]))
+        out.append(f"{module:8} {stage:15} {len(b['made']):>11} {len(b['hit']):>10}  {', '.join(made) or '-'}")
+    total_made = sum(len(b["made"]) for b in rows.values())
+    total_hit = sum(len(b["hit"]) for b in rows.values())
+    out.append(f"total: {total_made} regenerated, {total_hit} cache hits")
+    return "\n".join(out)
+
+
 def cmd_film(args) -> int:
     from pipeline.mixer import assemble
     board, path = args.board, Path(args.storyboard)
     print("storyboard.json is valid")
+    before = len(runlog.read())
     results, final = run_film(board, path)
     for r in results:
         print(f"{'ok ' if r.ok else 'ERR'} {r.name:10} {r.seconds:6.1f}s  {r.note}")
     if final:
         print()
         assemble.report(*final)
+    if getattr(args, "report", False):
+        print("\nCache report (this run):")
+        print(cache_report(runlog.read()[before:]))
     if not final:
         print("\nThe film could not be assembled. See the error above and runs.jsonl.")
         return 1
