@@ -211,3 +211,38 @@ The real Gemini path is covered by tests with a faked API (diff, yes/no, repair,
 
 - **Chose:** an optional provider with no key shows "optional, not set" and isn't listed under "To unlock real mode".
 - **Why:** a red FAIL on something the user doesn't need teaches them to ignore red FAILs.
+
+## D-36 FLUX.2 klein instead of FLUX.1 schnell for every image
+
+- **Chose:** `@cf/black-forest-labs/flux-2-klein-4b` for both character sheets and keyframes, set in `storyboard.json`.
+- **Considered:** FLUX.1 schnell, the plan's fallback.
+- **Why:** the Cloudflare docs (checked 2026-11-25) show schnell takes a prompt only, with no size and no reference images. FLUX.2 klein takes multipart input with reference images and supports image editing. Conditioning every keyframe on R1–R4 is our main tool for keeping the same faces across 20 shots, so the model choice follows from the consistency requirement. The provider still supports schnell (JSON mode, prompt capped at 2,048 characters, steps capped at 8) if anyone switches back.
+
+## D-37 One image provider shared by Characters and Scenes
+
+- **Chose:** `pipeline/core/imagegen.py` holds the mock and Cloudflare image providers, registered for both the `characters` and `keyframes` stages.
+- **Why:** both stages make the same kind of call. Sharing the provider (code) doesn't break the "modules only share data through storyboard.json and outputs/" rule. That rule is about state, and each module still reads and writes only through the contract. Reference images are downscaled to 512 px before upload to keep requests small.
+
+## D-38 The storyboard records which image is each character's reference
+
+- **Chose:** importing points `reference` at `references/R1_adult.png`. Generating points it at `outputs/characters/R1_<hash>.png`. Either way `reference_hash` holds the image's SHA-256. An approved reference can't be overwritten without `--force` or `redo`. Validation refuses a `generated` or `approved` character whose image is missing.
+- **Why:** keyframes (step 8) hash the reference image into their cache key, so swapping a face automatically marks every keyframe that used it for regeneration, and only those. Protecting approved references stops an accidental rerun from replacing a face you already signed off on.
+
+## D-39 Mock images show their prompt
+
+- **Chose:** mock placeholders are grey images of the right size, labeled with what they stand for and the full prompt printed on them.
+- **Why:** you can review composition and prompt wording for every shot before spending any free quota, and the rest of the pipeline (Ken Burns, assembly) gets correctly sized inputs.
+
+## D-40 Provenance written as we go
+
+- **Chose:** every import or generation adds or updates one line per character under "Reference image provenance" in ETHICS.md: path, hash, how it was made, date. Imported images get a "SOURCE AND TERMS: fill in" marker for the author.
+- **Why:** the challenge requires stating where R1–R4 came from and under what terms. Recording it at the moment the image enters the project is the only reliable way.
+
+## Resolved: live check of Cloudflare FLUX.2 (2026-11-25, see EXPERIMENTS E-01)
+
+The multipart field names (`prompt`, `width`, `height`, `seed`, `input_image_0..3`) come from Cloudflare's FLUX.2 examples. The model page doesn't list them. They're covered by tests with a faked API, and get verified on the first live call once a Cloudflare key is added.
+
+## D-41 The author's own reference images, stored unconverted
+
+- **Chose:** R1–R4 are the author's own character sheets, stored as the original JPGs in `references/` (`R1_adult.jpg` and so on), with `reference` paths updated in storyboard.json and imported as approved.
+- **Why:** converting to PNG would change the bytes and make the recorded hash describe a different file than the author supplied. Provenance stays exact.

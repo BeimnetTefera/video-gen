@@ -47,7 +47,7 @@ def _direct_args(p: argparse.ArgumentParser) -> None:
 def _characters_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--import", dest="import_refs", action="store_true",
                    help="register the images in references/ as approved")
-    p.add_argument("--id", help="generate one character sheet, e.g. R1")
+    p.add_argument("--id", help="generate one character sheet, e.g. R1, or 'all'")
     p.add_argument("--force", action="store_true", help="regenerate even if cached")
 
 
@@ -99,7 +99,7 @@ COMMANDS: list[Command] = [
             add_args=_direct_args, handler="pipeline.director.direct:cmd_direct"),
     # Characters
     Command("characters", "import or generate character reference sheets", "characters", "5",
-            add_args=_characters_args),
+            add_args=_characters_args, handler="pipeline.characters.sheets:cmd_characters"),
     # Audio
     Command("narration", "one voice file per narration line", "audio", "6", per_shot=True),
     Command("subtitles", "build the SRT from narration timings", "audio", "6"),

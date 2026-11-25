@@ -34,7 +34,7 @@ def test_real_storyboard_matches_claude_md(board):
     assert shots[-1]["start_s"] + shots[-1]["duration_s"] == 85
     assert sum(1 for s in shots if s["narration"]) == 7
     assert [s["id"] for s in shots if s["method"] == "WAN"] == ["S01a", "S02", "S03", "S09", "S13a"]
-    assert all(p["mode"] == "mock" for p in board["providers"].values())
+    assert all(p["mode"] in ("mock", "real") for p in board["providers"].values())   # the author's choice
     assert {c["id"] for c in board["characters"]} == {"R1", "R2", "R3", "R4"}
 
 
@@ -97,7 +97,8 @@ def test_music_cue_past_end(board):
 
 def test_approved_character_needs_image(board):
     board["characters"][0]["status"] = "approved"
-    assert any("R1_adult.png doesn't exist" in e for e in errors(board))
+    board["characters"][0]["reference"] = "references/definitely_missing.png"
+    assert any("definitely_missing.png doesn't exist" in e for e in errors(board))
 
 
 # --- saving keeps history and refuses bad data ---

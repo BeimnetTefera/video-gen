@@ -52,13 +52,14 @@ def test_unknown_id_suggests_close_match(board):
 
 
 def test_approve_command_saves_and_keeps_history(board_file, board, capsys):
+    real_history_before = set(sb.HISTORY_DIR.glob("*.json"))
     status.find(board, "S05")[1]["status"] = "generated"
     sb.save(board, board_file, board_file.parent / "h")
     assert main(["--storyboard", str(board_file), "approve", "S05"]) == 0
     assert "S05: generated -> approved" in capsys.readouterr().out
     assert status.find(sb.load(board_file), "S05")[1]["status"] == "approved"
     assert list((board_file.parent / "storyboard_history").glob("*.json"))   # backup beside the file
-    assert list(sb.HISTORY_DIR.glob("*.json")) == []                         # real history untouched
+    assert set(sb.HISTORY_DIR.glob("*.json")) == real_history_before         # real history untouched
 
 
 def test_redo_command_on_draft_explains(board_file, capsys):

@@ -196,11 +196,11 @@ def film_issues(data: dict) -> Report:
         if line["end_s"] > total + EPS:
             r.errors.append(Issue(where, f"ends at {line['end_s']:g}, after the film ends ({total:g})"))
 
-    # An approved character must have its reference image on disk
+    # A generated or approved character must have its reference image on disk
     for i, c in enumerate(data["characters"]):
-        if c["status"] == "approved" and not (ROOT / c["reference"]).is_file():
+        if c["status"] in ("generated", "approved") and not (ROOT / c["reference"]).is_file():
             r.errors.append(Issue(f"characters[{i}] ({c['id']}).reference",
-                                  f"approved, but {c['reference']} doesn't exist"))
+                                  f"{c['status']}, but {c['reference']} doesn't exist"))
     return r
 
 

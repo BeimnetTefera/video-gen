@@ -45,3 +45,24 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What happened:** the retry path behaved as designed: 2 `retry` lines and 1 `error` line in runs.jsonl, a clean message ("Nothing was saved"), exit code 1, storyboard unchanged.
 - **Workaround:** retry later. If it persists, set `providers.director.model` to another available model (e.g. `gemini-3.5-flash-lite`). That's a data change, no code.
 - **Evidence:** runs.jsonl, 2026-11-25T10:40:37Z: `"status": "error", "error": "attempt 3: RuntimeError: Gemini HTTP 503: This model is currently experiencing high demand..."`
+
+## F-07 The planned fallback image model can't use reference images
+
+- **What broke:** the plan allowed FLUX.1 schnell as the keyframe model, and the first storyboard used it. Its Workers AI input schema (checked 2026-11-25) accepts only `prompt` (max 2,048 chars) and `steps` (max 8): no width/height, no reference images.
+- **What I tried:** read the model pages and raw input schemas for flux-1-schnell, flux-2-klein-4b, flux-2-klein-9b and flux-2-dev. The FLUX.2 pages list "multipart" input and multi-reference support, but not the form field names.
+- **What fixed it:** switched characters and keyframes to `flux-2-klein-4b` (D-36), using the field names from Cloudflare's FLUX.2 examples. Marked as pending live verification.
+- **Evidence:** `schema-input.json` for flux-1-schnell: `{"prompt":{...,"maxLength":2048},"steps":{...,"maximum":8}}, "additionalProperties":false`; flux-2-klein-4b: `{"multipart":{"body":...,"contentType":...}}`.
+
+## F-08 One test run stalled (open)
+
+- **What broke:** once, during step 5, `pytest` didn't finish within 180 s (normally about 7 s).
+- **What I tried:** reran with `-o faulthandler_timeout=20`, which would dump a stack trace for any test stuck over 20 s, plus 4 more runs. All 103 tests passed every time in 6–8 s, so I couldn't reproduce it.
+- **Workaround / suspicion:** unconfirmed. The project lives in a OneDrive-synced folder, and sync can briefly lock files that tests write and rename. If it happens again, the faulthandler output will show where. Moving the project out of OneDrive would rule this out.
+- **Evidence:** background task stopped after 180 s with no output; next runs: `103 passed in 6.21s`, `6.50s`, `8.05s`, `7.51s`.
+
+## F-09 Tests broke when the real project changed
+
+- **What broke:** after the step 5 Done-when check generated R1 in the real project, 12 tests failed and 2 errored, with no code change in between.
+- **What I tried:** every failure said `R1 ... generated, but outputs/characters/R1_746f607c95c3.png doesn't exist`. The character tests copied the *live* storyboard.json and ETHICS.md into a temp folder, so they inherited R1's new state without its image. Two older tests had the same flaw: one asserted the real history folder was empty, one assumed R1's image didn't exist.
+- **What fixed it:** tests now build a known clean state (characters reset to draft with their original paths, a fresh ETHICS.md) and check *relative* facts ("this test added no history files") instead of absolute ones ("the folder is empty").
+- **Evidence:** before: `12 failed, 89 passed, 2 errors`; after: `103 passed`. Lesson: as the studio gets used, the project's own state changes, so tests must never depend on it.
