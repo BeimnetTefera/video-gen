@@ -71,3 +71,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** S11, voice `am-yohanes-calm`, one variable: `speed` 0.85 vs. 1.15 (after fixing F-26, so each request was really new).
 - **Result:** 3.19 s vs. 3.16 s, no audible or measurable difference. A take without `speed` was 3.66 s, so takes vary more than `speed` moves them. The studio's FFmpeg `atempo` (pitch kept) applied after download did what was asked: in the test, a 1.5 s line at pace 0.8 became 1.875 s. A live try-out of S11 at pace 0.90 came out at 4.41 s.
 - **Decision:** pace is set by the studio (`providers.narration.params.tempo`, 0.75–1.25, in each line's hash); tone comes from the choice of Addis voice (D-82).
+
+## E-11 Re-prompting the problem shots: references for identity only
+
+- **Hypothesis:** the studio look, standing poses and wrong settings (F-21) come from the reference images dominating vague prompts. Telling the model the references are for identity only, describing each setting concretely, and dropping references where no face shows will fix most shots.
+- **Change:** 9 shots (S01b, S04a, S04b, S09, S10b, S11, S12a, S12c, S13b), 2 seeds each (7101, 7202), 1024×1024, same model. Prompts in `outputs/candidates/*_prompt.txt`, script `outputs/candidates/make_candidates.py`. The first attempt failed because the PC lost its internet connection (DNS errors, nothing charged); the rerun made all 18.
+- **Result:** fixed in at least one take: S04a, S09 (a frash on the floor at last), S10b, S11 (now the present-day man), S12a, S12c, S13b (shoes on the road, matching S10a), S01b (take 1 hides the note's printing). Not fixed: S04b, where both takes still show the parents. S11 is still full-body, not a close-up.
+- **Decision:** the author chooses takes on the review page and sets them per shot in the Studio (upload + crop, D-83). The prompt changes belong in the storyboard if the takes are approved.
