@@ -5,11 +5,16 @@ the pipeline modules, so the Gradio app (step 13) can call the same functions.
 
 Every command is declared once in COMMANDS. Until its step is built, a command
 prints which step will build it and exits with code NOT_BUILT.
+
+Before any command runs, storyboard.json is validated (except for commands that
+don't need it, like setup and keys). A broken storyboard stops everything.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib
+import sys
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -24,7 +29,8 @@ class Command:
     step: str            # PLAN.md step that builds it
     per_shot: bool = False   # generating command: gets --shot / --all / --force
     add_args: Callable[[argparse.ArgumentParser], None] | None = None
-    handler: Callable[[argparse.Namespace], int] | None = None  # set when built
+    handler: str | None = None   # "module:function", imported only when run; None = not built
+    needs_storyboard: bool = True  # validate storyboard.json before running
     aliases: list[str] = field(default_factory=list)
 
 
@@ -63,12 +69,14 @@ def _film_args(p: argparse.ArgumentParser) -> None:
 
 COMMANDS: list[Command] = [
     # Core
-    Command("validate", "check storyboard.json against the schema", "core", "2"),
+    Command("validate", "check storyboard.json against the schema", "core", "2",
+            handler="pipeline.core.storyboard:cmd_validate", needs_storyboard=False),
     Command("status", "table of every shot: status, keyframe, clip, narration", "core", "3"),
     Command("approve", "mark a shot or character approved", "core", "3", add_args=_id_arg),
     Command("redo", "mark a shot or character for regeneration", "core", "3", add_args=_id_arg),
-    Command("setup", "add your own free API keys, step by step", "core", "3b"),
-    Command("keys", "show which keys are set and where to get missing ones", "core", "3b"),
+    Command("setup", "add your own free API keys, step by step", "core", "3b", needs_storyboard=False),
+    Command("keys", "show which keys are set and where to get missing ones", "core", "3b",
+            needs_storyboard=False),
     Command("smoke", "one cheap test call per real provider", "core", "11"),
     Command("costs", "write COSTS.md from runs.jsonl", "core", "11"),
     # Director
@@ -109,11 +117,22 @@ def _not_built(cmd: Command) -> Callable[[argparse.Namespace], int]:
     return run
 
 
+def _resolve(cmd: Command) -> Callable[[argparse.Namespace], int]:
+    if not cmd.handler:
+        return _not_built(cmd)
+    module, func = cmd.handler.split(":")
+    return getattr(importlib.import_module(module), func)
+
+
 def build_parser() -> argparse.ArgumentParser:
+    from pipeline.core.storyboard import STORYBOARD_PATH
+
     parser = argparse.ArgumentParser(
         prog="python -m pipeline",
         description="The 20 Birr film studio: storyboard.json in, finished film out.",
     )
+    parser.add_argument("--storyboard", default=str(STORYBOARD_PATH), metavar="PATH",
+                        help="storyboard file to use (default: storyboard.json)")
     sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
     for cmd in COMMANDS:
         p = sub.add_parser(cmd.name, help=f"[{cmd.module}] {cmd.help}", description=cmd.help)
@@ -121,10 +140,26 @@ def build_parser() -> argparse.ArgumentParser:
             _add_per_shot_args(p)
         if cmd.add_args:
             cmd.add_args(p)
-        p.set_defaults(func=cmd.handler or _not_built(cmd))
+        p.set_defaults(cmd=cmd)
     return parser
 
 
+def _utf8_output() -> None:
+    # Windows consoles default to a legacy code page; Amharic text needs UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _utf8_output()
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    cmd: Command = args.cmd
+    if cmd.needs_storyboard:
+        from pipeline.core.storyboard import StoryboardError, load
+        try:
+            args.board = load(args.storyboard)
+        except StoryboardError as e:
+            print(e)
+            return 1
+    return _resolve(cmd)(args)

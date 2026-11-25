@@ -66,3 +66,35 @@ The 20 Birr studio turns one storyboard file into a finished short film.
 
 - **Chose:** `.gitkeep` files in each `outputs/` subfolder (except `tmp/`), and `.gitattributes` storing text as LF.
 - **Why:** a fresh clone has the full folder layout, and the challenge requires `outputs/` to be committed. LF in git means Windows and Mac/Linux contributors produce identical files and hashes.
+
+## D-10 Validation in two layers: schema, then film rules
+
+- **Chose:** JSON Schema (draft 2020-12) checks the shape: required fields, types, allowed values such as `method: WAN|KB|EDIT`. Python code then checks what a schema can't: shots run continuously from 0 with no gaps or overlaps, the film is 60–90 s, references name real characters, WAN shots have a motion prompt, music cues and end-card lines fit inside the film.
+- **Considered:** schema only; Python only (e.g. Pydantic models).
+- **Why:** the schema is a language-neutral document that the Kaggle notebooks and other tools can use. The film rules need arithmetic across shots, which belongs in code. Film rules run only once the shape is right, so the user sees the root problem first, not a cascade.
+
+## D-11 Every command validates first, and stops with a readable message
+
+- **Chose:** `main()` loads and validates the storyboard before any command that needs it. Errors name the exact place, e.g. `shots[3] (S03): missing required field 'method'`, and the command exits with code 1.
+- **Why:** a typo in the storyboard should cost nothing. It must never reach a model call that spends quota or a render that takes minutes.
+
+## D-12 One provider per stage, not per module
+
+- **Chose:** `providers` has seven entries (director, characters, narration, music, keyframes, motion, mixer), each with `mode`, `model`, `endpoint` and `params`.
+- **Considered:** one entry per module, as first sketched in PLAN.md.
+- **Why:** Audio uses two different models (Gemini TTS and ACE-Step), and so does Scenes (FLUX and Wan). Per-stage entries let us switch narration to real while music stays mock, which is exactly how the plan turns models on one at a time. Model ids live in the storyboard, never in code, because free model offerings change often.
+
+## D-13 Narration stored with its absolute start time, language as one field
+
+- **Chose:** `shot.narration = {text, start_s, translations?}`, with `start_s` measured from the start of the film. `language` and `subtitle_language` are top-level fields. English is the default until the language decision is made.
+- **Why:** CLAUDE.md's timings don't always line up with shot starts (the S01b line starts at 0:05, inside S01a). An absolute time keeps them exact. The optional `translations` map holds author-approved Amharic lines, so both versions can be generated without anything being invented.
+
+## D-14 Safe saving: validate, back up, then swap
+
+- **Chose:** `save()` refuses an invalid storyboard, copies the current file to `storyboard_history/` with a timestamp, writes to a temp file, and renames it into place.
+- **Why:** the storyboard is the single source of truth, so a bad edit or a crash mid-write must never destroy it. The history folder means every Director edit can be undone.
+
+## D-15 How CLAUDE.md's shot table was mapped to the schema
+
+- **Chose:** S04b ("EDIT+KB") is stored as `method: KB` with `transition_in: dissolve`, since the dissolve is the transition and the image is a Ken Burns still. S14 gets `timeline: end_card` (neither present nor memory, so no color grade). Ken Burns direction and zoom were chosen per shot as subtle defaults (zoom 1.03–1.06) and can be tuned with the Director. Seeds are fixed (1001–1020) for reproducibility.
+- **Why:** the schema stays strict, with one method per shot, without losing anything the table describes.
