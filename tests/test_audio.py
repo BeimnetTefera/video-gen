@@ -22,10 +22,25 @@ def outdirs(tmp_path, monkeypatch):
     return tmp_path
 
 
+# A fixed English script, so these tests don't depend on the film's current words or language (F-09).
+SCRIPT = {"S01a": "Twenty birr.", "S01b": "That was all I had for my journey home.",
+          "S05": "During my first year at Woldia University, conflict broke out. We had to leave.",
+          "S06": "That night, we found shelter in a church.",
+          "S07": "The following morning, a family welcomed five of us into their home.",
+          "S08": "They didn't have much themselves. But they gave us their own sleeping space.",
+          "S11": "I never forgot that moment."}
+
+
 @pytest.fixture
 def board():
     b = copy.deepcopy(sb.load())
     b["providers"]["narration"]["mode"] = "mock"
+    b["language"], b["subtitle_language"] = "en", "en"
+    for s in b["shots"]:
+        if s["narration"]:
+            s["narration"]["text"] = SCRIPT[s["id"]]
+            s["narration"].pop("translations", None)
+            s["narration"].pop("translation_source", None)
     return b
 
 
@@ -80,7 +95,7 @@ def test_only_unknown_shot_explains(outdirs, board):
 
 def test_other_language_needs_author_translation(outdirs, board):
     board["language"] = "am"
-    with pytest.raises(narration.NarrationError, match="won't translate"):
+    with pytest.raises(narration.NarrationError, match="translate --to am"):   # D-80: points to the draft tool
         narration.generate(board)
     for s in board["shots"]:
         if s["narration"]:

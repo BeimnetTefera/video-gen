@@ -321,7 +321,14 @@
           "description": "Absolute time in the film."
         },
         "translations": {
-          "description": "Same line in other languages, keyed by language code. Filled by the author, never invented.",
+          "description": "Same line in other languages, keyed by language code. Written by the author, or a machine draft from `translate` that the author reviews (see translation_source).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "translation_source": {
+          "description": "Where each translation came from: 'author', or 'machine: <model>, <date>' (a draft to review).",
           "type": "object",
           "additionalProperties": {
             "type": "string"

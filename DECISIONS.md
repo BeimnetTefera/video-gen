@@ -460,3 +460,14 @@ The notebook is generated and its hashing is tested, but it has not run on Kaggl
 - **Considered:** Hugging Face Spaces for Wan. The official Wan 2.2 5B Space needs a login, and free ZeroGPU time is a few minutes a day (F-19), not enough for 10 clips. Hugging Face stays the quick route for music (one track at a time). Hugging Face Inference Providers have no free credits for free accounts (checked 2026-11-25), and no free Google TPU route fits these PyTorch notebooks.
 - **Why:** Kaggle's free GPU hours are the only free GPU big enough for Wan 2.2. Sending and checking separately keeps the Studio responsive during an hour-long run, and downloading only the result files avoids pulling the cloned model repositories.
 - **Needs:** KAGGLE_USERNAME + KAGGLE_KEY (from kaggle.json) or KAGGLE_API_TOKEN, and a phone-verified Kaggle account (GPU and internet). The `kaggle` 2.2.5 package needs `six` but doesn't declare it, so requirements.txt lists both.
+
+## D-80 The studio drafts translations; the author reviews them (replaces part of D-44)
+
+- **Chose (the author's request, 2026-11-25):** `python -m pipeline translate --to am` sends all narration lines in one request to the Director's model (Gemini) with a fixed brief: natural spoken Amharic in Ge'ez script, first person, calm, the same meaning with nothing added or dropped (a true story), about the same spoken length. The lines go into `narration.translations.am`, and `narration.translation_source.am` records "machine: <model>, <date>". When the author edits a line on the Sound page, it becomes "author". The English text is never touched, so the subtitles stay as they were. If the model skips a line, nothing is saved.
+- **Fallback:** the free tier often answers 503 "high demand" or 429. `providers.director.params.fallback_models` lists models tried in order (gemini-3.7-flash, gemini-3.6-flash). The first run on 2026-11-25 got 503s from 3.8 and 3.7 and translated with gemini-3.6-flash (runs.jsonl, stage `translate`).
+- **Considered:** D-44's rule that the studio never writes the Amharic. The author now wants a draft to start from. The safeguard moves from "never translate" to "always mark a machine draft and keep the facts fixed in the brief".
+
+## D-81 A new opening: the title lands on the palm close-up
+
+- **Chose (the author asked for a better start than "Twenty birr."):** S01a (0:01, office) "Some evenings, everything you have fits in one hand."; S01b (0:05, the folded note in his palm) "That evening, it was twenty birr. Just enough to get home."
+- **Why:** the old opening said the title before the audience had a reason to care. The new first line is a small riddle (what fits in one hand?) answered by the next shot, the palm with the note, so the title arrives as a reveal. Both lines belong to the present-day fiction, not the real memory, so changing them doesn't touch the facts in CLAUDE.md section 3. Timing is unchanged: the S01b line still starts at 0:05.

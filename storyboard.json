@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "The 20 Birr",
-  "language": "en",
+  "language": "am",
   "subtitle_language": "en",
   "duration_target_s": 85,
   "aspect_ratios": [
@@ -77,7 +77,11 @@
       "model": "gemini-3.8-flash",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": {
-        "temperature": 0.4
+        "temperature": 0.4,
+        "fallback_models": [
+          "gemini-3.7-flash",
+          "gemini-3.6-flash"
+        ]
       },
       "notes": "gemini-2.5-flash is deprecated (docs checked 2026-11-25); see FAILURES F-04."
     },
@@ -238,8 +242,14 @@
         "zoom": 1.05
       },
       "narration": {
-        "text": "Twenty birr.",
-        "start_s": 1
+        "text": "Some evenings, everything you have fits in one hand.",
+        "start_s": 1,
+        "translations": {
+          "am": "አንዳንድ ምሽቶች፣ ያለህ ነገር ሁሉ በአንድ እጅ ይበቃል።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "Ordinary end of the day",
@@ -263,8 +273,14 @@
         "zoom": 1.06
       },
       "narration": {
-        "text": "That was all I had for my journey home.",
-        "start_s": 5
+        "text": "That evening, it was twenty birr. Just enough to get home.",
+        "start_s": 5,
+        "translations": {
+          "am": "በዚያች ምሽት፣ ሃያ ብር ነበር። ወደ ቤት ለመመለስ ያህል ብቻ።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "Establish the 20 birr is all he has",
@@ -379,7 +395,13 @@
       },
       "narration": {
         "text": "During my first year at Woldia University, conflict broke out. We had to leave.",
-        "start_s": 25
+        "start_s": 25,
+        "translations": {
+          "am": "በወልዲያ ዩኒቨርሲቲ የመጀመሪያ ዓመት ተማሪ ሳለሁ፣ ግጭት ተነሳ። መውጣት ነበረብን።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "Leaving the university",
@@ -404,7 +426,13 @@
       },
       "narration": {
         "text": "That night, we found shelter in a church.",
-        "start_s": 31
+        "start_s": 31,
+        "translations": {
+          "am": "በዚያች ሌሊት፣ በአንድ ቤተ ክርስቲያን ውስጥ መጠለያ አገኘን።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "Shelter at the church",
@@ -430,7 +458,13 @@
       },
       "narration": {
         "text": "The following morning, a family welcomed five of us into their home.",
-        "start_s": 37
+        "start_s": 37,
+        "translations": {
+          "am": "በማግስቱ ጧት፣ አንድ ቤተሰብ አምስታችንን ወደ ቤቱ ተቀበለን።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "The welcome",
@@ -455,7 +489,13 @@
       },
       "narration": {
         "text": "They didn't have much themselves. But they gave us their own sleeping space.",
-        "start_s": 43
+        "start_s": 43,
+        "translations": {
+          "am": "ለራሳቸውም ቢሆን ብዙ አልነበራቸውም። ግን የራሳቸውን የመተኛ ቦታ ሰጡን።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "cut",
       "reason": "The gift of the frash",
@@ -545,7 +585,13 @@
       },
       "narration": {
         "text": "I never forgot that moment.",
-        "start_s": 59
+        "start_s": 59,
+        "translations": {
+          "am": "ያንን ቅጽበት በጭራሽ አልረሳሁትም።"
+        },
+        "translation_source": {
+          "am": "machine: gemini-3.6-flash, 2026-11-25"
+        }
       },
       "transition_in": "dissolve",
       "reason": "Memory into decision",

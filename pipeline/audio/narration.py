@@ -37,7 +37,7 @@ def line_text(shot: dict, language: str) -> str:
     if not text:
         raise NarrationError(
             f"{shot['id']} has no {language!r} text. Add it to narration.translations.{language} "
-            f"in storyboard.json. The studio won't translate the real story itself.")
+            f"in storyboard.json, or draft it: python -m pipeline translate --to {language}")
     return text
 
 
@@ -120,7 +120,7 @@ def generate(board: dict, only: str | None = None, force: bool = False,
         raise NarrationError(
             f"{', '.join(needs)} {'has' if len(needs) == 1 else 'have'} no {board['language']!r} text yet. "
             f"Write it in narration.translations.{board['language']} (Studio: Sound page). "
-            f"The studio won't translate the real story itself.")
+            f"Or draft them: python -m pipeline translate --to {board['language']}")
     made = []
     for it in items:
         log = {"module": "audio", "stage": "narration", "shot_id": it.shot_id, "model": it.inputs["model"],

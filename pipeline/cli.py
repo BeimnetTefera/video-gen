@@ -74,6 +74,11 @@ def _kaggle_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("job", choices=["wan", "music"], help="wan: moving shots; music: score candidates")
 
 
+def _translate_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--to", required=True, metavar="LANG", help="language code, e.g. am (Amharic)")
+    p.add_argument("--force", action="store_true", help="redo lines that already have a translation")
+
+
 def _merge_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("path", help="folder of outputs downloaded from Kaggle")
 
@@ -111,8 +116,10 @@ COMMANDS: list[Command] = [
             add_args=_setup_args, handler="pipeline.core.setup:cmd_setup"),
     Command("keys", "show which keys are set and where to get missing ones", "core", "3b",
             needs_storyboard=False, add_args=_keys_args, handler="pipeline.core.setup:cmd_keys"),
-    Command("smoke", "one cheap test call per real provider", "core", "11"),
-    Command("costs", "write COSTS.md from runs.jsonl", "core", "11"),
+    Command("smoke", "one cheap test call per real provider", "core", "11",
+            handler="pipeline.core.proof:cmd_smoke"),
+    Command("costs", "write COSTS.md from runs.jsonl", "core", "11",
+            handler="pipeline.core.proof:cmd_costs"),
     # Director
     Command("direct", "story agent: edit the storyboard or draft a new one", "director", "4",
             add_args=_direct_args, handler="pipeline.director.direct:cmd_direct"),
@@ -122,6 +129,8 @@ COMMANDS: list[Command] = [
     # Audio
     Command("narration", "one voice file per narration line", "audio", "6", per_shot=True,
             handler="pipeline.audio.narration:cmd_narration"),
+    Command("translate", "draft the narration in another language (you review it)", "audio", "6",
+            add_args=_translate_args, handler="pipeline.audio.translate:cmd_translate"),
     Command("subtitles", "build the SRT from narration timings", "audio", "6",
             handler="pipeline.audio.subtitles:cmd_subtitles"),
     Command("radio-cut", "narration over a black screen, to test the story by ear", "audio", "6",

@@ -14,8 +14,12 @@ from pipeline.web import server
 def client(tmp_path, monkeypatch):
     board = tmp_path / "storyboard.json"
     data = json.loads(sb.STORYBOARD_PATH.read_text(encoding="utf-8"))
+    data["language"], data["subtitle_language"] = "en", "en"
     for s in data["shots"]:
         s["status"] = "draft"   # the real storyboard moves on; these tests need a fresh one
+        if s["narration"]:
+            s["narration"].pop("translations", None)
+            s["narration"].pop("translation_source", None)
     board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
     for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC", "SHOTS", "TMP"):

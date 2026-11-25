@@ -78,7 +78,8 @@ def test_subtitles_stay_english_with_amharic_timing(outdirs, board, fake_addis):
     narration.generate(board)
     narration.write_manifest(board)
     srt = subtitles.build(board)[0].read_text(encoding="utf-8")
-    assert "Twenty birr." in srt and "ሃያ" not in srt
+    first = next(s for s in board["shots"] if s["narration"])["narration"]["text"]
+    assert first.split()[0] in srt and "ሃያ" not in srt
 
 
 def test_switching_language_never_reuses_the_other_languages_file(outdirs, board, fake_addis, monkeypatch):
@@ -112,3 +113,80 @@ def test_mp3_reply_is_converted_to_wav(outdirs, board, fake_addis, monkeypatch, 
     monkeypatch.setattr(tts, "http_get", lambda url, timeout=None: Resp(200, content=mp3.read_bytes()))
     made, _ = narration.generate(board, only="S01a")
     assert made[0].item.path.read_bytes()[:4] == b"RIFF" and made[0].duration_s == pytest.approx(1.0, abs=0.1)
+
+
+# --- translate (the language model faked) ---
+
+from pipeline.audio import translate as tr   # noqa: E402
+from pipeline.core import edits   # noqa: E402
+
+
+class FakeModel:
+    mode, replies = "real", []
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+
+    def ask(self, convo, board, stage):
+        FakeModel.seen.append(self.cfg["model"])
+        r = FakeModel.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+@pytest.fixture
+def en_board(monkeypatch):
+    b = copy.deepcopy(sb.load())
+    b["providers"]["director"].update(mode="real")
+    b["providers"]["director"]["params"]["fallback_models"] = ["backup-flash"]
+    for s in b["shots"]:
+        if s["narration"]:
+            s["narration"].pop("translations", None)
+            s["narration"].pop("translation_source", None)
+    monkeypatch.setenv("GEMINI_API_KEY", "g" * 20)
+    from pipeline.core import providers
+    monkeypatch.setitem(providers._REGISTRY, ("director", "real"), FakeModel)
+    FakeModel.seen = []
+    return b
+
+
+def all_lines(b, text="ሀ"):
+    return json.dumps({"translations": {s["id"]: f"{text} {s['id']}" for s in b["shots"] if s["narration"]}})
+
+
+def test_translate_fills_every_line_marks_it_machine_and_keeps_english(en_board):
+    english = {s["id"]: s["narration"]["text"] for s in en_board["shots"] if s["narration"]}
+    FakeModel.replies = [all_lines(en_board)]
+    done, source = tr.translate(en_board, "am")
+    assert len(done) == 7 and source.startswith("machine: ")
+    for s in en_board["shots"]:
+        if s["narration"]:
+            assert s["narration"]["translations"]["am"] == f"ሀ {s['id']}"
+            assert s["narration"]["translation_source"]["am"].startswith("machine")
+            assert s["narration"]["text"] == english[s["id"]]          # subtitles stay as they were
+    sb.validate(en_board)
+
+
+def test_busy_model_falls_back_and_records_which_one(en_board):
+    FakeModel.replies = [RuntimeError("Gemini HTTP 503: high demand"), all_lines(en_board)]
+    _, source = tr.translate(en_board, "am")
+    assert FakeModel.seen == [en_board["providers"]["director"]["model"], "backup-flash"]
+    assert "backup-flash" in source
+
+
+def test_partial_reply_saves_nothing(en_board):
+    FakeModel.replies = [json.dumps({"translations": {"S01a": "ሀ"}})]
+    with pytest.raises(tr.TranslateError, match="skipped"):
+        tr.translate(en_board, "am")
+    assert not any((s["narration"] or {}).get("translations") for s in en_board["shots"])
+
+
+def test_authors_edit_replaces_the_machine_mark(en_board):
+    FakeModel.replies = [all_lines(en_board)]
+    tr.translate(en_board, "am")
+    edits.edit_line(en_board, "S11", language="am", translation="ያንን ጊዜ አልረሳውም።")
+    n = next(s for s in en_board["shots"] if s["id"] == "S11")["narration"]
+    assert n["translation_source"]["am"] == "author"
+    FakeModel.replies = []
+    assert tr.translate(en_board, "am") == ({}, "nothing to translate")      # nothing left; --force to redo

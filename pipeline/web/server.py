@@ -150,12 +150,15 @@ def create_app() -> FastAPI:
                    [{**e, "duration_s": e["duration_s"] or len(e["text"].split()) / 2.3} for e in manifest["lines"]]),
                "tracks": [{**t.public(), "url": file_url(t.path)} for t in music.library(b)]}
         translations = {s["id"]: (s["narration"].get("translations") or {}) for s in b["shots"] if s["narration"]}
+        translation_sources = {s["id"]: (s["narration"].get("translation_source") or {})
+                               for s in b["shots"] if s["narration"]}
         return {
             "title": b["title"], "language": b["language"], "subtitle_language": b["subtitle_language"],
             "duration": total, "shots": shots, "characters": chars, "voice": voice,
             "voice_complete": manifest["complete"], "music_cues": b["music_cues"], "end_card": b["end_card"],
             "modes": modes, "narration_settings": {k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
             "voices": VOICES, "radio_cut": radio, "music": mus, "translations": translations,
+            "translation_sources": translation_sources,
             "films": {r: file_url(assemble_mod.film_path(r)) for r in b["aspect_ratios"]},
             "aspect_ratios_order": ["16:9", "9:16"],
             "languages": edits.LANGUAGES, "missing_translations": edits.missing_translations(b, b["language"]),
@@ -412,6 +415,25 @@ def create_app() -> FastAPI:
         return {"ok": True, "message": f"Imported {t.label}."}
 
     # ---------- the author's own edits ----------
+
+    @app.post("/api/translate")
+    def translate_lines(force: bool = Body(False, embed=True)) -> dict:
+        from pipeline.audio import translate as tr
+        with _job:
+            b = board()
+            try:
+                done, source = tr.translate(b, b["language"], force=force)
+            except tr.TranslateError as e:
+                raise UserError(str(e)) from e
+            except Exception as e:  # noqa: BLE001 - busy model etc.: nothing was saved
+                raise UserError(f"Translation failed, nothing saved: {e}. If the model is busy, try again "
+                                "in a minute.") from e
+            if done:
+                save(b)
+        if not done:
+            return {"ok": True, "message": "Every line already has a translation. Edit a line to change it."}
+        return {"ok": True, "message": f"Drafted {len(done)} line(s) ({source}). Check each one, fix what "
+                                       "doesn't sound right, and save it; then voice the lines."}
 
     @app.post("/api/language")
     def set_language(language: str = Body(...), subtitle_language: str = Body(...)) -> dict:

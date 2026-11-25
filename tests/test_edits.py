@@ -10,7 +10,12 @@ from pipeline.core import storyboard as sb
 
 @pytest.fixture
 def board():
-    return copy.deepcopy(sb.load())
+    b = copy.deepcopy(sb.load())
+    for s in b["shots"]:          # the real storyboard may already hold translations (F-09)
+        if s["narration"]:
+            s["narration"].pop("translations", None)
+            s["narration"].pop("translation_source", None)
+    return b
 
 
 def test_switching_to_amharic_lists_lines_needing_words(board):

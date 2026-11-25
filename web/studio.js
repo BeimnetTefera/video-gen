@@ -316,7 +316,9 @@ function viewSound() {
         ${v.file ? `<audio controls preload="none" src="${v.url}" style="height:30px;width:200px"></audio>` : `<span class="pill">waiting</span>`}
       </div>
       <label class="f">English (the words as written)<textarea rows="2" id="text-${v.shot_id}">${esc(src)}</textarea></label>
-      ${lang !== "en" ? `<label class="f">${esc(S.data.languages[lang] || lang)} (spoken)${missing.includes(v.shot_id) ? ' <span class="pill needs_redo">needed</span>' : ""}
+      ${lang !== "en" ? `<label class="f">${esc(S.data.languages[lang] || lang)} (spoken)${missing.includes(v.shot_id) ? ' <span class="pill needs_redo">needed</span>' : ""}${
+        ((S.data.translation_sources[v.shot_id] || {})[lang] || "").startsWith("machine") ? ' <span class="pill generated" title="' + esc(S.data.translation_sources[v.shot_id][lang]) + '">AI draft: check it</span>'
+        : (S.data.translation_sources[v.shot_id] || {})[lang] === "author" ? ' <span class="pill approved">your words</span>' : ""}
         <textarea rows="2" id="tr-${v.shot_id}" lang="${lang}" placeholder="Your own ${esc(S.data.languages[lang] || lang)} words for this line">${esc(tr)}</textarea></label>` : ""}
       <div class="row">
         <button class="btn small${busy("ln-" + v.shot_id)}" data-act="save-line" data-id="${v.shot_id}"${dis("ln-" + v.shot_id)}>Save line</button>
@@ -344,6 +346,7 @@ function viewSound() {
   </div>
   <div class="panel">
     <div class="panel-head"><h2>Narration lines</h2>
+      ${lang !== "en" ? `<button class="btn${busy("translate")}" data-act="translate"${dis("translate")} title="AI draft of the lines that have no ${esc(S.data.languages[lang] || lang)} yet; review before voicing">Draft ${esc(S.data.languages[lang] || lang)} translation</button>` : ""}
       <button class="btn primary${busy("gen")}" data-act="gen-missing"${dis("gen")}>Voice missing lines</button></div>
     <p class="note">Edit the words and the moment each line starts. Saving keeps the previous version in storyboard_history/. The music is always silent while a line plays.</p>
     ${lines}
@@ -536,6 +539,7 @@ const actions = {
     if (action === "send" && !confirm(`Start the ${job === "wan" ? "Wan video" : "music"} notebook on your Kaggle account? It uses your free weekly GPU hours.`)) return;
     return run(`kg-${job}-${action}`, () => api("POST", `/api/kaggle/${job}/${action}`), { done: (r) => r.message });
   },
+  translate: () => run("translate", () => api("POST", "/api/translate", { force: false }), { done: (r) => r.message }),
   film: () => run("film", () => api("POST", "/api/film/assemble", { everything: false }), { done: (r) => r.message }),
   "film-all": () => {
     if (!confirm("Run every stage? Missing narration lines and keyframes use your free daily quotas.")) return;

@@ -52,8 +52,11 @@ def edit_line(board: dict, shot_id: str, text: str | None = None, start_s: float
         n["start_s"] = round(float(start_s), 2)
     if language and language != "en" and translation is not None:
         n.setdefault("translations", {})[language] = translation.strip()
-        if not n["translations"][language]:
+        if n["translations"][language]:
+            n.setdefault("translation_source", {})[language] = "author"     # the author's own words now
+        else:
             del n["translations"][language]
+            (n.get("translation_source") or {}).pop(language, None)
     return n
 
 

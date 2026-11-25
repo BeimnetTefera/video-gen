@@ -14,6 +14,7 @@ PLANNED = {
     "direct", "characters", "narration", "subtitles", "radio-cut", "music",
     "merge-kaggle", "keyframes", "shots", "assemble", "film",
     "studio",   # the web app, brought forward from step 13
+    "translate",  # machine draft of the narration in another language (D-80)
     "kaggle",   # GPU notebooks on the user's Kaggle account (pipeline/core/kaggle_runner.py)
 }
 
@@ -37,5 +38,7 @@ def test_generating_commands_work_per_shot(name):
 
 
 def test_unbuilt_command_says_which_step(capsys):
-    assert main(["costs"]) == NOT_BUILT          # arrives in step 11
-    assert "step 11" in capsys.readouterr().out
+    # every planned command is built now; check the mechanism with a stand-in
+    from pipeline.cli import Command, _resolve
+    assert _resolve(Command("future", "not yet", "core", "14"))(None) == NOT_BUILT
+    assert "step 14" in capsys.readouterr().out
