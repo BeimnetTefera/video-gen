@@ -480,6 +480,24 @@ function addisPanel() {
   </div>`;
 }
 
+function addLinePanel(lang) {
+  const free = S.data.shots.filter((s) => !s.narration && s.timeline !== "end_card");
+  if (!free.length) return "";
+  const langName = S.data.languages[lang] || lang;
+  const opts = free.map((s) => `<option value="${s.id}">${s.id} · ${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)} · ${s.timeline} · ${esc(s.reason)}</option>`).join("");
+  return `<div class="panel">
+    <div class="panel-head"><h2>Add a narration line</h2>
+      <button class="btn primary${busy("add-line")}" data-act="add-line"${dis("add-line")}>Add line</button></div>
+    <p class="note">A new line belongs to a shot that has none yet (one line per shot). It starts where you say, by default just after the shot begins; it may run into the next shot. Then draft or type the ${esc(langName)}, voice it, and press <b>Update film</b>. The memory part is your real story: add only what happened.</p>
+    <div class="row" style="align-items:flex-end">
+      <label class="f" style="flex:2;min-width:280px">Shot<select id="add-shot">${opts}</select></label>
+      <label class="f">Starts at (s)<input type="text" inputmode="decimal" size="6" id="add-start" placeholder="auto"></label>
+    </div>
+    <label class="f">English (the words, shown as the subtitle)<textarea rows="2" id="add-text" placeholder="e.g. I sat up and began to fold it away."></textarea></label>
+    ${lang !== "en" ? `<label class="f">${esc(langName)} (spoken) · optional: leave empty and use “Draft” on the new line<textarea rows="2" id="add-tr" lang="${lang}"></textarea></label>` : ""}
+  </div>`;
+}
+
 function viewSound() {
   const ns = S.data.narration_settings;
   const lang = S.data.language;
@@ -500,12 +518,16 @@ function viewSound() {
       </div>
       <label class="f">English (the words as written)<textarea rows="2" id="text-${v.shot_id}">${esc(src)}</textarea></label>
       ${lang !== "en" ? `<label class="f">${esc(S.data.languages[lang] || lang)} (spoken)${missing.includes(v.shot_id) ? ' <span class="pill needs_redo">needed</span>' : ""}${
-        ((S.data.translation_sources[v.shot_id] || {})[lang] || "").startsWith("machine") ? ' <span class="pill generated" title="' + esc(S.data.translation_sources[v.shot_id][lang]) + '">AI draft: check it</span>'
+        ((S.data.translation_sources[v.shot_id] || {})[lang] || "").includes("English changed") ? ' <span class="pill needs_redo" title="The English was edited after this was drafted">English changed: draft again</span>'
+        : ((S.data.translation_sources[v.shot_id] || {})[lang] || "").startsWith("machine") ? ' <span class="pill generated" title="' + esc(S.data.translation_sources[v.shot_id][lang]) + '">AI draft: check it</span>'
         : (S.data.translation_sources[v.shot_id] || {})[lang] === "author" ? ' <span class="pill approved">your words</span>' : ""}
         <textarea rows="2" id="tr-${v.shot_id}" lang="${lang}" placeholder="Your own ${esc(S.data.languages[lang] || lang)} words for this line">${esc(tr)}</textarea></label>` : ""}
       <div class="row">
         <button class="btn small${busy("ln-" + v.shot_id)}" data-act="save-line" data-id="${v.shot_id}"${dis("ln-" + v.shot_id)}>Save line</button>
         <button class="btn small${busy("line-" + v.shot_id)}" data-act="regen-line" data-id="${v.shot_id}"${dis("line-" + v.shot_id)}>${v.file ? "Re-voice" : "Voice it"}</button>
+        ${lang !== "en" ? `<button class="btn small${busy("tr-" + v.shot_id)}" data-act="tr-line" data-id="${v.shot_id}"${dis("tr-" + v.shot_id)} title="AI draft of this line only, from the English above (save the English first)">Draft ${esc((S.data.languages[lang] || lang).split(" ")[0])}</button>` : ""}
+        <span class="spacer"></span>
+        <button class="btn small${busy("rm-" + v.shot_id)}" data-act="rm-line" data-id="${v.shot_id}"${dis("rm-" + v.shot_id)}>Remove line</button>
         ${shot(v.shot_id).timeline === "memory" ? `<span class="faint" style="font-size:12px">Memory line: your real words, only you change them.</span>` : ""}
       </div></div>`;
   }).join("");
@@ -534,6 +556,7 @@ function viewSound() {
     <p class="note">Edit the words and the moment each line starts. Saving keeps the previous version in storyboard_history/. The music is always silent while a line plays.</p>
     ${lines}
   </div>
+  ${addLinePanel(lang)}
   <div class="panel">
     <div class="panel-head"><h2>Radio cut</h2>
       <button class="btn${busy("subs")}" data-act="subs"${dis("subs")}>Build subtitles</button>
@@ -742,6 +765,19 @@ const actions = {
     if (!confirm(`Stop using your image for ${S.crop.shot} and go back to the generated one?`)) return;
     const r = await run("crop-gen", () => api("POST", `/api/keyframes/${S.crop.shot}/use-generated`), { done: (x) => x.message });
     if (r && S.crop) { cropLoad(r.editor); render(); }
+  },
+  "tr-line": (el) => run("tr-" + el.dataset.id, () => api("POST", "/api/translate", { force: true, shot: el.dataset.id }), { done: (r) => r.message }),
+  "rm-line": (el) => {
+    if (!confirm(`Remove ${el.dataset.id}'s narration line? The old storyboard is kept in storyboard_history/.`)) return;
+    return run("rm-" + el.dataset.id, () => api("POST", "/api/narration/remove", { shot: el.dataset.id }), { done: (r) => r.message });
+  },
+  "add-line": () => {
+    const shotId = $("add-shot").value, text = $("add-text").value.trim();
+    const startRaw = $("add-start").value.trim();
+    const tr = $("add-tr") ? $("add-tr").value.trim() : "";
+    if (!text) { toast("Write the English line first.", "err"); return; }
+    return run("add-line", () => api("POST", "/api/narration/add", {
+      shot: shotId, text, start_s: startRaw === "" ? null : parseFloat(startRaw), translation: tr || null }), { done: (r) => r.message });
   },
   "update-film": () => run("update", () => api("POST", "/api/film/assemble", { everything: true }), { done: (r) => r.message }),
   "addis-load": async () => {

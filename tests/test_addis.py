@@ -42,6 +42,8 @@ def outdirs(tmp_path, monkeypatch):
 def board():
     b = copy.deepcopy(sb.load())
     b["providers"]["narration"]["mode"] = "real"
+    b["providers"]["narration"]["params"].pop("addis", None)      # the real project may have chosen a voice
+    b["providers"]["narration"]["params"].pop("tempo", None)
     b["language"], b["subtitle_language"] = "am", "en"
     for s in b["shots"]:
         if s["narration"]:
@@ -221,3 +223,28 @@ def test_pace_of_one_keeps_existing_files_valid(outdirs, board, fake_addis):
     before = narration.plan(board)[0][0].path
     board["providers"]["narration"]["params"]["tempo"] = 1.0
     assert narration.plan(board)[0][0].path == before
+
+
+def test_translate_one_line_sends_the_rest_as_context(en_board):
+    FakeModel.replies = [all_lines(en_board)]
+    tr.translate(en_board, "am")
+    edits.edit_line(en_board, "S06", text="That night, we slept in a church.")
+    asked = []
+    class Spy(FakeModel):
+        def ask(self, convo, board, stage):
+            asked.append(convo.turns[-1][1])
+            return json.dumps({"translations": {"S06": "አዲስ"}})
+    from pipeline.core import providers
+    providers._REGISTRY[("director", "real")] = Spy
+    done, _ = tr.translate(en_board, "am", only="S06")
+    assert done == {"S06": "አዲስ"}
+    assert "S06 (at" in asked[0] and "For context only" in asked[0] and "S11:" in asked[0]
+    n = next(s for s in en_board["shots"] if s["id"] == "S06")["narration"]
+    assert "English changed" not in n["translation_source"]["am"]
+
+
+def test_stale_lines_are_redone_without_force(en_board):
+    FakeModel.replies = [all_lines(en_board)]
+    tr.translate(en_board, "am")
+    edits.edit_line(en_board, "S07", text="The next morning, a family took five of us in.")
+    assert [s["id"] for s in tr.lines_to_translate(en_board, "am")] == ["S07"]

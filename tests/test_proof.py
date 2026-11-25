@@ -19,6 +19,9 @@ def project(tmp_path, monkeypatch):
     for name in ("KEYFRAMES", "SHOTS", "TMP", "NARRATION", "SUBTITLES", "FILM", "MUSIC"):
         monkeypatch.setattr(paths, name, tmp_path / "outputs" / name.lower())
     data = json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))
+    for _s in data["shots"]:   # the real project's own picture choices aren't part of these tests
+        _s.pop("keyframe_image", None)
+        _s.pop("framing", None)
     for stage in data["providers"]:
         if stage != "mixer":
             data["providers"][stage]["mode"] = "mock"

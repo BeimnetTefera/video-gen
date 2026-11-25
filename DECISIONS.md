@@ -491,3 +491,9 @@ The notebook is generated and its hashing is tested, but it has not run on Kaggl
 - **Crops set by hand** where the default cut the subject: S09 16:9 down (keep the frash), S10b 16:9 up (keep his head), S11 16:9 up and 9:16 left (his face), S12a 9:16 left (keep the man giving the note), S13b 16:9 down (keep the shoes).
 - **Voice:** Addis AI `am-yohanes-calm` (male, "Narration", "low-key, reflective") replaces `am-hamen`, which is listed as female while the narrator is a man. Yohanes is slower, so two lines start earlier to avoid overlap: S01a 1.0 → 0.6 s, S05 25.0 → 24.3 s (both inside their shots).
 - **Why:** these were the open problems from E-05/F-21. The author reviews them on the review page and can swap any take, crop or voice in the Studio.
+
+## D-85 The author adds, removes and rewrites narration lines in the Studio
+
+- **Chose (the author's request, 2026-11-25):** the Sound page can **add a line** to any shot that has none (one line per shot, the storyboard's shape), at a start time the author picks (default 0.3 s into the shot), with optional own translation; **remove** a line (never the last one; the old storyboard stays in `storyboard_history/`); and **draft the translation of one line**, sent with the whole narration as context so the voice stays consistent. Editing the English of a line whose translation is a machine draft marks it "English changed: draft again"; the author's own translations are never flagged or replaced.
+- **Also:** subtitles and the "runs into the next line" check now sort lines by start time, since an added line can start before an earlier shot's line ends.
+- **Why:** the author wants to shape the narration himself, step by step, before doing the same for scenes. The memory part stays his real story: the studio doesn't write new lines, it only drafts translations of lines he writes.

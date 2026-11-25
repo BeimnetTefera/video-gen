@@ -20,6 +20,9 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setattr(sb, "ROOT", tmp_path)
     monkeypatch.setattr(paths, "KEYFRAMES", tmp_path / "outputs" / "keyframes")
     data = json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))
+    for _s in data["shots"]:   # the real project's own picture choices aren't part of these tests
+        _s.pop("keyframe_image", None)
+        _s.pop("framing", None)
     data["providers"]["keyframes"]["mode"] = "mock"
     for s in data["shots"]:
         s["status"] = "draft"

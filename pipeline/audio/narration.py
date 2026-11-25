@@ -141,6 +141,7 @@ def write_manifest(board: dict, out_dir: Path | None = None) -> dict:
     """Describe every line's current file. Missing files are listed as missing, never generated."""
     out_dir = Path(out_dir or paths.NARRATION)
     items, _ = plan(board, out_dir)
+    items = sorted(items, key=lambda it: it.start_s)   # in time order, so "runs into the next line" is right
     total = board["shots"][-1]["start_s"] + board["shots"][-1]["duration_s"]
     entries = []
     for i, it in enumerate(items):

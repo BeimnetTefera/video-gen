@@ -100,9 +100,11 @@ def test_mock_narration_then_subtitles_through_api(client, monkeypatch):
     b["providers"]["narration"]["mode"] = "mock"
     sb.save(b, server.STORYBOARD)
     r = client.post("/api/narration/generate", json={"shot": None, "force": False}).json()
-    assert len(r["lines"]) == 7
+    lines = [x for x in b["shots"] if x["narration"]]
+    assert len(r["lines"]) == len(lines)
     s = client.post("/api/subtitles").json()
-    assert s["srt"].startswith("1\n00:00:01,000")
+    first = min(x["narration"]["start_s"] for x in lines)          # follows the real storyboard's timing
+    assert s["srt"].startswith(f"1\n00:00:{int(first):02d},{round(first % 1 * 1000):03d}")
 
 
 def test_daily_quota_is_explained_plainly(client, monkeypatch):
@@ -225,3 +227,13 @@ def test_scene_data_has_voice_and_subtitles_relative_to_the_shot(client):
         assert set(s["scene"]) == {"audio", "subs"}
         for a in s["scene"]["audio"]:
             assert a["offset"] < s["duration_s"] and a["offset"] + a["duration"] > 0
+
+
+def test_add_and_remove_a_narration_line_through_the_api(client):
+    r = client.post("/api/narration/add", json={"shot": "S09", "text": "I sat up and began to fold it away.", "start_s": 48.5})
+    assert r.status_code == 200, r.text
+    st = client.get("/api/state").json()
+    assert any(v["shot_id"] == "S09" for v in st["voice"])
+    assert client.post("/api/narration/add", json={"shot": "S09", "text": "again"}).status_code == 400
+    assert client.post("/api/narration/remove", json={"shot": "S09"}).status_code == 200
+    assert not any(v["shot_id"] == "S09" for v in client.get("/api/state").json()["voice"])

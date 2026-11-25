@@ -566,12 +566,12 @@ def create_app() -> FastAPI:
     # ---------- the author's own edits ----------
 
     @app.post("/api/translate")
-    def translate_lines(force: bool = Body(False, embed=True)) -> dict:
+    def translate_lines(force: bool = Body(False), shot: str | None = Body(None)) -> dict:
         from pipeline.audio import translate as tr
         with _job:
             b = board()
             try:
-                done, source = tr.translate(b, b["language"], force=force)
+                done, source = tr.translate(b, b["language"], force=force, only=shot or None)
             except tr.TranslateError as e:
                 raise UserError(str(e)) from e
             except Exception as e:  # noqa: BLE001 - busy model etc.: nothing was saved
@@ -594,6 +594,29 @@ def create_app() -> FastAPI:
         if missing:
             msg += f" Write the {language} text for {', '.join(missing)} before generating the voice."
         return {"ok": True, "message": msg, "missing": missing}
+
+    @app.post("/api/narration/add")
+    def add_line(shot: str = Body(...), text: str = Body(...), start_s: float | None = Body(None),
+                 translation: str | None = Body(None)) -> dict:
+        with _job:
+            b = board()
+            n = edits.add_line(b, shot, text, start_s, b["language"], translation)
+            save(b)
+            narration.write_manifest(b)
+        need = b["language"] != "en" and not (n.get("translations") or {}).get(b["language"])
+        return {"ok": True, "message": f"Line added to {shot} at {n['start_s']:g} s."
+                + (f" Next: 'Draft {edits.LANGUAGES.get(b['language'], b['language'])}' for it (or type it), " if need else " Next: ")
+                + "'Voice it', then 'Update film'."}
+
+    @app.post("/api/narration/remove")
+    def remove_line(shot: str = Body(..., embed=True)) -> dict:
+        with _job:
+            b = board()
+            edits.remove_line(b, shot)
+            save(b)
+            narration.write_manifest(b)
+        return {"ok": True, "message": f"{shot}'s line removed (the old version is in storyboard_history/). "
+                                       "Press 'Update film' to take it out of the film."}
 
     @app.post("/api/narration/line")
     def edit_line(shot: str = Body(...), text: str | None = Body(None), start_s: float | None = Body(None),

@@ -43,9 +43,20 @@ class TranslateError(Exception):
     pass
 
 
-def lines_to_translate(board: dict, lang: str, force: bool = False) -> list[dict]:
-    return [s for s in board["shots"] if s["narration"]
-            and (force or not (s["narration"].get("translations") or {}).get(lang, "").strip())]
+def lines_to_translate(board: dict, lang: str, force: bool = False, only: str | None = None) -> list[dict]:
+    """Lines without a translation, or whose machine translation is of English that has since changed.
+    With `only`, just that shot's line (redone even if it has one)."""
+    if only:
+        shot = next((s for s in board["shots"] if s["id"].lower() == only.lower() and s["narration"]), None)
+        if not shot:
+            raise TranslateError(f"{only} has no narration line.")
+        return [shot]
+
+    def needs(n: dict) -> bool:
+        has = (n.get("translations") or {}).get(lang, "").strip()
+        stale = "English changed" in (n.get("translation_source") or {}).get(lang, "")
+        return force or not has or stale
+    return [s for s in board["shots"] if s["narration"] and needs(s["narration"])]
 
 
 def _parse(text: str) -> dict[str, str]:
@@ -59,11 +70,11 @@ def _parse(text: str) -> dict[str, str]:
     return {str(k): str(v).strip() for k, v in out.items() if str(v).strip()}
 
 
-def translate(board: dict, lang: str, force: bool = False) -> tuple[dict[str, str], str]:
+def translate(board: dict, lang: str, force: bool = False, only: str | None = None) -> tuple[dict[str, str], str]:
     """Translate the lines that need it. Updates board in memory. Returns ({shot: text}, source note)."""
     if lang == "en":
         raise TranslateError("The narration is written in English; pick another language, e.g. am.")
-    shots = lines_to_translate(board, lang, force)
+    shots = lines_to_translate(board, lang, force, only)
     if not shots:
         return {}, "nothing to translate"
     choice = registry.get(board, "director")
@@ -74,7 +85,14 @@ def translate(board: dict, lang: str, force: bool = False) -> tuple[dict[str, st
     name = LANGUAGE_NAMES.get(lang, lang)
     convo = Conversation(SYSTEM.format(name=name, script=SCRIPT.get(lang, "its usual script")))
     script = "\n".join(f"{s['id']} (at {s['narration']['start_s']} s): {s['narration']['text']}" for s in shots)
-    convo.turns.append(("user", f"Translate these narration lines into {name}:\n\n{script}"))
+    ask = f"Translate these narration lines into {name}:\n\n{script}"
+    if len(shots) < sum(1 for s in board["shots"] if s["narration"]):
+        # translating part of the script: show the whole film's narration so the voice stays consistent
+        whole = "\n".join(f"{s['id']}: {s['narration']['text']}" + (
+            f"  [{name}: {s['narration']['translations'][lang]}]" if (s['narration'].get('translations') or {}).get(lang) else "")
+            for s in board["shots"] if s["narration"])
+        ask += f"\n\nFor context only (do not return these), the whole narration:\n{whole}"
+    convo.turns.append(("user", ask))
     # A busy model (HTTP 503) is common on the free tier: fall back to the next model in
     # providers.director.params.fallback_models, and record which one actually translated.
     models = [choice.config["model"]] + list(choice.config["params"].get("fallback_models") or [])

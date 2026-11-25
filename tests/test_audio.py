@@ -31,16 +31,18 @@ SCRIPT = {"S01a": "Twenty birr.", "S01b": "That was all I had for my journey hom
           "S11": "I never forgot that moment."}
 
 
+STARTS = {"S01a": 1, "S01b": 5, "S05": 25, "S06": 31, "S07": 37, "S08": 43, "S11": 59}
+
+
 @pytest.fixture
 def board():
     b = copy.deepcopy(sb.load())
     b["providers"]["narration"]["mode"] = "mock"
     b["language"], b["subtitle_language"] = "en", "en"
-    for s in b["shots"]:
-        if s["narration"]:
-            s["narration"]["text"] = SCRIPT[s["id"]]
-            s["narration"].pop("translations", None)
-            s["narration"].pop("translation_source", None)
+    b["providers"]["narration"]["params"].pop("addis", None)
+    b["providers"]["narration"]["params"].pop("tempo", None)
+    for s in b["shots"]:     # exactly the original seven lines, at their original times
+        s["narration"] = ({"text": SCRIPT[s["id"]], "start_s": STARTS[s["id"]]} if s["id"] in SCRIPT else None)
     return b
 
 

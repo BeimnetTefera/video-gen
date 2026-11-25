@@ -56,3 +56,47 @@ def test_end_card_must_keep_disclosure(board):
     edits.set_end_card(board, lines)
     assert board["end_card"]["lines"][1]["text"].endswith("wherever you are.")
     assert sb.validate(board).ok
+
+
+# --- adding and removing lines ---
+
+def test_add_line_to_a_shot_without_one(board):
+    n = edits.add_line(board, "S09", "I sat up and began to fold it away.")
+    s09 = next(s for s in board["shots"] if s["id"] == "S09")
+    assert n == {"text": "I sat up and began to fold it away.", "start_s": 48.3} and s09["narration"] is n
+    assert sb.validate(board).ok
+
+
+def test_add_line_with_translation_marks_it_the_authors(board):
+    n = edits.add_line(board, "S09", "Words.", start_s=49, language="am", translation="ቃላት።")
+    assert n["translations"] == {"am": "ቃላት።"} and n["translation_source"] == {"am": "author"}
+
+
+@pytest.mark.parametrize("shot,text,start,msg", [
+    ("S05", "x", None, "already has a line"), ("S14", "x", None, "end card"),
+    ("S09", "  ", None, "Write the line"), ("S09", "x", 999, "between 0 and"), ("S99", "x", None, "No shot")])
+def test_add_line_refuses_bad_input(board, shot, text, start, msg):
+    with pytest.raises(edits.EditError, match=msg):
+        edits.add_line(board, shot, text, start)
+
+
+def test_remove_line_but_never_the_last(board):
+    edits.remove_line(board, "S11")
+    assert next(s for s in board["shots"] if s["id"] == "S11")["narration"] is None
+    with pytest.raises(edits.EditError, match="no narration"):
+        edits.remove_line(board, "S11")
+    for sid in [s["id"] for s in board["shots"] if s["narration"]][:-1]:
+        edits.remove_line(board, sid)
+    last = next(s["id"] for s in board["shots"] if s["narration"])
+    with pytest.raises(edits.EditError, match="last narration line"):
+        edits.remove_line(board, last)
+
+
+def test_changing_english_flags_a_machine_translation(board):
+    n = next(s for s in board["shots"] if s["id"] == "S06")["narration"]
+    n["translations"], n["translation_source"] = {"am": "ሀ"}, {"am": "machine: m, 2026-11-25"}
+    edits.edit_line(board, "S06", text="That night, we slept in a church.")
+    assert "English changed" in n["translation_source"]["am"]
+    n["translation_source"]["am"] = "author"
+    edits.edit_line(board, "S06", text="That night, we found shelter.")
+    assert n["translation_source"]["am"] == "author"                     # the author's own words aren't flagged

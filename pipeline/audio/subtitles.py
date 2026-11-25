@@ -49,7 +49,7 @@ def stamp(t: float) -> str:
 
 def cues(manifest: dict, texts: dict[str, str] | None = None) -> list[tuple[float, float, str]]:
     """(start, end, text) for every cue. texts overrides the spoken text per shot (other language)."""
-    lines = manifest["lines"]
+    lines = sorted(manifest["lines"], key=lambda l: l["start_s"])   # lines can be added anywhere
     out = []
     for i, l in enumerate(lines):
         nxt = lines[i + 1]["start_s"] if i + 1 < len(lines) else float("inf")

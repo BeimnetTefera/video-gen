@@ -23,6 +23,9 @@ def project(tmp_path, monkeypatch):
     for name in ("KEYFRAMES", "SHOTS", "TMP"):
         monkeypatch.setattr(paths, name, tmp_path / "outputs" / name.lower())
     data = json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))
+    for _s in data["shots"]:   # the real project's own picture choices aren't part of these tests
+        _s.pop("keyframe_image", None)
+        _s.pop("framing", None)
     data["providers"]["keyframes"]["mode"] = "mock"
     data["providers"]["mixer"]["params"]["sizes"] = {"9:16": [72, 128], "16:9": [128, 72]}  # tiny = fast
     for s in data["shots"]:
