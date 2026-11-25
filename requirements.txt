@@ -1,0 +1,4 @@
+# Added step by step, only when a step needs it (see DECISIONS.md D-05).
+jsonschema>=4.23      # step 2: validate storyboard.json against the schema
+python-dotenv>=1.0    # step 3: load the user's own keys from .env
+pytest>=8.3           # tests for every step
