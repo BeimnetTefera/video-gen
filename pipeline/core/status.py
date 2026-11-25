@@ -87,13 +87,9 @@ def find_assets(board: dict, shot: dict) -> dict:
     """
     sid = shot["id"]
 
-    def ratios(folder: Path, ext: str) -> list[str]:
-        return [r for r in board["aspect_ratios"]
-                if any(folder.glob(f"{sid}_{paths.ratio_tag(r)}_*.{ext}"))]
-
     return {
         "keyframe": _current_keyframes(board, shot),
-        "clip": ratios(paths.SHOTS, "mp4"),
+        "clip": _current_clips(board, shot),
         "narration": (None if not shot["narration"]
                       else any(paths.NARRATION.glob(f"{sid}_*.wav"))),
     }
@@ -107,6 +103,15 @@ def _current_keyframes(board: dict, shot: dict) -> list[str]:
     choice = providers.choose(board, "keyframes")
     items = keyframes.plan(board, choice, board["aspect_ratios"], only=shot["id"])
     return [it.ratio for it in items if it.path.is_file()]
+
+
+def _current_clips(board: dict, shot: dict) -> list[str]:
+    """Ratios whose clip matches the current inputs, e.g. ["9:16 kb", "16:9 wan"]."""
+    from pipeline.scenes import shots  # late import: shots uses this module
+    if not shots.needs_clip(shot):
+        return []
+    short = {"wan": "wan", "ken_burns": "kb", "placeholder": "mock"}
+    return [f"{it.ratio} {short[it.source]}" for it in shots.plan(board, only=shot["id"]) if it.path.is_file()]
 
 
 # ---------- the table ----------
@@ -130,7 +135,7 @@ def status_table(board: dict) -> str:
         rows.append((
             s["id"], f"{_mmss(s['start_s'])}-{_mmss(s['start_s'] + s['duration_s'])}",
             s["timeline"], s["method"], s["status"],
-            _ratios_cell(a["keyframe"], needs_kf), _ratios_cell(a["clip"], True), narr,
+            _ratios_cell(a["keyframe"], needs_kf), _ratios_cell(a["clip"], s["timeline"] != "end_card"), narr,
         ))
     widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
     fmt = lambda r: "  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip()  # noqa: E731

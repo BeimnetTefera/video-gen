@@ -23,7 +23,8 @@ from pipeline.core import paths, runlog
 # Which downloaded files go where. Names must match what the pipeline itself would use.
 ACCEPT = {
     "music": (re.compile(r"^music_[0-9a-f]{12}_c\d+_s\d+\.(flac|wav|mp3)$"), lambda: paths.MUSIC),
-    "shots": (re.compile(r"^S\d{2}[a-z]?_\d+x\d+_[0-9a-f]{12}\.mp4$"), lambda: paths.SHOTS),
+    # Wan clips from the Kaggle notebook; the shots stage fits them to the film from here.
+    "shots": (re.compile(r"^S\d{2}[a-z]?_\d+x\d+_[0-9a-f]{12}\.mp4$"), lambda: paths.SHOTS / "wan"),
 }
 
 

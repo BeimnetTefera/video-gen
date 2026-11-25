@@ -18,7 +18,7 @@ def client(tmp_path, monkeypatch):
         s["status"] = "draft"   # the real storyboard moves on; these tests need a fresh one
     board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
-    for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC"):
+    for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC", "SHOTS", "TMP"):
         monkeypatch.setattr(paths, name, tmp_path / name.lower())
     return TestClient(server.create_app())
 
@@ -158,3 +158,11 @@ def test_keyframes_generate_and_show_in_state(client):
 def test_keyframe_for_end_card_is_a_clear_error(client):
     r = client.post("/api/keyframes/generate", json={"shot": "S14"})
     assert r.status_code == 400 and "no keyframe_prompt" in r.json()["error"]
+
+
+def test_state_reports_clip_source_per_ratio(client):
+    s = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S03")
+    assert set(s["clip_info"]) == {"9:16", "16:9"}
+    assert all(c["source"] in ("wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
+    end = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S14")
+    assert end["clip_info"] == {}

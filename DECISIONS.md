@@ -382,3 +382,28 @@ The Space's generate endpoint is reached by position (about 50 unnamed parameter
 
 - **Chose:** when Cloudflare reports the free daily neurons are spent, `keyframes` stops, saves the storyboard and manifest, reports how many frames are still to make and exits 0. Running the same command after the reset continues from the cache.
 - **Why:** a quota is expected, not an error, on a free tier. Nothing finished is lost and nothing is retried pointlessly.
+
+## D-66 Every shot always gets a clip: Wan, else Ken Burns, else placeholder
+
+- **Chose:** `python -m pipeline shots` picks the best source per shot and ratio: a merged Wan 2.2 clip (WAN shots only, and only if its hash matches the current keyframe), else a Ken Burns move over the current keyframe, else a Ken Burns move over a grey labelled still. Every clip is normalised to the film size (1080×1920 / 1920×1080), 24 fps, the shot's exact length and no audio. A Wan clip shorter than its shot holds its last frame; one with a different shape is filled and cropped, never stretched.
+- **Why:** the film must always assemble (CLAUDE.md). Normalising here means the Mixer only joins equal clips. `status` and the Studio show which source each clip uses.
+
+## D-67 Wan clips are hashed by the keyframe they started from
+
+- **Chose:** the Wan clip name hashes the keyframe image's content, the motion prompt (plus a fixed style suffix), seed, model, size, frame count, steps and guidance (`pipeline/scenes/motion.py`). The Kaggle notebook copies those functions verbatim (`notebooks/build_notebooks.py`), and a test runs the notebook's own cells against an unpacked hand-off zip and checks it names the same 10 files.
+- **Why:** if a keyframe is remade, its old Wan clip silently stops matching and the shot falls back to Ken Burns, instead of a clip of the wrong picture appearing in the film.
+
+## D-68 Kaggle hand-off: one zip in, one zip out
+
+- **Chose:** `python -m pipeline shots --kaggle-pack` writes `outputs/tmp/wan_input.zip` (storyboard.json, keyframe manifest, the 10 keyframes of the 5 WAN shots). Upload it as a Kaggle dataset, run `notebooks/wan_shots.ipynb` on a free T4, download `twenty_birr_shots.zip`, and `merge-kaggle` puts the clips into `outputs/shots/wan/`. The notebook works in the priority order (S01a, S03, S09, S02, S13a), saves after every clip, and stops starting new ones after 8.5 hours.
+- **Considered:** the official Wan 2.2 5B Hugging Face Space (needs login; its free GPU allowance is minutes a day, F-19), and pushing the notebook with the Kaggle API (needs the user's Kaggle key; can be added later on top of the same zip).
+- **Why:** Kaggle's free T4 time (about 30 h a week) is the only free GPU big enough for several clips. Raw Wan clips sit in their own folder so they are never mistaken for finished clips.
+
+## D-69 Wan on a T4: float16 transformer, float32 VAE, CPU offload
+
+- **Chose:** diffusers `WanImageToVideoPipeline` from `Wan-AI/Wan2.2-TI2V-5B-Diffusers`, transformer in float16 (a T4 has no bfloat16), VAE in float32 (diffusers' advice for decoding), `enable_model_cpu_offload()`, 480p (832×480 / 480×832), 30 steps, guidance 5.0, 24 fps, up to 121 frames (5 s). Blank or NaN output is logged as an error and not saved.
+- **Why:** the official repo says the 5B model needs a 24 GB GPU; CPU offload is the documented way to fit less. The settings live in `providers.motion.params` (defaults in code), so they can change without touching the notebook.
+
+## Pending: first live Wan run on Kaggle
+
+The notebook is generated and its hashing is tested, but it has not run on Kaggle yet (the account needs phone verification and the user's key). Unknowns: whether `WanImageToVideoPipeline` loads the 5B repo as-is (the model card only shows text-to-video), float16 stability, and minutes per clip on a T4. Until then all five WAN shots use Ken Burns.

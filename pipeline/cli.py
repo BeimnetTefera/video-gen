@@ -62,6 +62,11 @@ def _keyframes_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--ratio", choices=["9:16", "16:9", "both"], default="both")
 
 
+def _shots_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--kaggle-pack", action="store_true",
+                   help="zip storyboard + WAN keyframes for notebooks/wan_shots.ipynb, then stop")
+
+
 def _merge_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("path", help="folder of outputs downloaded from Kaggle")
 
@@ -117,7 +122,8 @@ COMMANDS: list[Command] = [
     # Scenes
     Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
             per_shot=True, add_args=_keyframes_args, handler="pipeline.scenes.keyframes:cmd_keyframes"),
-    Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True),
+    Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True,
+            add_args=_shots_args, handler="pipeline.scenes.shots:cmd_shots"),
     # Mixer
     Command("assemble", "edit the final film in both aspect ratios", "mixer", "10"),
     Command("film", "run every stage in order, from validate to assemble", "mixer", "10",

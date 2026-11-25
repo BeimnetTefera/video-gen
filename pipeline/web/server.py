@@ -28,7 +28,7 @@ from pipeline.core import storyboard as sb
 
 # Importing these registers every stage's mock/real provider.
 from pipeline.audio import music, narration, radio_cut, subtitles, tts  # noqa: F401
-from pipeline.scenes import keyframes
+from pipeline.scenes import keyframes, shots as shots_mod
 from pipeline.characters import sheets
 from pipeline.director import direct
 from pipeline.director.diff import format_diff
@@ -115,16 +115,19 @@ def create_app() -> FastAPI:
         manifest = narration.write_manifest(b)
         lines = {e["shot_id"]: e for e in manifest["lines"]}
         kf = keyframes.write_manifest(b)["shots"]
+        clips = shots_mod.write_manifest(b)["shots"]
         shots = []
         for s in b["shots"]:
             assets = status_mod.find_assets(b, s)
             kf_urls = {r: file_url(paths.KEYFRAMES / f) if f else None
                        for r, f in (kf.get(s["id"]) or {"files": {}})["files"].items()}
+            clip_info = {r: {"source": c["source"], "url": file_url(paths.SHOTS / c["file"]) if c["file"] else None}
+                         for r, c in (clips.get(s["id"]) or {"clips": {}})["clips"].items()}
             shots.append({**{k: s[k] for k in ("id", "start_s", "duration_s", "timeline", "method", "references",
                                                  "keyframe_prompt", "motion_prompt", "camera", "reason", "status",
                                                  "transition_in")},
                           "narration": s["narration"], "keyframes": assets["keyframe"], "keyframe_urls": kf_urls,
-                          "clips": assets["clip"]})
+                          "clips": assets["clip"], "clip_info": clip_info})
         voice = []
         for e in manifest["lines"]:
             voice.append({**e, "url": file_url(paths.NARRATION / e["file"]) if e["file"] else None})
@@ -282,6 +285,24 @@ def create_app() -> FastAPI:
             msg += f"\nStopped: {out.stopped}. Finished frames are cached; run again after the allowance resets."
         if out.note:
             msg += "\n" + out.note
+        return {"ok": True, "message": msg}
+
+    @app.post("/api/shots/render")
+    def render_shots(shot: str | None = Body(None), force: bool = Body(False)) -> dict:
+        with _job:
+            b = board()
+            try:
+                made = shots_mod.generate(b, only=shot or None, force=force)
+            except shots_mod.ShotsError as e:
+                raise UserError(str(e)) from e
+            finally:
+                shots_mod.write_manifest(b)
+            todo = shots_mod.wan_todo(b)
+        fresh = [m for m in made if not m.cache_hit]
+        srcs = sorted({m.source for m in made})
+        msg = f"Clips: {len(fresh)} rendered, {len(made) - len(fresh)} already there ({', '.join(srcs)})."
+        if todo:
+            msg += f"\n{len(todo)} WAN clip(s) use Ken Burns until Wan clips are merged from Kaggle."
         return {"ok": True, "message": msg}
 
     # ---------- sound ----------

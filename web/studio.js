@@ -206,6 +206,15 @@ function kfPair(s) {
   return `<div class="kf-pair"><div class="kf-wide">${img("16:9")}</div><div class="kf-tall">${img("9:16")}</div></div>`;
 }
 
+const SOURCE_LABEL = { wan: "Wan 2.2 clip", ken_burns: "Ken Burns move", placeholder: "placeholder (no keyframe)" };
+function clipPreview(s) {
+  const c = (s.clip_info || {})["16:9"] || (s.clip_info || {})["9:16"];
+  if (!c) return "";
+  if (!c.url) return `<div class="field"><span class="label">Clip</span><span class="muted">Not rendered yet · will be a ${SOURCE_LABEL[c.source]}</span></div>`;
+  return `<div class="field"><span class="label">Clip · ${SOURCE_LABEL[c.source]}</span>
+    <video controls muted loop preload="none" src="${c.url}" style="width:100%;border-radius:6px;background:#0B0C0D"></video></div>`;
+}
+
 function inspector() {
   const s = shot(S.sel);
   const v = voiceFor(s.id);
@@ -218,6 +227,7 @@ function inspector() {
     <div class="insp-title"><h2>${s.id}</h2><span class="muted">${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)} · ${s.method}</span></div>
     <div class="row"><span class="pill ${s.timeline}">${s.timeline.replace("_", " ")}</span><span class="pill ${s.status}">${s.status}</span>${kf}</div>
     ${kfPair(s)}
+    ${clipPreview(s)}
     <div class="field"><span class="label">Why this shot</span><span class="value">${esc(s.reason)}</span></div>
     <div class="field"><span class="label">Narration</span>${v ? `<span class="narr">${esc(v.text)}</span>
       ${v.file ? `<audio controls preload="none" src="${v.url}" style="width:100%"></audio>` : `<span class="muted">Not voiced yet</span>`}`
@@ -226,6 +236,7 @@ function inspector() {
     ${s.keyframe_prompt ? `<div class="field"><span class="label">Picture prompt</span><span class="prompt">${esc(s.keyframe_prompt)}</span></div>` : ""}
     <div class="field"><span class="label">Camera</span><span class="prompt">${esc(s.camera)}</span></div>
     <div class="row" style="margin-top:auto">
+      ${s.timeline !== "end_card" ? `<button class="btn${busy("clip-" + s.id)}" data-act="render-clip" data-id="${s.id}"${dis("clip-" + s.id)}>Render clip</button>` : ""}
       ${s.keyframe_prompt ? `<button class="btn primary${busy("kf-" + s.id)}" data-act="gen-kf" data-id="${s.id}"${dis("kf-" + s.id)}>${s.keyframes.length ? "Remake keyframe" : "Make keyframe"}</button>` : ""}
       <button class="btn${busy("st-" + s.id)}" data-act="approve" data-id="${s.id}"${dis("st-" + s.id)}>Approve</button>
       <button class="btn${busy("st-" + s.id)}" data-act="redo" data-id="${s.id}"${dis("st-" + s.id)}>Redo</button>
@@ -355,7 +366,8 @@ function viewScenes() {
       <div class="row"><span class="mono faint" style="font-size:11px">${mmss(s.start_s)}–${mmss(s.start_s + s.duration_s)}</span>
       <span class="spacer"></span><span class="pill ${s.status}">${s.status}</span></div></div></button>`).join("");
   return `<div class="panel-head"><p class="note" style="margin:0">Each shot gets a 9:16 and a 16:9 keyframe, conditioned on its characters' images. Approved shots are kept. Moving shots arrive in step 9.</p>
-    <span class="spacer"></span><button class="btn primary${busy("kf-all")}" data-act="gen-kf-all"${dis("kf-all")}>Generate missing keyframes</button></div>
+    <span class="spacer"></span><button class="btn primary${busy("kf-all")}" data-act="gen-kf-all"${dis("kf-all")}>Generate missing keyframes</button>
+    <button class="btn${busy("clip-all")}" data-act="render-clips"${dis("clip-all")}>Render clips</button></div>
     <div class="grid">${cards}</div>`;
 }
 
@@ -508,6 +520,8 @@ const actions = {
     if (s.keyframes.length && !confirm(`Remake both keyframes for ${s.id}? It uses image quota.`)) return;
     return run("kf-" + s.id, () => api("POST", "/api/keyframes/generate", { shot: s.id, force: s.keyframes.length > 0 }), { done: (r) => r.message });
   },
+  "render-clip": (el) => run("clip-" + el.dataset.id, () => api("POST", "/api/shots/render", { shot: el.dataset.id }), { done: (r) => r.message }),
+  "render-clips": () => run("clip-all", () => api("POST", "/api/shots/render", { shot: null }), { done: (r) => r.message }),
   "gen-kf-all": () => run("kf-all", () => api("POST", "/api/keyframes/generate", { shot: null, force: false }), { done: (r) => r.message }),
   "gen-char": (el) => {
     if (!confirm(`Generate a new image for ${el.dataset.id}? It replaces the current reference (kept on disk) and uses image quota.`)) return;

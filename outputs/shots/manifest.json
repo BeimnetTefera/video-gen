@@ -1,0 +1,309 @@
+{
+  "complete": true,
+  "shots": {
+    "S01a": {
+      "method": "WAN",
+      "start_s": 0,
+      "duration_s": 6,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S01a_9x16_3ffb06077168.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S01a_16x9_e7baf994a004.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S01b": {
+      "method": "KB",
+      "start_s": 6,
+      "duration_s": 2,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S01b_9x16_aea2b442b7ba.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S01b_16x9_efaa49ab57a0.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S02": {
+      "method": "WAN",
+      "start_s": 8,
+      "duration_s": 8,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S02_9x16_76f3597ee288.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S02_16x9_c82f2c709fa4.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S03": {
+      "method": "WAN",
+      "start_s": 16,
+      "duration_s": 5,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S03_9x16_d1653937ccc9.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S03_16x9_df23d34438c4.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S04a": {
+      "method": "KB",
+      "start_s": 21,
+      "duration_s": 2,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S04a_9x16_83fd05ee5c9b.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S04a_16x9_a0773796e774.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S04b": {
+      "method": "KB",
+      "start_s": 23,
+      "duration_s": 1,
+      "transition_in": "dissolve",
+      "clips": {
+        "9:16": {
+          "file": "S04b_9x16_487c19947b5f.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S04b_16x9_d7d3330146b8.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S05": {
+      "method": "KB",
+      "start_s": 24,
+      "duration_s": 7,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S05_9x16_df74d682e450.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S05_16x9_9c17349ecc4c.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S06": {
+      "method": "KB",
+      "start_s": 31,
+      "duration_s": 5,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S06_9x16_99633f4c7b3e.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S06_16x9_82444699ab36.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S07": {
+      "method": "KB",
+      "start_s": 36,
+      "duration_s": 6,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S07_9x16_8081c3459eaf.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S07_16x9_f0b20945fea0.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S08": {
+      "method": "KB",
+      "start_s": 42,
+      "duration_s": 6,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S08_9x16_2c346bbd87b7.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S08_16x9_d2d211b6ef4d.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S09": {
+      "method": "WAN",
+      "start_s": 48,
+      "duration_s": 4,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S09_9x16_4c9005f108d5.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S09_16x9_3a3af49ed871.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S10a": {
+      "method": "KB",
+      "start_s": 52,
+      "duration_s": 3,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S10a_9x16_861f8b59cb36.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S10a_16x9_489b9bf3eea8.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S10b": {
+      "method": "KB",
+      "start_s": 55,
+      "duration_s": 4,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S10b_9x16_0525927529d5.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S10b_16x9_93886708de37.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S11": {
+      "method": "EDIT",
+      "start_s": 59,
+      "duration_s": 2,
+      "transition_in": "dissolve",
+      "clips": {
+        "9:16": {
+          "file": "S11_9x16_9ea19be8f03e.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S11_16x9_6fc310192954.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S12a": {
+      "method": "KB",
+      "start_s": 61,
+      "duration_s": 4,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S12a_9x16_810ae1f91413.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S12a_16x9_1b241b3ad705.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S12b": {
+      "method": "KB",
+      "start_s": 65,
+      "duration_s": 2,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S12b_9x16_caf3ae3bada3.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S12b_16x9_cc61cef99d17.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S12c": {
+      "method": "KB",
+      "start_s": 67,
+      "duration_s": 2,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S12c_9x16_a98f2539ae27.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S12c_16x9_d7af36eff1e7.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S13a": {
+      "method": "WAN",
+      "start_s": 69,
+      "duration_s": 4,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S13a_9x16_01a9a860f36c.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S13a_16x9_81cd0c21702c.mp4",
+          "source": "ken_burns"
+        }
+      }
+    },
+    "S13b": {
+      "method": "KB",
+      "start_s": 73,
+      "duration_s": 4,
+      "transition_in": "cut",
+      "clips": {
+        "9:16": {
+          "file": "S13b_9x16_6d0b699bb4ed.mp4",
+          "source": "ken_burns"
+        },
+        "16:9": {
+          "file": "S13b_16x9_2f19609b4f4f.mp4",
+          "source": "ken_burns"
+        }
+      }
+    }
+  }
+}

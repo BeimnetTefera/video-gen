@@ -36,3 +36,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Usable as drafts:** S01a, S02, S05, S07, S10a, S13a (both ratios); S03 9:16; S12b 16:9.
 - **Wrong:** (1) the reference panel's **studio look leaks in**: plain grey or peach backdrop and a full-body standing pose in S04a, S11, S12a, S12c, S10b, S13b (F-21); (2) S10b 16:9 and S11 16:9 are split into two side-by-side panels; (3) S11 shows the 19-year-old (R2 is reference image 1) instead of the present-day man; (4) S04b shows the whole host family standing instead of the children on the doorstep (R4 front panel copied); (5) S13b shows him standing, not his shoes on the road at ground level, so the S10a/S13b rhyme is lost; (6) S09 is a bed, not a frash on the floor; S08 doesn't read as five students side by side; S06 is him posing, not shoulders in gabis.
 - **Decision:** pending. Proposed next experiment (one variable, seeds fixed): add one sentence to `build_prompt`, "The reference images show who the people are and what they wear; do not copy their pose, background or framing", and remake S04a, S11, S12c and S13b only.
+
+## E-06 Ken Burns render speed: still upscale and encoder preset
+
+- **Hypothesis:** zoompan on a 3x upscaled still is smooth but slow at 1080p; 2x is still smooth, and the x264 preset matters more than the upscale because the Mixer re-encodes anyway.
+- **Change:** S03, both ratios, 5 s, zoom in 1.05, same keyframe. (a) 3x still + `medium`; (b) 2x + `medium`; (c) 2x + `veryfast` (crf 17).
+- **Result (runs.jsonl, seconds 9:16 / 16:9):** (a) 27.3 / 22.6; (b) 23.0 / 16.2; (c) 10.1 / 13.3. The first and last frames of (b) show a clean slow push with no visible judder (`outputs/tmp/S03_kb_first_last.jpg`, not committed). All 38 clips with (c): 5 min 3 s in total, mean 9.2 s per clip, 45 MB.
+- **Decision:** 2x upscale, `veryfast`, crf 17. Intermediate clips are re-encoded by the Mixer, so their size doesn't matter; render time does when one shot is changed and remade.
