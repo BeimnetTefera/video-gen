@@ -452,8 +452,14 @@ function viewFilm() {
     ${lines}</div>
   <div class="panel"><div class="panel-head"><h2>Preview</h2><span class="muted">${mmss(S.data.shots[S.data.shots.length - 1].start_s)}–${mmss(S.data.duration)}</span></div>
     <div style="background:#000;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">${preview}</div></div>
-  <div class="empty"><h2>Assembling the film arrives in step 10</h2>
-    <p>Both versions (9:16 and 16:9) with grades, transitions, the music silent under every line, burned-in subtitles and loudness at −14 LUFS, then playable here.</p></div>`;
+  <div class="panel"><div class="panel-head"><h2>The film</h2>
+      <button class="btn${busy("film-all")}" data-act="film-all"${dis("film-all")} title="Narration, subtitles, keyframes, clips, music, then the edit">Run every stage</button>
+      <button class="btn primary${busy("film")}" data-act="film"${dis("film")}>Build film</button></div>
+    <p class="note">Both versions, graded, with dissolves, the music silent under every line, burned-in subtitles and loudness at −14 LUFS. Only what changed is rebuilt.</p>
+    <div class="row" style="align-items:flex-start">${S.data.aspect_ratios_order.map((r) => S.data.films[r]
+      ? `<figure style="margin:0;flex:${r === "16:9" ? 3 : 1};min-width:180px"><video controls preload="metadata" src="${S.data.films[r]}" style="width:100%;border-radius:8px;background:#000"></video>
+         <figcaption class="muted" style="font-size:12px">${r} · <a href="${S.data.films[r]}" download>download</a></figcaption></figure>`
+      : `<div class="empty" style="flex:1"><p>${r}: not built yet</p></div>`).join("")}</div></div>`;
 }
 
 // ---------- setup ----------
@@ -519,6 +525,11 @@ const actions = {
     const s = shot(el.dataset.id);
     if (s.keyframes.length && !confirm(`Remake both keyframes for ${s.id}? It uses image quota.`)) return;
     return run("kf-" + s.id, () => api("POST", "/api/keyframes/generate", { shot: s.id, force: s.keyframes.length > 0 }), { done: (r) => r.message });
+  },
+  film: () => run("film", () => api("POST", "/api/film/assemble", { everything: false }), { done: (r) => r.message }),
+  "film-all": () => {
+    if (!confirm("Run every stage? Missing narration lines and keyframes use your free daily quotas.")) return;
+    return run("film-all", () => api("POST", "/api/film/assemble", { everything: true }), { done: (r) => r.message });
   },
   "render-clip": (el) => run("clip-" + el.dataset.id, () => api("POST", "/api/shots/render", { shot: el.dataset.id }), { done: (r) => r.message }),
   "render-clips": () => run("clip-all", () => api("POST", "/api/shots/render", { shot: null }), { done: (r) => r.message }),

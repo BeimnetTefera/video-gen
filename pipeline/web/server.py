@@ -29,6 +29,7 @@ from pipeline.core import storyboard as sb
 # Importing these registers every stage's mock/real provider.
 from pipeline.audio import music, narration, radio_cut, subtitles, tts  # noqa: F401
 from pipeline.scenes import keyframes, shots as shots_mod
+from pipeline.mixer import assemble as assemble_mod, film as film_mod
 from pipeline.characters import sheets
 from pipeline.director import direct
 from pipeline.director.diff import format_diff
@@ -155,6 +156,8 @@ def create_app() -> FastAPI:
             "voice_complete": manifest["complete"], "music_cues": b["music_cues"], "end_card": b["end_card"],
             "modes": modes, "narration_settings": {k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
             "voices": VOICES, "radio_cut": radio, "music": mus, "translations": translations,
+            "films": {r: file_url(assemble_mod.film_path(r)) for r in b["aspect_ratios"]},
+            "aspect_ratios_order": ["16:9", "9:16"],
             "languages": edits.LANGUAGES, "missing_translations": edits.missing_translations(b, b["language"]),
             "end_card_preview": credits.end_card(b), "subtitles": srt.read_text(encoding="utf-8") if srt.is_file() else None,
         }
@@ -285,6 +288,30 @@ def create_app() -> FastAPI:
             msg += f"\nStopped: {out.stopped}. Finished frames are cached; run again after the allowance resets."
         if out.note:
             msg += "\n" + out.note
+        return {"ok": True, "message": msg}
+
+    @app.post("/api/film/assemble")
+    def build_film(everything: bool = Body(False, embed=True)) -> dict:
+        """everything=False: just edit the film from what exists. True: run every stage first (python -m pipeline film)."""
+        with _job:
+            b = board()
+            if everything:
+                stages, final = film_mod.run_film(b, STORYBOARD)
+                if not final:
+                    raise UserError("The film could not be assembled: "
+                                    + "; ".join(f"{r.name}: {r.note}" for r in stages if not r.ok))
+                results, inp, loud = final
+                notes = [f"{r.name}: {r.note}" for r in stages if r.name != "assemble"]
+            else:
+                results, inp, loud = assemble_mod.assemble(b)
+                notes = []
+        msg = "\n".join(notes + [f"{r.ratio}: {'unchanged' if r.cache_hit else f'built in {r.seconds:.0f}s'}"
+                                 for r in results])
+        if loud.get("output_i") is not None:
+            msg += f"\nSound: {loud['output_i']} LUFS, true peak {loud['output_tp']} dBTP"
+        warnings = list(dict.fromkeys(inp.warnings))
+        if warnings:
+            msg += f"\n{len(warnings)} warning(s): " + "; ".join(warnings[:4]) + (" …" if len(warnings) > 4 else "")
         return {"ok": True, "message": msg}
 
     @app.post("/api/shots/render")

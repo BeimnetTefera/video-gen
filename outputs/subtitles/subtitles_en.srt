@@ -1,9 +1,9 @@
 1
-00:00:01,000 --> 00:00:02,850
+00:00:01,000 --> 00:00:02,760
 Twenty birr.
 
 2
-00:00:05,000 --> 00:00:10,040
+00:00:05,000 --> 00:00:09,410
 That was all I had for my journey home.
 
 3
@@ -16,20 +16,20 @@ University, conflict broke out.
 We had to leave.
 
 5
-00:00:31,000 --> 00:00:35,640
+00:00:31,000 --> 00:00:35,500
 That night, we found shelter in a
 church.
 
 6
-00:00:37,000 --> 00:00:42,950
+00:00:37,000 --> 00:00:42,820
 The following morning, a family welcomed
 five of us into their home.
 
 7
-00:00:43,000 --> 00:00:51,410
+00:00:43,000 --> 00:00:50,260
 They didn't have much themselves. But
 they gave us their own sleeping space.
 
 8
-00:00:59,000 --> 00:01:01,730
+00:00:59,000 --> 00:01:02,090
 I never forgot that moment.

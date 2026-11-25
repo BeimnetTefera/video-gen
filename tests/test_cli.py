@@ -36,5 +36,5 @@ def test_generating_commands_work_per_shot(name):
 
 
 def test_unbuilt_command_says_which_step(capsys):
-    assert main(["assemble"]) == NOT_BUILT
-    assert "step 10" in capsys.readouterr().out
+    assert main(["costs"]) == NOT_BUILT          # arrives in step 11
+    assert "step 11" in capsys.readouterr().out

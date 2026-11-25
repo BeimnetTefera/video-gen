@@ -141,7 +141,7 @@
       "notes": "Runs in notebooks/wan_shots.ipynb (step 9). Missing clips fall back to Ken Burns."
     },
     "mixer": {
-      "mode": "mock",
+      "mode": "real",
       "model": "ffmpeg",
       "endpoint": "local",
       "params": {
@@ -156,7 +156,8 @@
           "attack_ms": 300,
           "release_ms": 1500
         }
-      }
+      },
+      "notes": "Local FFmpeg. Sound: D-56 voice gate (music silent under narration) replaces sidechain ducking; two-pass loudnorm."
     }
   },
   "music_cues": [

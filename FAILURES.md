@@ -150,3 +150,16 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What broke:** after `pytest`, `outputs/music/library.json` and `manifest.json` showed as modified (only a `created` timestamp changed). The Studio test client redirected narration, subtitle and film folders to a temp dir, but not music, so the music-import test wrote into the real project.
 - **What fixed it:** `tests/test_web.py` now redirects `paths.MUSIC` too (found during step 8). Same family as F-02 and F-09: tests must never touch real outputs.
 - **Evidence:** `git diff outputs/music` after a test run: `"created": "2026-11-25T13:19:27"` → `"13:54:54"`.
+
+## F-23 xfade refused the dissolve: "timebase do not match"
+
+- **What broke:** first assembly: `First input link main timebase (1/1000000) do not match the corresponding second input link xfade timebase (1/24)`, then "Invalid argument" and an empty file.
+- **What I tried:** reading only the last 3 stderr lines showed just "Invalid argument"; rerunning the same graph with warnings on showed the cause: `concat` (used for cuts) outputs microsecond timestamps.
+- **What fixed it:** `settb=1/24` after the hold frame (`tpad`) that feeds every `xfade`.
+- **Evidence:** runs.jsonl mixer/assemble error 2026-11-25 ~17:30.
+
+## F-24 loudnorm crashed on a silent mix
+
+- **What broke:** in mock mode the voices are silence and no score is chosen; loudnorm measured -inf LUFS and pass 2 failed: `Error applying option 'measured_I' ... Result too large`.
+- **What fixed it:** below -70 LUFS the mix is copied unnormalised and the log says `normalization: skipped: silent mix`. The loudness test chooses a mock score bed so there is sound to measure.
+- **Evidence:** tests/test_mixer.py first run.

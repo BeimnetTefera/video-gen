@@ -407,3 +407,35 @@ The Space's generate endpoint is reached by position (about 50 unnamed parameter
 ## Pending: first live Wan run on Kaggle
 
 The notebook is generated and its hashing is tested, but it has not run on Kaggle yet (the account needs phone verification and the user's key). Unknowns: whether `WanImageToVideoPipeline` loads the 5B repo as-is (the model card only shows text-to-video), float16 stability, and minutes per clip on a T4. Until then all five WAN shots use Ken Burns.
+
+## D-70 The Mixer reads manifests, never other modules' internals
+
+- **Chose:** `pipeline/mixer/assemble.py` builds the film from `storyboard.json` plus three files other stages write: `outputs/shots/manifest.json` (clip per shot and ratio), `outputs/narration/manifest.json` (lines with real durations) and the chosen score. If a clip is missing it uses a grey placeholder; a missing voice line is left out; with no chosen score there is no music. Each case prints a warning, and the film still comes out at exactly 85 s.
+- **Why:** the contract rule (storyboard + outputs only) and "the film must always assemble".
+
+## D-71 The voice gate replaces sidechain ducking in the final mix
+
+- **Chose:** the final mix uses the same rule as the radio cut (D-56): the score is silent under every narration line, with 0.4 s fades, at the music-cue levels elsewhere. No `sidechaincompress`.
+- **Considered:** PLAN.md's sidechain ducking (threshold 0.02, ratio 6, 300/1500 ms).
+- **Why:** the author made "no music under the narration" mandatory. Ducking only lowers the music, so running both adds nothing. The ducking settings stay in storyboard.json for reference.
+
+## D-72 Dissolves hold the outgoing frame, so no shot moves in time
+
+- **Chose:** for a `dissolve` shot (S04b, S11) the previous clip's last frame is held for the dissolve length (at most 0.8 s, at most half of either shot), and `xfade` starts exactly at the incoming shot's storyboard start time. Cuts use `concat`; `fade_in` fades from black.
+- **Why:** a plain `xfade` overlaps two clips and shortens the film by the overlap, so every later shot (and its narration, subtitles and music cue) would drift earlier. A test checks every dissolve offset equals the shot's start.
+
+## D-73 Subtitles and end card drawn as images, not with libass
+
+- **Chose:** each subtitle cue and end-card line is drawn by Pillow as a transparent PNG (white text, soft shadow for subtitles) and overlaid for its time with short alpha fades. Font: Segoe UI / Arial / DejaVu for Latin; Ebrima / Nyala / Noto Sans Ethiopic when the text has Ethiopic letters. Subtitles sit 7.5% above the bottom in 16:9 and 20% in 9:16 (clear of phone app controls), wrapped by measured width to 86% of the frame.
+- **Considered:** FFmpeg `subtitles` (libass) and `drawtext`.
+- **Why:** those need fontconfig to find a font and Windows paths escaped inside the filter string, and whether Amharic renders depends on the system. Images look the same everywhere, and the font choice is explicit and testable.
+
+## D-74 Two-pass loudness on the mix, once for both ratios
+
+- **Chose:** the sound is mixed once (cached in `outputs/tmp/mix_<hash>.wav`), measured with `loudnorm` (pass 1), then normalised linearly to -14 LUFS / -1 dBTP / LRA 11 (pass 2). Both exports use the same audio. H.264 (crf 18) + AAC 192 kb/s, 24 fps, `+faststart`.
+- **Why:** -14 LUFS is what streaming platforms normalise to. Two-pass linear normalisation keeps the quiet, sparse dynamics this film needs instead of compressing them.
+
+## D-75 Present and flashback grades in the Mixer
+
+- **Chose:** present: contrast 1.04, saturation 1.05, slightly warm. Flashback: contrast 0.93, saturation 0.78, warmer balance, fine moving grain (`noise=alls=5:allf=t`). Applied per clip by timeline.
+- **Why:** CLAUDE.md's style blocks ask for a warmer, desaturated, softer flashback. Grading in the Mixer (not in the keyframe prompt alone) makes every memory shot match, whatever the image model did.

@@ -308,3 +308,10 @@ def test_hf_quota_becomes_quota_exceeded(board, outdirs, monkeypatch):
     monkeypatch.setattr(music, "_hf_client", lambda token: _FakeClient(err))
     with pytest.raises(retry.QuotaExceeded):
         music.generate_hf(board, "x", 30, 1)
+
+
+def test_final_disclosure_drops_music_when_the_film_has_none(board):
+    from pipeline.mixer import credits
+    board["providers"]["music"]["params"]["chosen"] = None
+    assert credits.disclosure(board).endswith("voice and music.")                # the plan
+    assert credits.disclosure(board, final=True).endswith("video and voice.")    # the export

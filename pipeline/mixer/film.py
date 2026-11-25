@@ -1,0 +1,111 @@
+"""`python -m pipeline film`: every stage in order, from a clean clone to both exports.
+
+    validate -> narration -> subtitles -> keyframes -> shots -> music -> assemble
+
+Each stage uses its cache, so a second run only redoes what changed. A stage
+that can't finish (no key, a used-up free quota, no network) is reported and the
+run carries on with what exists: the film always assembles.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from pipeline.core import runlog
+from pipeline.core import storyboard as sb
+
+STAGES = ["narration", "subtitles", "keyframes", "shots", "music", "assemble"]
+
+
+@dataclass
+class StageResult:
+    name: str
+    ok: bool
+    seconds: float
+    note: str
+
+
+def _narration(board, path):
+    from pipeline.audio import narration
+    made, note = narration.generate(board)
+    narration.write_manifest(board)
+    fresh = sum(1 for m in made if not m.cache_hit)
+    return f"{fresh} made, {len(made) - fresh} cached" + (f" ({note})" if note else "")
+
+
+def _subtitles(board, path):
+    from pipeline.audio import subtitles
+    out, unchanged = subtitles.build(board)
+    return f"{out.name} {'unchanged' if unchanged else 'written'}"
+
+
+def _keyframes(board, path):
+    from pipeline.scenes import keyframes
+    out = keyframes.generate(board)
+    sb.save(board, path)
+    keyframes.write_manifest(board)
+    fresh = sum(1 for m in out.made if not m.cache_hit)
+    note = f"{fresh} made, {len(out.made) - fresh} cached"
+    if out.skipped:
+        note += f", {len(out.skipped)} approved kept"
+    if out.stopped:
+        note += f"; stopped early: {out.stopped}"
+    return note
+
+
+def _shots(board, path):
+    from pipeline.scenes import shots
+    made = shots.generate(board)
+    shots.write_manifest(board)
+    fresh = sum(1 for m in made if not m.cache_hit)
+    srcs = {}
+    for m in made:
+        srcs[m.source] = srcs.get(m.source, 0) + 1
+    return f"{fresh} rendered, {len(made) - fresh} cached; " + ", ".join(f"{n} {k}" for k, n in sorted(srcs.items()))
+
+
+def _music(board, path):
+    from pipeline.audio import music
+    music.write_manifest(board)
+    pick = music.chosen(board)
+    return f"score: {pick.id}" if pick else "no score chosen (the film will have no music)"
+
+
+RUNNERS = {"narration": _narration, "subtitles": _subtitles, "keyframes": _keyframes,
+           "shots": _shots, "music": _music}
+
+
+def run_film(board: dict, path: Path, force_final: bool = False) -> tuple[list[StageResult], object]:
+    from pipeline.mixer import assemble
+    results, final = [], None
+    for name in STAGES:
+        t0 = time.perf_counter()
+        try:
+            if name == "assemble":
+                final = assemble.assemble(board, force=force_final)
+                note = ", ".join(f"{r.ratio} {'cached' if r.cache_hit else 'built'}" for r in final[0])
+            else:
+                note = RUNNERS[name](board, path)
+            results.append(StageResult(name, True, time.perf_counter() - t0, note))
+        except Exception as e:  # noqa: BLE001 - report and carry on; the film must assemble
+            runlog.append(module="mixer", stage=f"film:{name}", status="error", error=f"{type(e).__name__}: {e}")
+            results.append(StageResult(name, False, time.perf_counter() - t0, f"{type(e).__name__}: {e}"))
+    return results, final
+
+
+def cmd_film(args) -> int:
+    from pipeline.mixer import assemble
+    board, path = args.board, Path(args.storyboard)
+    print("storyboard.json is valid")
+    results, final = run_film(board, path)
+    for r in results:
+        print(f"{'ok ' if r.ok else 'ERR'} {r.name:10} {r.seconds:6.1f}s  {r.note}")
+    if final:
+        print()
+        assemble.report(*final)
+    if not final:
+        print("\nThe film could not be assembled. See the error above and runs.jsonl.")
+        return 1
+    return 0

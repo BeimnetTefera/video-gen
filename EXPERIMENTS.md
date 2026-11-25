@@ -43,3 +43,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** S03, both ratios, 5 s, zoom in 1.05, same keyframe. (a) 3x still + `medium`; (b) 2x + `medium`; (c) 2x + `veryfast` (crf 17).
 - **Result (runs.jsonl, seconds 9:16 / 16:9):** (a) 27.3 / 22.6; (b) 23.0 / 16.2; (c) 10.1 / 13.3. The first and last frames of (b) show a clean slow push with no visible judder (`outputs/tmp/S03_kb_first_last.jpg`, not committed). All 38 clips with (c): 5 min 3 s in total, mean 9.2 s per clip, 45 MB.
 - **Decision:** 2x upscale, `veryfast`, crf 17. Intermediate clips are re-encoded by the Mixer, so their size doesn't matter; render time does when one shot is changed and remade.
+
+## E-07 Final export speed: x264 preset
+
+- **Hypothesis:** most of the 6.5–7.5 min per ratio is the H.264 encoder at `medium`, not the filters.
+- **Change:** first 20 s of the 16:9 film, same graph; one variable at a time: (a) baseline `medium`; (b) no text overlays; (c) `veryfast`; (d) no flashback grain.
+- **Result:** (a) 97.3 s; (b) 72.6 s; (c) 41.8 s; (d) 70.4 s. (d) can't be a real gain: the first 20 s contain no flashback shot, so ±25 s is run-to-run noise on this laptop. Full film after the change: 196 s (9:16) and 146 s (16:9), down from 388 s and 441 s; 45 MB per file.
+- **Decision:** `veryfast` at crf 18 for the exports. A re-run with nothing changed is a cache hit and takes seconds.

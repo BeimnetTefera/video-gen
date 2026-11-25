@@ -11,16 +11,18 @@ from __future__ import annotations
 from pipeline.audio import music
 
 
-def ai_parts(board: dict) -> list[str]:
+def ai_parts(board: dict, final: bool = False) -> list[str]:
+    """What the film's AI-generated parts are. final=True describes an actual export:
+    with no score chosen the film has no music, so "music" must not be claimed."""
     parts = ["images", "video", "voice"]
     pick = music.chosen(board)
-    if pick is None or pick.ai:          # nothing chosen yet: the plan is AI music
+    if (pick is None and not final) or (pick is not None and pick.ai):   # nothing chosen yet: the plan is AI music
         parts.append("music")
     return parts
 
 
-def disclosure(board: dict) -> str:
-    parts = ai_parts(board)
+def disclosure(board: dict, final: bool = False) -> str:
+    parts = ai_parts(board, final)
     listed = ", ".join(parts[:-1]) + " and " + parts[-1]
     return f"This film was made with AI-generated {listed}."
 
@@ -38,13 +40,13 @@ def music_credit(board: dict) -> str | None:
     return line
 
 
-def end_card(board: dict) -> list[dict]:
+def end_card(board: dict, final: bool = False) -> list[dict]:
     """The end-card lines to render: the author's lines, disclosure kept true, credits added."""
     lines = []
     for l in board["end_card"]["lines"]:
         l = dict(l)
         if l.get("role") == "disclosure":
-            l["text"] = disclosure(board)
+            l["text"] = disclosure(board, final)
         lines.append(l)
     credit = music_credit(board)
     if credit and not any(l.get("role") == "credit" for l in lines):

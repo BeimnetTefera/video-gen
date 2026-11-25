@@ -78,8 +78,10 @@ def test_redo_command_on_draft_explains(board_file, capsys):
 
 # --- providers ---
 
-def test_all_stages_mock_by_default(board):
-    assert all(providers.choose(board, s).mode == "mock" for s in providers.STAGES)
+def test_without_keys_every_keyed_stage_runs_mock(board):
+    # the mixer only needs local FFmpeg, so it may run for real without any key
+    for s in providers.STAGES:
+        assert providers.choose(board, s).mode == "mock" or s == "mixer", s
 
 
 def test_real_without_key_falls_back_to_mock(board):
@@ -102,5 +104,6 @@ def test_registry_returns_registered_provider(board, monkeypatch):
     class FakeMixer:
         def __init__(self, cfg):
             self.cfg = cfg
+    board["providers"]["mixer"]["mode"] = "mock"
     c = providers.get(board, "mixer")
     assert isinstance(c.provider, FakeMixer) and c.provider.cfg["model"] == "ffmpeg"

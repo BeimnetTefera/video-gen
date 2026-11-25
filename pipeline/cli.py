@@ -82,6 +82,10 @@ def _keys_args(p: argparse.ArgumentParser) -> None:
                    help="check every signup/key link resolves and record it in the catalog")
 
 
+def _assemble_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--force", action="store_true", help="rebuild both films even if nothing changed")
+
+
 def _film_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--report", action="store_true", help="show cache hits vs regenerated per stage")
 
@@ -125,9 +129,10 @@ COMMANDS: list[Command] = [
     Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True,
             add_args=_shots_args, handler="pipeline.scenes.shots:cmd_shots"),
     # Mixer
-    Command("assemble", "edit the final film in both aspect ratios", "mixer", "10"),
+    Command("assemble", "edit the final film in both aspect ratios", "mixer", "10",
+            add_args=_assemble_args, handler="pipeline.mixer.assemble:cmd_assemble"),
     Command("film", "run every stage in order, from validate to assemble", "mixer", "10",
-            add_args=_film_args),
+            add_args=_film_args, handler="pipeline.mixer.film:cmd_film"),
     # Studio
     Command("studio", "open the Studio web app at http://127.0.0.1:7860", "core", "13",
             handler="pipeline.cli:cmd_studio"),
