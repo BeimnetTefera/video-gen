@@ -102,9 +102,14 @@
       "params": {
         "voice": "Enceladus",
         "style": "calm, warm, slow, like someone remembering, not performing",
-        "mock_words_per_second": 2.3
+        "mock_words_per_second": 2.3,
+        "addis": {
+          "voices": {
+            "am": "am-yohanes-calm"
+          }
+        }
       },
-      "notes": "Interactions API (POST /interactions), WAV 24 kHz mono. Supports Amharic. Voice chosen by ear, see EXPERIMENTS E-02."
+      "notes": "English: Gemini TTS (Enceladus). Amharic: Addis AI am-yohanes-calm (male, narration, low-key reflective), chosen 2026-11-25 over am-hamen (female) - see D-84."
     },
     "music": {
       "mode": "mock",
@@ -243,7 +248,7 @@
       },
       "narration": {
         "text": "Some evenings, everything you have fits in one hand.",
-        "start_s": 1,
+        "start_s": 0.6,
         "translations": {
           "am": "አንዳንድ ምሽቶች፣ ያለህ ነገር ሁሉ በአንድ እጅ ይበቃል።"
         },
@@ -285,7 +290,8 @@
       "transition_in": "cut",
       "reason": "Establish the 20 birr is all he has",
       "seed": 1002,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S01b_upload_380d948a61c3.png"
     },
     {
       "id": "S02",
@@ -353,7 +359,8 @@
       "transition_in": "cut",
       "reason": "Trigger of the memory",
       "seed": 1005,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S04a_upload_818b8ebfe292.png"
     },
     {
       "id": "S04b",
@@ -375,7 +382,8 @@
       "transition_in": "dissolve",
       "reason": "Memory surfaces",
       "seed": 1006,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S04b_upload_58f9ece2b636.png"
     },
     {
       "id": "S05",
@@ -395,7 +403,7 @@
       },
       "narration": {
         "text": "During my first year at Woldia University, conflict broke out. We had to leave.",
-        "start_s": 25,
+        "start_s": 24.3,
         "translations": {
           "am": "በወልዲያ ዩኒቨርሲቲ የመጀመሪያ ዓመት ተማሪ ሳለሁ፣ ግጭት ተነሳ። መውጣት ነበረብን።"
         },
@@ -522,7 +530,15 @@
       "transition_in": "cut",
       "reason": "Leads to the discovery",
       "seed": 1011,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S09_upload_8977e22b11ad.png",
+      "framing": {
+        "16:9": {
+          "x": 0.5,
+          "y": 0.62,
+          "scale": 1.0
+        }
+      }
     },
     {
       "id": "S10a",
@@ -564,7 +580,15 @@
       "transition_in": "cut",
       "reason": "The realization, in silence",
       "seed": 1013,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S10b_upload_47972ecd7053.png",
+      "framing": {
+        "16:9": {
+          "x": 0.5,
+          "y": 0.36,
+          "scale": 1.0
+        }
+      }
     },
     {
       "id": "S11",
@@ -596,7 +620,20 @@
       "transition_in": "dissolve",
       "reason": "Memory into decision",
       "seed": 1014,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S11_upload_ce35809f364c.png",
+      "framing": {
+        "16:9": {
+          "x": 0.5,
+          "y": 0.35,
+          "scale": 1.0
+        },
+        "9:16": {
+          "x": 0.38,
+          "y": 0.5,
+          "scale": 1.0
+        }
+      }
     },
     {
       "id": "S12a",
@@ -619,7 +656,15 @@
       "transition_in": "cut",
       "reason": "Respectful giving",
       "seed": 1015,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S12a_upload_c9c3bcbd30f8.png",
+      "framing": {
+        "9:16": {
+          "x": 0.43,
+          "y": 0.5,
+          "scale": 1.0
+        }
+      }
     },
     {
       "id": "S12b",
@@ -664,7 +709,8 @@
       "transition_in": "cut",
       "reason": "Her dignity",
       "seed": 1017,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S12c_upload_621cd499ba03.png"
     },
     {
       "id": "S13a",
@@ -708,7 +754,15 @@
       "transition_in": "cut",
       "reason": "Rhyme with the floor",
       "seed": 1019,
-      "status": "generated"
+      "status": "generated",
+      "keyframe_image": "outputs/keyframes/uploads/S13b_upload_908d0e6a0f8e.png",
+      "framing": {
+        "16:9": {
+          "x": 0.5,
+          "y": 0.62,
+          "scale": 1.0
+        }
+      }
     },
     {
       "id": "S14",

@@ -14,10 +14,10 @@
     "S01b": {
       "status": "generated",
       "method": "KB",
-      "master": "S01b_master_c3ff6d972fb2.png",
+      "master": "S01b_upload_380d948a61c3.png",
       "files": {
-        "9:16": "S01b_9x16_d60e68e89a26.png",
-        "16:9": "S01b_16x9_bccc57a6ea21.png"
+        "9:16": "S01b_9x16_d07fcc9da4e5.png",
+        "16:9": "S01b_16x9_baa5072d9fa8.png"
       }
     },
     "S02": {
@@ -41,19 +41,19 @@
     "S04a": {
       "status": "generated",
       "method": "KB",
-      "master": "S04a_master_1ccc3f831133.png",
+      "master": "S04a_upload_818b8ebfe292.png",
       "files": {
-        "9:16": "S04a_9x16_edf8e188028a.png",
-        "16:9": "S04a_16x9_0356f47b59d3.png"
+        "9:16": "S04a_9x16_5461b21e624e.png",
+        "16:9": "S04a_16x9_1b02c75fdb0b.png"
       }
     },
     "S04b": {
       "status": "generated",
       "method": "KB",
-      "master": "S04b_master_8041ed9bbe0e.png",
+      "master": "S04b_upload_58f9ece2b636.png",
       "files": {
-        "9:16": "S04b_9x16_a020fac35b49.png",
-        "16:9": "S04b_16x9_5fe2ad17be26.png"
+        "9:16": "S04b_9x16_5a4cdeb2015b.png",
+        "16:9": "S04b_16x9_14d4182f371d.png"
       }
     },
     "S05": {
@@ -95,10 +95,10 @@
     "S09": {
       "status": "generated",
       "method": "WAN",
-      "master": "S09_master_51cd4445ec0b.png",
+      "master": "S09_upload_8977e22b11ad.png",
       "files": {
-        "9:16": "S09_9x16_9ec899580653.png",
-        "16:9": "S09_16x9_e0f3e2a99c09.png"
+        "9:16": "S09_9x16_23fc1886e9a5.png",
+        "16:9": "S09_16x9_3c258e82d7ad.png"
       }
     },
     "S10a": {
@@ -113,28 +113,28 @@
     "S10b": {
       "status": "generated",
       "method": "KB",
-      "master": "S10b_master_df92e4312a04.png",
+      "master": "S10b_upload_47972ecd7053.png",
       "files": {
-        "9:16": "S10b_9x16_e8f7b3e1fb4c.png",
-        "16:9": "S10b_16x9_8a95ecb2eba7.png"
+        "9:16": "S10b_9x16_8ed208737ce7.png",
+        "16:9": "S10b_16x9_11de49d09d03.png"
       }
     },
     "S11": {
       "status": "generated",
       "method": "EDIT",
-      "master": "S11_master_9386f71f74e0.png",
+      "master": "S11_upload_ce35809f364c.png",
       "files": {
-        "9:16": "S11_9x16_39cfbca67af6.png",
-        "16:9": "S11_16x9_564a613e6652.png"
+        "9:16": "S11_9x16_50a71933ddb0.png",
+        "16:9": "S11_16x9_d3e32029d371.png"
       }
     },
     "S12a": {
       "status": "generated",
       "method": "KB",
-      "master": "S12a_master_6b5d1f8ce208.png",
+      "master": "S12a_upload_c9c3bcbd30f8.png",
       "files": {
-        "9:16": "S12a_9x16_862affdf10bd.png",
-        "16:9": "S12a_16x9_4f8358c63685.png"
+        "9:16": "S12a_9x16_ced245533ed9.png",
+        "16:9": "S12a_16x9_0bfb7891d900.png"
       }
     },
     "S12b": {
@@ -149,10 +149,10 @@
     "S12c": {
       "status": "generated",
       "method": "KB",
-      "master": "S12c_master_8b83a61ca6e4.png",
+      "master": "S12c_upload_621cd499ba03.png",
       "files": {
-        "9:16": "S12c_9x16_e5254e680150.png",
-        "16:9": "S12c_16x9_3743286be1b2.png"
+        "9:16": "S12c_9x16_40b0686f89d9.png",
+        "16:9": "S12c_16x9_13d01e5c51ce.png"
       }
     },
     "S13a": {
@@ -167,10 +167,10 @@
     "S13b": {
       "status": "generated",
       "method": "KB",
-      "master": "S13b_master_328dfd9b2f54.png",
+      "master": "S13b_upload_908d0e6a0f8e.png",
       "files": {
-        "9:16": "S13b_9x16_c7199575615e.png",
-        "16:9": "S13b_16x9_5a17a3b4b9e6.png"
+        "9:16": "S13b_9x16_ef7ee4231c14.png",
+        "16:9": "S13b_16x9_fe0716c1bdab.png"
       }
     }
   }
