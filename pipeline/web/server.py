@@ -117,8 +117,19 @@ def create_app() -> FastAPI:
         lines = {e["shot_id"]: e for e in manifest["lines"]}
         kf = keyframes.write_manifest(b)["shots"]
         clips = shots_mod.write_manifest(b)["shots"]
+        # Scene player: each shot's voice lines and subtitle cues, in seconds from the shot's start.
+        voiced = [e for e in manifest["lines"] if e["file"]]
+        cue_list = subtitles.cues({"lines": voiced}, subtitles.subtitle_texts(b)) if voiced else []
         shots = []
         for s in b["shots"]:
+            a0, a1 = s["start_s"], s["start_s"] + s["duration_s"]
+            scene = {
+                "audio": [{"url": file_url(paths.NARRATION / e["file"]), "offset": round(e["start_s"] - a0, 3),
+                           "duration": e["duration_s"]}
+                          for e in voiced if e["start_s"] < a1 and e["start_s"] + e["duration_s"] > a0],
+                "subs": [{"start": round(c0 - a0, 3), "end": round(c1 - a0, 3), "text": t}
+                         for c0, c1, t in cue_list if c0 < a1 and c1 > a0],
+            }
             assets = status_mod.find_assets(b, s)
             kf_urls = {r: file_url(paths.KEYFRAMES / f) if f else None
                        for r, f in (kf.get(s["id"]) or {"files": {}})["files"].items()}
@@ -128,7 +139,8 @@ def create_app() -> FastAPI:
                                                  "keyframe_prompt", "motion_prompt", "camera", "reason", "status",
                                                  "transition_in")},
                           "narration": s["narration"], "keyframes": assets["keyframe"], "keyframe_urls": kf_urls,
-                          "clips": assets["clip"], "clip_info": clip_info})
+                          "clips": assets["clip"], "clip_info": clip_info, "scene": scene,
+                          "own_image": bool(s.get("keyframe_image"))})
         voice = []
         for e in manifest["lines"]:
             voice.append({**e, "url": file_url(paths.NARRATION / e["file"]) if e["file"] else None})
@@ -321,6 +333,70 @@ def create_app() -> FastAPI:
         if warnings:
             msg += f"\n{len(warnings)} warning(s): " + "; ".join(warnings[:4]) + (" …" if len(warnings) > 4 else "")
         return {"ok": True, "message": msg}
+
+    # ---------- crop editor ----------
+
+    def _editor(b: dict, shot: str) -> dict:
+        info = keyframes.editor_info(b, shot)
+        return {**info, "master": file_url(info["master"]), "generated_master": file_url(info["generated_master"]),
+                "ratios": {r: {**v, "file": file_url(v["file"])} for r, v in info["ratios"].items()}}
+
+    def _recut(b: dict, shot: str) -> str:
+        """Crops from the shot's original, then that shot's clips. Nothing else is touched."""
+        out = keyframes.generate(b, only=shot)
+        save(b)
+        keyframes.write_manifest(b)
+        made = shots_mod.generate(b, only=shot)
+        shots_mod.write_manifest(b)
+        fresh = [m for m in made if not m.cache_hit]
+        note = f" ({out.note})" if out.note else ""
+        return f"{shot}: crops updated, {len(fresh)} clip(s) re-rendered{note}. Press 'Update film' to put it in the film."
+
+    @app.get("/api/keyframes/{shot}/editor")
+    def crop_editor(shot: str) -> dict:
+        try:
+            return _editor(board(), shot)
+        except keyframes.KeyframeError as e:
+            raise UserError(str(e)) from e
+
+    @app.post("/api/keyframes/{shot}/frame")
+    def crop_apply(shot: str, ratio: str = Body(...), x: float = Body(...), y: float = Body(...),
+                   scale: float = Body(1.0)) -> dict:
+        with _job:
+            b = board()
+            try:
+                keyframes.set_frame(b, shot, ratio, x, y, scale)
+                msg = _recut(b, shot)
+            except keyframes.KeyframeError as e:
+                raise UserError(str(e)) from e
+            return {"ok": True, "message": msg, "editor": _editor(b, shot)}
+
+    @app.post("/api/keyframes/{shot}/upload")
+    async def crop_upload(shot: str, file: UploadFile = File(...)) -> dict:
+        data = await file.read()
+        if len(data) > 30 * 1024 * 1024:
+            raise UserError("That image is over 30 MB.")
+        with _job:
+            b = board()
+            try:
+                path = keyframes.save_upload(b, shot, data)
+                next(s for s in b["shots"] if s["id"] == shot)["status"] = "generated"
+                msg = _recut(b, shot)
+            except keyframes.KeyframeError as e:
+                raise UserError(str(e)) from e
+            return {"ok": True, "message": f"Your image is now {shot}'s original ({path.name}). " + msg,
+                    "editor": _editor(b, shot)}
+
+    @app.post("/api/keyframes/{shot}/use-generated")
+    def crop_use_generated(shot: str) -> dict:
+        with _job:
+            b = board()
+            try:
+                keyframes.use_generated(b, shot)
+                msg = _recut(b, shot)
+            except keyframes.KeyframeError as e:
+                raise UserError(str(e)) from e
+            return {"ok": True, "message": "Back to the generated image. " + msg, "editor": _editor(b, shot)}
 
     @app.post("/api/shots/render")
     def render_shots(shot: str | None = Body(None), force: bool = Body(False)) -> dict:

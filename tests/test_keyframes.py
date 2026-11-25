@@ -271,3 +271,63 @@ def test_framing_moves_the_crop_and_only_that_crop(project):
     assert [(l["stage"], l["params"]["ratio"]) for l in fresh] == [("keyframe_crop", "9:16")]  # master reused
     assert keyframes.crop_box(1024, "9:16", 0.2) == (0, 0, 576, 1024)                      # clamped to the edge
     assert len(set(kf_files(project)) - before) == 1
+
+
+# --- crop editor and the author's own pictures ---
+
+def test_crop_box_for_any_shape_and_size():
+    assert keyframes.crop_box_wh(1024, 1024, "16:9") == (0, 224, 1024, 800)             # centred band
+    assert keyframes.crop_box_wh(1920, 1080, "16:9") == (0, 0, 1920, 1080)              # already 16:9
+    assert keyframes.crop_box_wh(1920, 1080, "9:16", x=0) == (0, 0, 608, 1080)          # pushed to the left edge
+    l, t, r, b = keyframes.crop_box_wh(1024, 1024, "9:16", x=0.5, y=0.5, scale=0.5)
+    assert (r - l, b - t) == (288, 512) and (l, t) == (368, 256)                         # half size, centred
+    l, t, r, b = keyframes.crop_box_wh(1024, 1024, "16:9", scale=0.01)
+    assert r - l == round(1024 * 0.3)                                                    # never below 30%
+
+
+def test_old_single_number_framing_still_gives_the_same_boxes(project):
+    b = board(project)
+    s = next(x for x in b["shots"] if x["id"] == "S02")
+    s["framing"] = {"9:16": 0.2}
+    assert keyframes.frame_for(s, "9:16") == {"x": 0.2, "y": 0.5, "scale": 1.0}
+    assert keyframes.crop_box_wh(1024, 1024, "9:16", **keyframes.frame_for(s, "9:16")) == \
+        keyframes.crop_box(1024, "9:16", 0.2)
+
+
+def test_set_frame_recrops_only_that_ratio(project):
+    run(project, "keyframes", "--shot", "S03")
+    b = board(project)
+    keyframes.set_frame(b, "S03", "16:9", x=0.5, y=0.1, scale=0.6)
+    sb.save(b, project / "storyboard.json")
+    runlog.RUNLOG_PATH.unlink()
+    run(project, "keyframes", "--shot", "S03")
+    fresh = [json.loads(l) for l in runlog.RUNLOG_PATH.read_text(encoding="utf-8").splitlines()
+             if not json.loads(l)["cache_hit"]]
+    assert [(l["stage"], l["params"]["ratio"]) for l in fresh] == [("keyframe_crop", "16:9")]
+    newest = sorted((project / "outputs" / "keyframes").glob("S03_16x9_*.png"), key=lambda p: p.stat().st_mtime)[-1]
+    crop = Image.open(newest)
+    assert crop.size == (614, 346)                                                     # 60% of 1024x576
+
+
+def test_uploaded_image_becomes_the_original_without_any_model_call(project, monkeypatch):
+    import io
+    buf = io.BytesIO()
+    Image.new("RGB", (1600, 900), (10, 200, 30)).save(buf, format="JPEG")
+    b = board(project)
+    path = keyframes.save_upload(b, "S05", buf.getvalue())
+    assert path.name.startswith("S05_upload_") and b["shots"][[s["id"] for s in b["shots"]].index("S05")]["keyframe_image"]
+    def no_model(*a, **k):
+        raise AssertionError("the image model must not be called for an uploaded picture")
+    monkeypatch.setattr(imagegen, "run", no_model)
+    out = keyframes.generate(b, only="S05")
+    sizes = {m.ratio: Image.open(m.path).size for m in out.made}
+    assert sizes == {"16:9": (1600, 900), "9:16": (506, 900)}
+    info = keyframes.editor_info(b, "S05")
+    assert info["uploaded"] and info["size"] == [1600, 900]
+    keyframes.use_generated(b, "S05")
+    assert "keyframe_image" not in next(s for s in b["shots"] if s["id"] == "S05")
+
+
+def test_upload_rejects_non_images(project):
+    with pytest.raises(keyframes.KeyframeError, match="isn't an image"):
+        keyframes.save_upload(board(project), "S05", b"not an image")

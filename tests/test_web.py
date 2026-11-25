@@ -184,3 +184,44 @@ def test_state_says_whether_the_film_is_up_to_date(client):
     st = client.get("/api/state").json()
     assert set(st["films_current"]) == {"9:16", "16:9"} and not any(st["films_current"].values())
     assert "tempo" in st["narration_settings"] and "addis_voice" in st["narration_settings"]
+
+
+def _tiny(monkeypatch):
+    b = sb.load(server.STORYBOARD)
+    b["providers"]["keyframes"]["mode"] = "mock"
+    b["providers"]["mixer"]["params"]["sizes"] = {"9:16": [72, 128], "16:9": [128, 72]}
+    server.STORYBOARD.write_text(json.dumps(b), encoding="utf-8")
+
+
+def test_crop_editor_apply_and_upload(client, monkeypatch):
+    import io
+    from pipeline.core import tools
+    if not tools.which("ffmpeg"):
+        pytest.skip("FFmpeg not installed")
+    _tiny(monkeypatch)
+    r = client.post("/api/keyframes/S03/frame", json={"ratio": "16:9", "x": 0.5, "y": 0.2, "scale": 0.7})
+    assert r.status_code == 200, r.text
+    ed = r.json()["editor"]
+    assert ed["size"] == [1024, 1024] and not ed["uploaded"]
+    assert ed["ratios"]["16:9"]["frame"] == {"x": 0.5, "y": 0.2, "scale": 0.7}
+    assert "clip" in r.json()["message"]
+    buf = io.BytesIO()
+    from PIL import Image
+    Image.new("RGB", (800, 600), (200, 30, 30)).save(buf, format="PNG")
+    up = client.post("/api/keyframes/S03/upload", files={"file": ("mine.png", buf.getvalue(), "image/png")})
+    assert up.status_code == 200, up.text
+    assert up.json()["editor"]["uploaded"] and up.json()["editor"]["size"] == [800, 600]
+    s = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S03")
+    assert s["own_image"] is True
+    back = client.post("/api/keyframes/S03/use-generated")
+    assert back.status_code == 200 and not back.json()["editor"]["uploaded"]
+    bad = client.post("/api/keyframes/S14/frame", json={"ratio": "16:9", "x": 0.5, "y": 0.5})
+    assert bad.status_code == 400
+
+
+def test_scene_data_has_voice_and_subtitles_relative_to_the_shot(client):
+    st = client.get("/api/state").json()
+    for s in st["shots"]:
+        assert set(s["scene"]) == {"audio", "subs"}
+        for a in s["scene"]["audio"]:
+            assert a["offset"] < s["duration_s"] and a["offset"] + a["duration"] > 0

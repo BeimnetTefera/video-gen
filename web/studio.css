@@ -198,3 +198,25 @@ label.f.inline { flex-direction: row; align-items: center; gap: 6px; }
 .kf-tall { aspect-ratio: 9 / 16; height: 100%; max-height: 160px; }
 .kf-tall img { height: 100%; width: auto; }
 .kf-missing { display: grid; place-items: center; height: 100%; font-size: 11px; color: var(--muted); border: 1px dashed var(--line, #333); border-radius: 6px; padding: 4px; }
+
+/* scene player: the clip with its voice and subtitles */
+.sp-stage { position: relative; background: #0B0C0D; border-radius: 6px; overflow: hidden; }
+.sp-stage.wide { aspect-ratio: 16 / 9; }
+.sp-stage.tall { aspect-ratio: 9 / 16; max-height: 420px; margin: 0 auto; }
+.sp-stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.sp-sub { display: none; position: absolute; left: 6%; right: 6%; bottom: 14%; text-align: center; color: #fff;
+  font-size: 13px; line-height: 1.35; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; white-space: pre-line; }
+.sp-stage.tall .sp-sub { bottom: 22%; }
+
+/* crop editor */
+.crop-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .72); z-index: 50; display: grid; place-items: center; padding: 16px; }
+.crop-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; width: min(1100px, 100%);
+  max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.crop-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .crop-body { grid-template-columns: 1fr; } }
+.crop-stage { position: relative; max-height: 72vh; margin: 0 auto; width: 100%; max-width: calc(72vh * 1.0); user-select: none; touch-action: none; }
+.crop-stage img { width: 100%; height: 100%; display: block; object-fit: fill; border-radius: 4px; }
+.crop-shade { position: absolute; inset: 0; pointer-events: none; }
+.crop-box { position: absolute; border: 2px solid #FFD24A; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; border-radius: 2px; }
+.crop-box span { position: absolute; top: 4px; left: 6px; font: 600 11px/1 var(--mono, monospace); color: #FFD24A; text-shadow: 0 1px 2px #000; }
+.crop-side { display: flex; flex-direction: column; gap: 10px; }

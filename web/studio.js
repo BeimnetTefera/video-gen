@@ -97,7 +97,9 @@ function render() {
   $("view").innerHTML = (views[S.route] || viewTimeline)();
   const showInspector = ["timeline", "story", "scenes"].includes(S.route);
   $("inspector").style.display = showInspector ? "" : "none";
-  if (showInspector) $("inspector").innerHTML = inspector();
+  const playing = [...document.querySelectorAll(".sp-video")].some((v) => !v.paused);
+  if (showInspector && !playing) { spStop(); $("inspector").innerHTML = inspector(); }   // don't cut a scene mid-play
+  renderCropModal();
   $("dock").style.display = S.route === "timeline" || S.route === "setup" || S.route === "log" ? "none" : "";
   if ($("dock").style.display !== "none") $("dock").innerHTML = dockTimeline();
 }
@@ -210,13 +212,152 @@ function kfPair(s) {
 }
 
 const SOURCE_LABEL = { wan: "Wan 2.2 clip", ken_burns: "Ken Burns move", placeholder: "placeholder (no keyframe)" };
+
+// ---------- scene player: the shot's clip with its own voice and subtitles ----------
 function clipPreview(s) {
-  const c = (s.clip_info || {})["16:9"] || (s.clip_info || {})["9:16"];
+  const r = S.spRatio || "16:9";
+  const c = (s.clip_info || {})[r] || (s.clip_info || {})["16:9"];
   if (!c) return "";
-  if (!c.url) return `<div class="field"><span class="label">Clip</span><span class="muted">Not rendered yet · will be a ${SOURCE_LABEL[c.source]}</span></div>`;
-  return `<div class="field"><span class="label">Clip · ${SOURCE_LABEL[c.source]}</span>
-    <video controls muted loop preload="none" src="${c.url}" style="width:100%;border-radius:6px;background:#0B0C0D"></video></div>`;
+  if (!c.url) return `<div class="field"><span class="label">Scene</span><span class="muted">Not rendered yet · will be a ${SOURCE_LABEL[c.source]}</span></div>`;
+  const sc = s.scene || { audio: [], subs: [] };
+  const tabs = ["16:9", "9:16"].map((x) => `<button class="btn small${x === r ? " primary" : ""}" data-act="sp-ratio" data-r="${x}">${x}</button>`).join("");
+  return `<div class="field"><span class="label">Scene · ${SOURCE_LABEL[c.source]} · ${sc.audio.length ? `${sc.audio.length} voice line${sc.audio.length > 1 ? "s" : ""}` : "no narration here"}${sc.subs.length ? " · subtitles" : ""}</span>
+    <div class="sp-stage ${r === "9:16" ? "tall" : "wide"}">
+      <video class="sp-video" data-shot="${s.id}" src="${c.url}" preload="metadata" playsinline controls></video>
+      <div class="sp-sub" id="sp-sub-${s.id}"></div>
+    </div>
+    <div class="row">${tabs}<span class="faint" style="font-size:12px">Plays the picture with this moment's voice and subtitles, as in the film.</span></div></div>`;
 }
+
+const SP = { players: [], timers: [] };
+function spStop() {
+  SP.timers.forEach(clearTimeout); SP.timers = [];
+  SP.players.forEach((a) => a.pause()); SP.players = [];
+}
+function spStart(v) {
+  spStop();
+  const s = shot(v.dataset.shot);
+  const t = v.currentTime;
+  for (const seg of (s.scene || {}).audio || []) {
+    const a = new Audio(seg.url);
+    SP.players.push(a);
+    const rel = t - seg.offset;                    // where in this line the picture is now
+    if (rel >= 0 && rel < seg.duration) { a.currentTime = rel; a.play().catch(() => {}); }
+    else if (rel < 0) SP.timers.push(setTimeout(() => { if (!v.paused) a.play().catch(() => {}); }, -rel * 1000));
+  }
+}
+function spSubs(v) {
+  const s = shot(v.dataset.shot);
+  const el = $("sp-sub-" + s.id);
+  if (!el) return;
+  const t = v.currentTime;
+  const cue = ((s.scene || {}).subs || []).find((c) => c.start <= t && t < c.end);
+  el.textContent = cue ? cue.text : "";
+  el.style.display = cue ? "block" : "none";
+}
+// ---------- crop editor (modal) ----------
+const RATIO_AB = { "16:9": [16, 9], "9:16": [9, 16] };
+const MIN_SCALE = 0.3;
+// Same maths as keyframes.crop_box_wh: the largest box of the ratio that fits, times scale,
+// centred at (x, y), kept inside the picture. Returned as fractions of the picture.
+function cropFrac(W, H, ratio, f) {
+  const [a, b] = RATIO_AB[ratio];
+  let w, h;
+  if (W * b >= H * a) { h = H; w = H * a / b; } else { w = W; h = W * b / a; }
+  const s = Math.min(Math.max(f.scale, MIN_SCALE), 1);
+  w *= s; h *= s;
+  const left = Math.min(Math.max(f.x * W - w / 2, 0), W - w);
+  const top = Math.min(Math.max(f.y * H - h / 2, 0), H - h);
+  return { left: left / W, top: top / H, w: w / W, h: h / H };
+}
+
+function renderCropModal() {
+  let m = $("crop-modal");
+  if (!S.crop) { if (m) m.remove(); return; }
+  if (!m) { m = document.createElement("div"); m.id = "crop-modal"; m.className = "crop-modal"; document.body.appendChild(m); }
+  const C = S.crop, I = C.info, r = C.ratio, f = C.frames[r];
+  const [W, H] = I.size;
+  const fr = cropFrac(W, H, r, f);
+  const crops = ["16:9", "9:16"].map((x) => `<figure style="margin:0;text-align:center">
+      ${I.ratios[x].file ? `<img src="${I.ratios[x].file}" alt="${x} crop" style="max-height:${x === "9:16" ? 160 : 90}px;border-radius:4px">` : `<div class="muted">not cut yet</div>`}
+      <figcaption class="faint" style="font-size:11px">${x} now</figcaption></figure>`).join("");
+  m.innerHTML = `<div class="crop-card" role="dialog" aria-label="Crop ${C.shot}">
+    <div class="panel-head"><h2>${C.shot} · original picture ${I.uploaded ? "(your image)" : "(generated)"}</h2>
+      <span class="muted">${W}×${H}</span><span class="spacer"></span>
+      <button class="btn small" data-act="crop-close">Close</button></div>
+    <div class="row">${["16:9", "9:16"].map((x) => `<button class="btn small${x === r ? " primary" : ""}" data-act="crop-ratio" data-r="${x}">${x} box</button>`).join("")}
+      <span class="faint" style="font-size:12px">Drag the box to choose what the ${r} version shows. Make it smaller to zoom in.</span></div>
+    <div class="crop-body">
+      <div class="crop-stage" id="crop-stage" style="aspect-ratio:${W} / ${H};max-width:calc(72vh * ${(W / H).toFixed(4)})">
+        ${I.master ? `<img src="${I.master}" alt="${C.shot} original" draggable="false">` : `<div class="empty">No original yet: make the keyframe first, or upload your image.</div>`}
+        <div class="crop-shade"></div>
+        <div class="crop-box ${r === "9:16" ? "tall" : "wide"}" id="crop-box" style="left:${fr.left * 100}%;top:${fr.top * 100}%;width:${fr.w * 100}%;height:${fr.h * 100}%"><span>${r}</span></div>
+      </div>
+      <div class="crop-side">
+        <label class="f">Box size <b id="crop-scale-val">${Math.round(f.scale * 100)}%</b>
+          <input type="range" id="crop-scale" min="${MIN_SCALE}" max="1" step="0.01" value="${f.scale}"></label>
+        <div class="row"><button class="btn small" data-act="crop-center">Centre it</button></div>
+        <div class="row" style="gap:12px;align-items:flex-end">${crops}</div>
+        <button class="btn primary${busy("crop-apply")}" data-act="crop-apply"${dis("crop-apply")}>Apply ${r} crop</button>
+        <hr style="border:0;border-top:1px solid var(--line);width:100%">
+        <label class="f">Use my own image for ${C.shot}<input type="file" id="crop-file" accept="image/*"></label>
+        ${busy("crop-upload") ? `<span class="muted">Uploading…</span>` : ""}
+        ${I.uploaded ? `<button class="btn small${busy("crop-gen")}" data-act="crop-use-generated"${dis("crop-gen")}>Go back to the generated image</button>` : ""}
+        <p class="note" style="margin:0">Applying re-cuts this shot's keyframe and re-renders its clip only. Then press <b>Update film</b>.</p>
+      </div>
+    </div></div>`;
+}
+
+function cropBoxStyle() {
+  const C = S.crop, [W, H] = C.info.size, fr = cropFrac(W, H, C.ratio, C.frames[C.ratio]);
+  const box = $("crop-box");
+  if (box) Object.assign(box.style, { left: fr.left * 100 + "%", top: fr.top * 100 + "%", width: fr.w * 100 + "%", height: fr.h * 100 + "%" });
+}
+
+// dragging the box: move its centre by the pointer's movement, as a fraction of the picture
+let cropDrag = null;
+document.addEventListener("pointerdown", (e) => {
+  const box = e.target.closest && e.target.closest("#crop-box");
+  if (!box || !S.crop) return;
+  const stage = $("crop-stage").getBoundingClientRect();
+  const f = S.crop.frames[S.crop.ratio];
+  const [W, H] = S.crop.info.size, fr = cropFrac(W, H, S.crop.ratio, f);
+  cropDrag = { x0: e.clientX, y0: e.clientY, cx: fr.left + fr.w / 2, cy: fr.top + fr.h / 2, sw: stage.width, sh: stage.height };
+  box.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+document.addEventListener("pointermove", (e) => {
+  if (!cropDrag || !S.crop) return;
+  const f = S.crop.frames[S.crop.ratio];
+  f.x = Math.min(Math.max(cropDrag.cx + (e.clientX - cropDrag.x0) / cropDrag.sw, 0), 1);
+  f.y = Math.min(Math.max(cropDrag.cy + (e.clientY - cropDrag.y0) / cropDrag.sh, 0), 1);
+  cropBoxStyle();
+});
+document.addEventListener("pointerup", () => { cropDrag = null; });
+
+async function cropUpload(file) {
+  const fd = new FormData();
+  fd.append("file", file);
+  await run("crop-upload", async () => {
+    const res = await fetch(`/api/keyframes/${S.crop.shot}/upload`, { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    cropLoad(data.editor);
+    return data;
+  }, { done: (r) => r.message });
+}
+
+function cropLoad(info) {
+  S.crop.info = info;
+  S.crop.frames = Object.fromEntries(Object.entries(info.ratios).map(([k, v]) => [k, { ...v.frame }]));
+}
+
+// media events don't bubble: listen in the capture phase
+document.addEventListener("play", (e) => { if (e.target.classList && e.target.classList.contains("sp-video")) spStart(e.target); }, true);
+document.addEventListener("pause", (e) => { if (e.target.classList && e.target.classList.contains("sp-video")) spStop(); }, true);
+document.addEventListener("seeked", (e) => { const v = e.target; if (v.classList && v.classList.contains("sp-video")) { spSubs(v); if (!v.paused) spStart(v); } }, true);
+document.addEventListener("ended", (e) => { if (e.target.classList && e.target.classList.contains("sp-video")) spStop(); }, true);
+document.addEventListener("timeupdate", (e) => { if (e.target.classList && e.target.classList.contains("sp-video")) spSubs(e.target); }, true);
 
 function inspector() {
   const s = shot(S.sel);
@@ -239,6 +380,7 @@ function inspector() {
     ${s.keyframe_prompt ? `<div class="field"><span class="label">Picture prompt</span><span class="prompt">${esc(s.keyframe_prompt)}</span></div>` : ""}
     <div class="field"><span class="label">Camera</span><span class="prompt">${esc(s.camera)}</span></div>
     <div class="row" style="margin-top:auto">
+      ${s.keyframe_prompt ? `<button class="btn${busy("crop-open")}" data-act="crop-open" data-id="${s.id}"${dis("crop-open")} title="See the original picture, move the 9:16 and 16:9 boxes, or use your own image">Crop / my image</button>` : ""}
       ${s.timeline !== "end_card" ? `<button class="btn${busy("clip-" + s.id)}" data-act="render-clip" data-id="${s.id}"${dis("clip-" + s.id)}>Render clip</button>` : ""}
       ${s.keyframe_prompt ? `<button class="btn primary${busy("kf-" + s.id)}" data-act="gen-kf" data-id="${s.id}"${dis("kf-" + s.id)}>${s.keyframes.length ? "Remake keyframe" : "Make keyframe"}</button>` : ""}
       <button class="btn${busy("st-" + s.id)}" data-act="approve" data-id="${s.id}"${dis("st-" + s.id)}>Approve</button>
@@ -581,6 +723,26 @@ const actions = {
     return run(`kg-${job}-${action}`, () => api("POST", `/api/kaggle/${job}/${action}`), { done: (r) => r.message });
   },
   translate: () => run("translate", () => api("POST", "/api/translate", { force: false }), { done: (r) => r.message }),
+  "sp-ratio": (el) => { S.spRatio = el.dataset.r; spStop(); $("inspector").innerHTML = inspector(); },
+  "crop-open": async (el) => {
+    const id = el.dataset.id;
+    const r = await run("crop-open", () => api("GET", `/api/keyframes/${id}/editor`));
+    if (r) { S.crop = { shot: id, ratio: "16:9" }; cropLoad(r); render(); }
+  },
+  "crop-close": () => { S.crop = null; render(); },
+  "crop-ratio": (el) => { S.crop.ratio = el.dataset.r; render(); },
+  "crop-center": () => { const f = S.crop.frames[S.crop.ratio]; f.x = 0.5; f.y = 0.5; cropBoxStyle(); },
+  "crop-apply": async () => {
+    const C = S.crop, f = C.frames[C.ratio];
+    const r = await run("crop-apply", () => api("POST", `/api/keyframes/${C.shot}/frame`, { ratio: C.ratio, x: f.x, y: f.y, scale: f.scale }),
+      { done: (x) => x.message });
+    if (r && S.crop) { cropLoad(r.editor); render(); }
+  },
+  "crop-use-generated": async () => {
+    if (!confirm(`Stop using your image for ${S.crop.shot} and go back to the generated one?`)) return;
+    const r = await run("crop-gen", () => api("POST", `/api/keyframes/${S.crop.shot}/use-generated`), { done: (x) => x.message });
+    if (r && S.crop) { cropLoad(r.editor); render(); }
+  },
   "update-film": () => run("update", () => api("POST", "/api/film/assemble", { everything: true }), { done: (r) => r.message }),
   "addis-load": async () => {
     const r = await run("addis-load", () => api("GET", "/api/addis/voices"));
@@ -690,8 +852,14 @@ document.addEventListener("click", (e) => {
 // Addis AI voice picker and pace slider keep their values in S (render() redraws the page)
 document.addEventListener("change", (e) => {
   if (e.target.id === "addis-voice") { S.addisPick = e.target.value; S.addisPreview = null; render(); }
+  if (e.target.id === "crop-file" && e.target.files[0]) cropUpload(e.target.files[0]);
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "crop-scale" && S.crop) {
+    S.crop.frames[S.crop.ratio].scale = parseFloat(e.target.value);
+    $("crop-scale-val").textContent = Math.round(S.crop.frames[S.crop.ratio].scale * 100) + "%";
+    cropBoxStyle();
+  }
   if (e.target.id === "addis-tempo") {
     S.addisTempo = parseFloat(e.target.value);
     const out = $("addis-tempo-val");
