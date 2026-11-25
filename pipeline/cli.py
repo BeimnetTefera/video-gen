@@ -63,6 +63,17 @@ def _merge_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("path", help="folder of outputs downloaded from Kaggle")
 
 
+def _setup_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--category", choices=["text", "tts", "image", "gpu", "models", "local"],
+                   help="set up only one category")
+
+
+def _keys_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--test", action="store_true", help="also run each provider's test call")
+    p.add_argument("--check-links", action="store_true",
+                   help="check every signup/key link resolves and record it in the catalog")
+
+
 def _film_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--report", action="store_true", help="show cache hits vs regenerated per stage")
 
@@ -77,9 +88,10 @@ COMMANDS: list[Command] = [
             handler="pipeline.core.status:cmd_approve"),
     Command("redo", "mark a shot or character for regeneration", "core", "3", add_args=_id_arg,
             handler="pipeline.core.status:cmd_redo"),
-    Command("setup", "add your own free API keys, step by step", "core", "3b", needs_storyboard=False),
+    Command("setup", "add your own free API keys, step by step", "core", "3b", needs_storyboard=False,
+            add_args=_setup_args, handler="pipeline.core.setup:cmd_setup"),
     Command("keys", "show which keys are set and where to get missing ones", "core", "3b",
-            needs_storyboard=False),
+            needs_storyboard=False, add_args=_keys_args, handler="pipeline.core.setup:cmd_keys"),
     Command("smoke", "one cheap test call per real provider", "core", "11"),
     Command("costs", "write COSTS.md from runs.jsonl", "core", "11"),
     # Director

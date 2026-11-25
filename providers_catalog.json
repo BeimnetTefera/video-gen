@@ -1,0 +1,336 @@
+{
+  "catalog_version": 1,
+  "last_checked": "2026-11-25",
+  "note": "Free providers per category. Data, not code: update links and limits here when providers change. Run `python -m pipeline keys --check-links` to re-check every URL.",
+  "categories": [
+    {
+      "id": "text",
+      "title": "Story agent",
+      "stages": [
+        "director"
+      ],
+      "providers": [
+        {
+          "id": "gemini",
+          "default": true,
+          "name": "Google AI Studio (Gemini API)",
+          "used_for": "The Director: edits the storyboard and drafts new stories",
+          "free_tier": "Free tier with per-minute and per-day request limits; no card needed. Check current limits on the rate-limits page.",
+          "availability": "verified",
+          "signup_url": "https://aistudio.google.com/",
+          "key_url": "https://aistudio.google.com/apikey",
+          "docs_url": "https://ai.google.dev/gemini-api/docs/rate-limits",
+          "env": [
+            {
+              "name": "GEMINI_API_KEY",
+              "label": "API key",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Sign in at aistudio.google.com with a Google account.",
+            "Open 'Get API key' and click 'Create API key'.",
+            "Copy the key and paste it here. The same key also unlocks narration."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+            "headers": {
+              "x-goog-api-key": "{GEMINI_API_KEY}"
+            },
+            "expect_status": 200
+          },
+          "link_check": {
+            "https://aistudio.google.com/": "200",
+            "https://aistudio.google.com/apikey": "200",
+            "https://ai.google.dev/gemini-api/docs/rate-limits": "200"
+          }
+        },
+        {
+          "id": "openrouter",
+          "default": false,
+          "name": "OpenRouter (free models)",
+          "used_for": "Possible alternative text model; not wired into the studio",
+          "free_tier": "Some models offered free with low rate limits.",
+          "availability": "verify availability",
+          "signup_url": "https://openrouter.ai/",
+          "key_url": "https://openrouter.ai/settings/keys",
+          "docs_url": "https://openrouter.ai/docs",
+          "env": [],
+          "how_to": [],
+          "test": null,
+          "link_check": {
+            "https://openrouter.ai/": "200",
+            "https://openrouter.ai/settings/keys": "200",
+            "https://openrouter.ai/docs": "200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tts",
+      "title": "Narration (text to speech)",
+      "stages": [
+        "narration"
+      ],
+      "providers": [
+        {
+          "id": "gemini",
+          "default": true,
+          "name": "Google AI Studio (Gemini TTS)",
+          "used_for": "One voice file per narration line",
+          "free_tier": "Gemini TTS models have been available on the free tier with low daily limits. Verify the current model and limits in step 6.",
+          "availability": "verified",
+          "signup_url": "https://aistudio.google.com/",
+          "key_url": "https://aistudio.google.com/apikey",
+          "docs_url": "https://ai.google.dev/gemini-api/docs/speech-generation",
+          "env": [
+            {
+              "name": "GEMINI_API_KEY",
+              "label": "API key",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Same key as the story agent. If you already added it, there is nothing to do.",
+            "Otherwise: aistudio.google.com, then 'Get API key', then 'Create API key'."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+            "headers": {
+              "x-goog-api-key": "{GEMINI_API_KEY}"
+            },
+            "expect_status": 200
+          },
+          "link_check": {
+            "https://aistudio.google.com/": "200",
+            "https://aistudio.google.com/apikey": "200",
+            "https://ai.google.dev/gemini-api/docs/speech-generation": "200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "image",
+      "title": "Characters and keyframes (images)",
+      "stages": [
+        "characters",
+        "keyframes"
+      ],
+      "providers": [
+        {
+          "id": "cloudflare",
+          "default": true,
+          "name": "Cloudflare Workers AI (FLUX)",
+          "used_for": "Character reference sheets and every keyframe, in both aspect ratios",
+          "free_tier": "A daily free allowance of Workers AI usage (measured in 'neurons'), reset every day. Check the pricing page for the current amount.",
+          "availability": "verified",
+          "signup_url": "https://dash.cloudflare.com/sign-up",
+          "key_url": "https://dash.cloudflare.com/profile/api-tokens",
+          "docs_url": "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
+          "env": [
+            {
+              "name": "CF_ACCOUNT_ID",
+              "label": "Account ID",
+              "secret": false
+            },
+            {
+              "name": "CF_API_TOKEN",
+              "label": "API token",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Sign up at dash.cloudflare.com (free plan).",
+            "Find your Account ID: Workers & Pages overview, right-hand side (or Account home, the '...' menu next to the account name).",
+            "Create a token at My Profile, API Tokens, Create Token, using the 'Workers AI' template. Copy it once; it isn't shown again."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/models/search?per_page=1",
+            "headers": {
+              "Authorization": "Bearer {CF_API_TOKEN}"
+            },
+            "expect_status": 200,
+            "expect_json": {
+              "success": true
+            }
+          },
+          "link_check": {
+            "https://dash.cloudflare.com/sign-up": "200",
+            "https://dash.cloudflare.com/profile/api-tokens": "200",
+            "https://developers.cloudflare.com/workers-ai/get-started/rest-api/": "200"
+          }
+        },
+        {
+          "id": "hf-inference",
+          "default": false,
+          "name": "Hugging Face Inference Providers (FLUX.1 schnell)",
+          "used_for": "Possible alternative image source; not wired into the studio",
+          "free_tier": "Small monthly free credit.",
+          "availability": "verify availability",
+          "signup_url": "https://huggingface.co/join",
+          "key_url": "https://huggingface.co/settings/tokens",
+          "docs_url": "https://huggingface.co/docs/inference-providers/index",
+          "env": [],
+          "how_to": [],
+          "test": null,
+          "link_check": {
+            "https://huggingface.co/join": "202",
+            "https://huggingface.co/settings/tokens": "200",
+            "https://huggingface.co/docs/inference-providers/index": "200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpu",
+      "title": "Moving shots and music (GPU notebooks)",
+      "stages": [
+        "motion",
+        "music"
+      ],
+      "providers": [
+        {
+          "id": "kaggle",
+          "default": true,
+          "name": "Kaggle Notebooks (2x T4 GPU)",
+          "used_for": "Wan 2.2 image-to-video clips and ACE-Step music candidates",
+          "free_tier": "A weekly GPU quota (about 30 hours historically). GPU access requires phone verification.",
+          "availability": "verified",
+          "signup_url": "https://www.kaggle.com/account/login?phase=startRegisterTab",
+          "key_url": "https://www.kaggle.com/settings",
+          "docs_url": "https://www.kaggle.com/docs/api",
+          "env": [
+            {
+              "name": "KAGGLE_USERNAME",
+              "label": "Username",
+              "secret": false
+            },
+            {
+              "name": "KAGGLE_KEY",
+              "label": "API key",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Sign up at kaggle.com and verify your phone number (Settings, Phone verification). GPUs stay locked without it.",
+            "In Settings, under API, click 'Create New Token'. It downloads kaggle.json.",
+            "Open kaggle.json: paste 'username' and 'key' here. Kaggle may also offer a newer token format; verify in step 7."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://www.kaggle.com/api/v1/kernels/list?pageSize=1",
+            "basic_auth": [
+              "{KAGGLE_USERNAME}",
+              "{KAGGLE_KEY}"
+            ],
+            "expect_status": 200
+          },
+          "link_check": {
+            "https://www.kaggle.com/account/login?phase=startRegisterTab": "200",
+            "https://www.kaggle.com/settings": "200",
+            "https://www.kaggle.com/docs/api": "200"
+          }
+        },
+        {
+          "id": "colab",
+          "default": false,
+          "name": "Google Colab (free T4)",
+          "used_for": "Backup for the GPU notebooks, run by hand",
+          "free_tier": "Free T4 sessions when available; no API key, notebooks are run manually.",
+          "availability": "verify availability",
+          "signup_url": "https://colab.research.google.com/",
+          "key_url": null,
+          "docs_url": "https://research.google.com/colaboratory/faq.html",
+          "env": [],
+          "how_to": [],
+          "test": null,
+          "link_check": {
+            "https://colab.research.google.com/": "200",
+            "https://research.google.com/colaboratory/faq.html": "200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "title": "Model downloads",
+      "stages": [],
+      "providers": [
+        {
+          "id": "huggingface",
+          "default": true,
+          "optional": true,
+          "name": "Hugging Face",
+          "used_for": "Faster or gated model downloads inside the Kaggle notebooks",
+          "free_tier": "Free account and read token.",
+          "availability": "verified",
+          "signup_url": "https://huggingface.co/join",
+          "key_url": "https://huggingface.co/settings/tokens",
+          "docs_url": "https://huggingface.co/docs/hub/security-tokens",
+          "env": [
+            {
+              "name": "HF_TOKEN",
+              "label": "Read token",
+              "secret": true
+            }
+          ],
+          "how_to": [
+            "Sign up at huggingface.co.",
+            "Settings, Access Tokens, Create new token, type 'Read'.",
+            "Paste it here. Optional: the studio works without it."
+          ],
+          "test": {
+            "method": "GET",
+            "url": "https://huggingface.co/api/whoami-v2",
+            "headers": {
+              "Authorization": "Bearer {HF_TOKEN}"
+            },
+            "expect_status": 200
+          },
+          "link_check": {
+            "https://huggingface.co/join": "202",
+            "https://huggingface.co/settings/tokens": "200",
+            "https://huggingface.co/docs/hub/security-tokens": "200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Final edit (local)",
+      "stages": [
+        "mixer"
+      ],
+      "providers": [
+        {
+          "id": "ffmpeg",
+          "default": true,
+          "name": "FFmpeg",
+          "used_for": "Ken Burns moves, transitions, ducking, subtitles, loudness, both exports",
+          "free_tier": "Free and open source; runs on your machine. No key.",
+          "availability": "verified",
+          "signup_url": null,
+          "key_url": null,
+          "docs_url": "https://ffmpeg.org/download.html",
+          "env": [],
+          "how_to": [
+            "Windows: winget install Gyan.FFmpeg (then open a new terminal).",
+            "Mac: brew install ffmpeg. Linux: sudo apt install ffmpeg."
+          ],
+          "test": {
+            "local_command": [
+              "ffmpeg",
+              "-version"
+            ]
+          },
+          "link_check": {
+            "https://ffmpeg.org/download.html": "200"
+          }
+        }
+      ]
+    }
+  ]
+}

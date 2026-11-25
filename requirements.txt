@@ -2,3 +2,4 @@
 jsonschema>=4.23      # step 2: validate storyboard.json against the schema
 python-dotenv>=1.0    # step 3: load the user's own keys from .env
 pytest>=8.3           # tests for every step
+requests>=2.32        # step 3b: key test calls; later the Cloudflare and Gemini APIs

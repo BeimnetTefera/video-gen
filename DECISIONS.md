@@ -138,3 +138,34 @@ The 20 Birr studio turns one storyboard file into a finished short film.
 ## Known limit (to tighten later)
 
 `status` currently finds assets by file name prefix (any `S03_16x9_*.png`). Once keyframes and narration exist (steps 6 and 8), each module will also confirm the hash matches the *current* inputs, so a stale file from an old prompt isn't reported as present.
+
+## D-23 Provider facts live in a catalog file, not in code
+
+- **Chose:** `providers_catalog.json` lists, for each category (text, TTS, image, GPU, model downloads, local), the default free provider and any alternatives, with signup/key/docs links, env variable names, 2–3 setup steps, a free-tier note and a cheap test call. Alternatives are marked "verify availability" and aren't wired in.
+- **Considered:** hard-coding provider details in Python.
+- **Why:** free AI offerings change month to month. Updating a link, a limit or a test endpoint is a one-line data edit, with no code change or redeploy. The same file feeds the terminal wizard, the `keys` table, the fallback messages and, later, the Gradio Setup tab.
+
+## D-24 A key is saved only after a test call accepts it
+
+- **Chose:** `setup` asks for each key, runs a free read-only call (list models, verify token, who-am-I), and writes to `.env` only on success. Keys go in request headers or basic auth, never in URLs. Shared keys are asked for once (one Gemini key unlocks both Director and narration). `write_env` replaces or adds lines without touching anything else in the file, writes atomically, and refuses to write if `.env` isn't in `.gitignore`.
+- **Why:** a wrong key found during the setup wizard costs seconds. Found halfway through generating 40 keyframes, it costs a whole run. Keys in URLs end up in logs and error messages; headers don't.
+
+## D-25 Keys are never printed, even partially
+
+- **Chose:** no masked previews like `AIza...x7Q`. The wizard and tables say only "set" or "MISSING". Provider error messages are scrubbed of key values before being shown.
+- **Why:** the safest key display is none. Terminals get screen-shared and recorded, which matters for the walkthrough video.
+
+## D-26 Fallback messages say exactly how to unlock real mode
+
+- **Chose:** when a stage is set to real without its key, the message names the missing variable, the URL to get it, and the setup command. For the mixer, it checks FFmpeg is installed and gives the install command.
+- **Why:** "running in mock mode" alone leaves the user stuck. The message is the documentation, at the moment they need it.
+
+## D-27 Honest about terminals that can't hide input
+
+- **Chose:** use hidden input (`getpass`) when the terminal is a real console. In Git Bash (mintty), where Python can't control echo, say so and suggest PowerShell or `winpty`, rather than hanging or pretending input is hidden.
+- **Why:** `getpass` can freeze or silently echo under mintty. Telling the user is better than both.
+
+## D-28 Link checks are a command, with results recorded
+
+- **Chose:** `keys --check-links` GETs every catalog URL and stores the status code and date in the catalog. Sites that block bots are recorded as such, not as broken.
+- **Why:** the challenge asks that setup instructions work. Recording the check makes "all links resolved on date X" a fact in the repo, not a claim.
