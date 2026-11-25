@@ -107,14 +107,17 @@ function renderTopbar() {
   const p = progress();
   const meta = {
     timeline: `${S.data.duration} s · ${S.data.shots.length} shots · ${p.voiceReady} of ${p.voiceTotal} voice lines`,
-    sound: `voice ${S.data.narration_settings.voice} · ${S.data.language.toUpperCase()} narration, ${S.data.subtitle_language.toUpperCase()} subtitles`,
+    sound: `voice ${S.data.addis_language ? `${S.data.narration_settings.addis_voice} (Addis AI), pace ${S.data.narration_settings.tempo.toFixed(2)}` : S.data.narration_settings.voice} · ${S.data.language.toUpperCase()} narration, ${S.data.subtitle_language.toUpperCase()} subtitles`,
     scenes: `${p.keyframes} of ${p.needKf} keyframes · ${p.clips} of ${S.data.shots.length} clips`,
   }[S.route] || "";
   const chips = S.data.modes.filter((m) => ["director", "narration", "keyframes", "motion"].includes(m.stage)).map((m) =>
     `<span class="chip ${m.reason ? "fallback" : m.mode}" title="${esc(m.reason || m.model)}">${m.stage} <b>${m.reason ? "mock*" : m.mode}</b></span>`).join("");
   $("topbar").innerHTML = `<h1>${title}</h1><span class="meta">${esc(meta)}</span><span class="spacer"></span>${chips}
     <button class="btn${busy("radio")}" data-act="radio"${dis("radio")}>Build radio cut</button>
-    <button class="btn primary" disabled title="Arrives in step 10">Assemble film</button>`;
+    ${Object.values(S.data.films_current).every(Boolean)
+      ? `<span class="pill approved" title="Both exports match every change you've made">Film up to date</span>`
+      : `<span class="pill needs_redo" title="You changed something since the film was built">Film out of date</span>`}
+    <button class="btn primary${busy("update")}" data-act="update-film"${dis("update")} title="Apply every change to both films: only what changed is remade (voice lines, keyframes, clips, the edit)">Update film</button>`;
 }
 
 // ---------- timeline (direction C) ----------
@@ -297,6 +300,44 @@ function viewCast() {
 }
 
 // ---------- sound ----------
+function addisPanel() {
+  const A = S.addis;
+  if (!A) return `<div class="panel"><div class="panel-head"><h2>Amharic voice (Addis AI)</h2>
+      <button class="btn${busy("addis-load")}" data-act="addis-load"${dis("addis-load")}>Load voices</button></div>
+    <p class="note">Pick the narrator's voice and pace. Needs your Addis AI key (Setup).</p></div>`;
+  const label = (v) => `${v.name} · ${v.gender} · ${v.style}${v.tags ? " · " + v.tags.slice(1, 5).join(", ") : ""}`;
+  const narr = A.voices.filter((v) => v.style === "Narration");
+  const other = A.voices.filter((v) => v.style !== "Narration");
+  const opt = (v) => `<option value="${v.id}"${v.id === S.addisPick ? " selected" : ""}>${esc(label(v))}${v.id === A.current ? "  (in use)" : ""}</option>`;
+  const lines = S.data.voice.map((v) => `<option value="${v.shot_id}">${v.shot_id}</option>`).join("");
+  const cur = A.voices.find((v) => v.id === A.current);
+  const tries = (S.addisTries || []).map((t) => `<div class="row" style="align-items:center">
+      <span class="mono" style="min-width:230px">${t.shot} · ${esc(t.voice)} · pace ${t.tempo.toFixed(2)} · ${t.seconds}s</span>
+      <audio controls preload="none" src="${t.url}" style="height:30px;flex:1;min-width:200px"></audio></div>`).join("");
+  const [lo, hi] = A.tempo_range;
+  return `<div class="panel">
+    <div class="panel-head"><h2>Amharic voice (Addis AI)</h2>
+      <span class="muted">in use: ${esc(cur ? label(cur) : A.current)}${cur && cur.gender === "female" ? ' <span class="pill needs_redo">female voice; the narrator is a man</span>' : ""}</span></div>
+    <div class="row" style="align-items:flex-end">
+      <label class="f" style="flex:2;min-width:320px">Voice<select id="addis-voice">
+        <optgroup label="Narration voices">${narr.map(opt).join("")}</optgroup>
+        <optgroup label="Other voices">${other.map(opt).join("")}</optgroup></select></label>
+      <button class="btn${busy("addis-prev")}" data-act="addis-preview"${dis("addis-prev")}>Hear sample</button>
+      ${S.addisPreview && S.addisPreview.id === S.addisPick ? `<audio controls autoplay src="${S.addisPreview.url}" style="height:30px"></audio>` : ""}
+    </div>
+    <div class="row" style="align-items:flex-end">
+      <label class="f" style="min-width:260px">Pace <b id="addis-tempo-val">${S.addisTempo.toFixed(2)}</b> <span class="faint">(slower ← 1.00 → faster)</span>
+        <input type="range" id="addis-tempo" min="${lo}" max="${hi}" step="0.05" value="${S.addisTempo}"></label>
+      <label class="f">Try it on line<select id="addis-line">${lines}</select></label>
+      <button class="btn${busy("addis-try")}" data-act="addis-try"${dis("addis-try")}>Try it</button>
+      <span class="spacer"></span>
+      <button class="btn primary${busy("addis-save")}" data-act="addis-save"${dis("addis-save")}>Use for all lines</button>
+    </div>
+    ${tries ? `<div class="field"><span class="label">Your try-outs (not in the film)</span>${tries}</div>` : ""}
+    <p class="note">Tone comes from the voice you pick; pace is set by the studio after Addis AI speaks (pitch stays the same). The wording matters too: commas and full stops (፣ ።) make pauses. "Try it" voices one line only (about a cent); "Use for all lines" re-voices the narration, then press <b>Update film</b>.</p>
+  </div>`;
+}
+
 function viewSound() {
   const ns = S.data.narration_settings;
   const lang = S.data.language;
@@ -329,7 +370,7 @@ function viewSound() {
   const radio = Object.entries(S.data.radio_cut).map(([r, url]) => `<div class="field" style="flex:${r === "16:9" ? 2 : 1} 1 240px">
      <span class="label">${r}</span>${url ? `<video controls preload="metadata" src="${url}" style="width:100%;max-height:420px;background:#000;border-radius:8px"></video>`
        : `<div class="empty">Not built yet</div>`}</div>`).join("");
-  return `
+  return `${S.data.addis_language ? addisPanel() : ""}
   <div class="panel">
     <div class="panel-head"><h2>Language and voice</h2></div>
     <div class="row" style="align-items:flex-end">
@@ -540,6 +581,25 @@ const actions = {
     return run(`kg-${job}-${action}`, () => api("POST", `/api/kaggle/${job}/${action}`), { done: (r) => r.message });
   },
   translate: () => run("translate", () => api("POST", "/api/translate", { force: false }), { done: (r) => r.message }),
+  "update-film": () => run("update", () => api("POST", "/api/film/assemble", { everything: true }), { done: (r) => r.message }),
+  "addis-load": async () => {
+    const r = await run("addis-load", () => api("GET", "/api/addis/voices"));
+    if (r) { S.addis = r; S.addisPick = S.addisPick || r.current; S.addisTempo = S.addisTempo || r.tempo; render(); }
+  },
+  "addis-preview": async () => {
+    const r = await run("addis-prev", () => api("GET", `/api/addis/preview/${S.addisPick}`));
+    if (r) { S.addisPreview = { id: S.addisPick, url: r.url }; render(); }
+  },
+  "addis-try": async () => {
+    const shotId = $("addis-line").value;
+    const r = await run("addis-try", () => api("POST", "/api/narration/audition", { shot: shotId, voice_id: S.addisPick, tempo: S.addisTempo }),
+      { done: (x) => `Try-out ready: ${shotId}, ${S.addisPick}, pace ${S.addisTempo.toFixed(2)} (${x.seconds} s).` });
+    if (r) { S.addisTries = [{ shot: shotId, voice: S.addisPick, tempo: S.addisTempo, url: r.url, seconds: r.seconds }, ...(S.addisTries || [])].slice(0, 6); render(); }
+  },
+  "addis-save": () => {
+    if (!confirm(`Use ${S.addisPick} at pace ${S.addisTempo.toFixed(2)} for every line? All lines will be re-voiced (a few cents of Addis AI credit).`)) return;
+    return run("addis-save", () => api("POST", "/api/narration/addis-settings", { voice_id: S.addisPick, tempo: S.addisTempo }), { done: (r) => r.message });
+  },
   film: () => run("film", () => api("POST", "/api/film/assemble", { everything: false }), { done: (r) => r.message }),
   "film-all": () => {
     if (!confirm("Run every stage? Missing narration lines and keyframes use your free daily quotas.")) return;
@@ -627,9 +687,22 @@ document.addEventListener("click", (e) => {
   if (act && actions[act.dataset.act] && !act.disabled) actions[act.dataset.act](act);
 });
 
+// Addis AI voice picker and pace slider keep their values in S (render() redraws the page)
+document.addEventListener("change", (e) => {
+  if (e.target.id === "addis-voice") { S.addisPick = e.target.value; S.addisPreview = null; render(); }
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "addis-tempo") {
+    S.addisTempo = parseFloat(e.target.value);
+    const out = $("addis-tempo-val");
+    if (out) out.textContent = S.addisTempo.toFixed(2);
+  }
+});
+
 function route() {
   const r = location.hash.replace("#", "") || "timeline";
   S.route = ROUTES.some((x) => x.id === r) ? r : "timeline";
+  if (S.route === "sound" && S.data && S.data.addis_language && !S.addis) actions["addis-load"]();
   if (S.route === "setup" && !S.keys) loadKeys();
   if (S.route === "log") loadLog();
   render();

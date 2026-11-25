@@ -178,3 +178,9 @@ def test_kaggle_without_key_says_where_to_get_one(client, monkeypatch):
     r = client.post("/api/kaggle/wan/send")
     assert r.status_code == 400 and "kaggle" in r.json()["error"].lower()
     assert client.post("/api/kaggle/nope/send").status_code == 400
+
+
+def test_state_says_whether_the_film_is_up_to_date(client):
+    st = client.get("/api/state").json()
+    assert set(st["films_current"]) == {"9:16", "16:9"} and not any(st["films_current"].values())
+    assert "tempo" in st["narration_settings"] and "addis_voice" in st["narration_settings"]

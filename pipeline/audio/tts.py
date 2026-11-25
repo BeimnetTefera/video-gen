@@ -10,6 +10,7 @@ Voice, style, model and endpoint come from storyboard.json (providers.narration)
 from __future__ import annotations
 
 import base64
+import json
 import io
 import wave
 from pathlib import Path
@@ -154,11 +155,13 @@ class AddisTTS:
     def body(self, text: str) -> dict:
         import hashlib
         b = {"text": text, "voice_id": self.s["voice_id"], "language": self.language,
-             "output_format": self.s["output_format"],
-             # same text, same request id: a retry after a timeout isn't billed twice
-             "client_request_id": hashlib.sha256(f"{self.s['voice_id']}|{text}".encode()).hexdigest()[:32]}
+             "output_format": self.s["output_format"]}
         if self.s.get("speed"):
             b["speed"] = self.s["speed"]
+        # Same request, same id: a retry after a timeout isn't billed twice. The id covers EVERY
+        # field, or Addis replays an old clip when only a setting (e.g. speed) changed (F-26).
+        b["client_request_id"] = hashlib.sha256(json.dumps(b, sort_keys=True, ensure_ascii=False)
+                                                .encode()).hexdigest()[:32]
         return b
 
     def _call(self, text: str) -> bytes:
@@ -200,6 +203,58 @@ class AddisTTS:
             finally:
                 src.unlink(missing_ok=True)
         return {}
+
+
+_VOICE_CACHE: dict[str, tuple[float, list[dict]]] = {}
+
+
+def addis_voices(language: str, ttl_s: int = 3600) -> list[dict]:
+    """The Addis AI voice catalogue for a language (id, name, gender, style, tags), cached for an hour.
+    Previews are free: GET /voices/{id}/preview returns a CDN link."""
+    import time as _t
+    hit = _VOICE_CACHE.get(language)
+    if hit and _t.time() - hit[0] < ttl_s:
+        return hit[1]
+    key = config.get_key("ADDIS_API_KEY")
+    if not key:
+        raise retry.PermanentError("ADDIS_API_KEY is missing (Setup > Amharic narration).")
+    base = ADDIS_DEFAULTS["endpoint"].rsplit("/generations", 1)[0]
+    resp = http_get(f"{base}/voices?language={language}", headers={"x-api-key": key}, timeout=30)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Addis AI voices HTTP {resp.status_code}: {_addis_error(resp)}")
+    data = resp.json().get("data") or []
+    voices = [{k: v.get(k) for k in ("id", "name", "gender", "style", "tags")} for v in data if v.get("id")]
+    _VOICE_CACHE[language] = (_t.time(), voices)
+    return voices
+
+
+def addis_preview_url(voice_id: str) -> str | None:
+    key = config.get_key("ADDIS_API_KEY")
+    base = ADDIS_DEFAULTS["endpoint"].rsplit("/generations", 1)[0]
+    resp = http_get(f"{base}/voices/{voice_id}/preview", headers={"x-api-key": key or ""}, timeout=30)
+    return (resp.json().get("data") or {}).get("audio_url") if resp.status_code == 200 else None
+
+
+# ---------- pace (any engine) ----------
+
+TEMPO_RANGE = (0.75, 1.25)
+
+
+def apply_tempo(path: Path, tempo: float) -> None:
+    """Slow down or speed up a voice line without changing its pitch (FFmpeg atempo), in place.
+    Addis AI's own `speed` setting made no measurable difference (F-26), so pace is set here."""
+    if not tempo or abs(tempo - 1.0) < 1e-3:
+        return
+    lo, hi = TEMPO_RANGE
+    tempo = min(max(float(tempo), lo), hi)
+    from pipeline.core import ffmpeg
+    src = path.with_name(path.stem + ".pretempo.wav")
+    path.replace(src)
+    try:
+        ffmpeg.run(["-y", "-i", src, "-af", f"atempo={tempo:.3f}", "-c:a", "pcm_s16le", "-f", "wav", path],
+                   f"pace {tempo:.2f}")
+    finally:
+        src.unlink(missing_ok=True)
 
 
 def _addis_error(resp) -> str:

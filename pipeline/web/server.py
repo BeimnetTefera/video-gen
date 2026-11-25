@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from pipeline import ROOT
-from pipeline.core import catalog, config, edits, merge, paths, retry, runlog, setup
+from pipeline.core import cache, catalog, config, edits, merge, paths, retry, runlog, setup
 from pipeline.core import providers as registry
 from pipeline.core import status as status_mod
 from pipeline.core import storyboard as sb
@@ -156,11 +156,16 @@ def create_app() -> FastAPI:
             "title": b["title"], "language": b["language"], "subtitle_language": b["subtitle_language"],
             "duration": total, "shots": shots, "characters": chars, "voice": voice,
             "voice_complete": manifest["complete"], "music_cues": b["music_cues"], "end_card": b["end_card"],
-            "modes": modes, "narration_settings": {k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
+            "modes": modes, "narration_settings": {**{k: b["providers"]["narration"]["params"].get(k) for k in ("voice", "style")},
+                                   "addis_voice": tts.addis_settings(b["providers"]["narration"],
+                                                                     b["language"] if b["language"] in tts.ADDIS_LANGUAGES else "am")["voice_id"],
+                                   "tempo": float(b["providers"]["narration"]["params"].get("tempo") or 1.0)},
             "voices": VOICES, "radio_cut": radio, "music": mus, "translations": translations,
             "translation_sources": translation_sources,
             "films": {r: file_url(assemble_mod.film_path(r)) for r in b["aspect_ratios"]},
             "aspect_ratios_order": ["16:9", "9:16"],
+            "films_current": assemble_mod.up_to_date(b),
+            "addis_language": b["language"] in tts.ADDIS_LANGUAGES,
             "languages": edits.LANGUAGES, "missing_translations": edits.missing_translations(b, b["language"]),
             "end_card_preview": credits.end_card(b), "subtitles": srt.read_text(encoding="utf-8") if srt.is_file() else None,
         }
@@ -336,6 +341,74 @@ def create_app() -> FastAPI:
         return {"ok": True, "message": msg}
 
     # ---------- sound ----------
+
+    # ---------- Addis AI voice (Amharic) ----------
+
+    @app.get("/api/addis/voices")
+    def addis_voices() -> dict:
+        b = board()
+        lang = b["language"] if b["language"] in tts.ADDIS_LANGUAGES else "am"
+        try:
+            voices = tts.addis_voices(lang)
+        except Exception as e:  # noqa: BLE001 - no key / offline: say so, don't crash the page
+            raise UserError(f"Couldn't load the Addis AI voices: {e}") from e
+        s = tts.addis_settings(b["providers"]["narration"], lang)
+        return {"language": lang, "voices": voices, "current": s["voice_id"],
+                "tempo": float(b["providers"]["narration"]["params"].get("tempo") or 1.0),
+                "tempo_range": tts.TEMPO_RANGE}
+
+    @app.get("/api/addis/preview/{voice_id}")
+    def addis_preview(voice_id: str) -> dict:
+        url = tts.addis_preview_url(voice_id)
+        if not url:
+            raise UserError("No preview for that voice.")
+        return {"url": url}
+
+    @app.post("/api/narration/addis-settings")
+    def addis_settings_save(voice_id: str = Body(...), tempo: float = Body(1.0)) -> dict:
+        lo, hi = tts.TEMPO_RANGE
+        if not lo <= tempo <= hi:
+            raise UserError(f"Pace must be between {lo} and {hi}.")
+        with _job:
+            b = board()
+            lang = b["language"] if b["language"] in tts.ADDIS_LANGUAGES else "am"
+            if voice_id not in {v["id"] for v in tts.addis_voices(lang)}:
+                raise UserError(f"Unknown Addis AI voice {voice_id}")
+            params = b["providers"]["narration"]["params"]
+            params.setdefault("addis", {}).setdefault("voices", {})[lang] = voice_id
+            params["tempo"] = round(tempo, 2)
+            save(b)
+            missing = sum(1 for e in narration.write_manifest(b)["lines"] if not e["file"])
+        return {"ok": True, "message": f"Saved: {voice_id}, pace {tempo:.2f}. {missing} line(s) need voicing; "
+                                       "press 'Voice missing lines', then 'Update film'."}
+
+    @app.post("/api/narration/audition")
+    def audition(shot: str = Body(...), voice_id: str = Body(...), tempo: float = Body(1.0)) -> dict:
+        """Voice ONE line with a voice and pace to compare, without touching the film."""
+        import copy
+        import time as _t
+        with _job:
+            b = board()
+            lang = b["language"]
+            if lang not in tts.ADDIS_LANGUAGES:
+                raise UserError("Try-outs are for Addis AI voices (Amharic, Afaan Oromo, Tigrinya).")
+            s = next((x for x in b["shots"] if x["id"] == shot and x["narration"]), None)
+            if not s:
+                raise UserError(f"{shot} has no narration line.")
+            text = narration.line_text(s, lang)
+            cfg = copy.deepcopy(b["providers"]["narration"])
+            cfg["params"].setdefault("addis", {}).setdefault("voices", {})[lang] = voice_id
+            name = f"{shot}_{voice_id}_{tempo:.2f}_{cache.input_hash({'t': text})}.wav"
+            out = paths.NARRATION / "auditions" / name
+            if not out.is_file():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                t0 = _t.perf_counter()
+                tts.AddisTTS(cfg, lang).synthesize(text, out)
+                tts.apply_tempo(out, tempo)
+                runlog.append(module="audio", stage="voice_audition", shot_id=shot, model=f"addis:{voice_id}",
+                              params={"tempo": tempo, "language": lang}, latency_s=_t.perf_counter() - t0,
+                              output=out)
+        return {"ok": True, "url": file_url(out), "seconds": round(tts.wav_duration(out), 2)}
 
     @app.post("/api/narration/settings")
     def voice_settings(voice: str = Body(...), style: str = Body(...)) -> dict:

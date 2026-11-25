@@ -64,3 +64,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** language only: English with Gemini `Enceladus` → Amharic with Addis AI `am-hamen` (machine-drafted translation, D-80). Same start times.
 - **Result (manifests, the five lines with unchanged English: S05, S06, S07, S08, S11):** English 27.16 s in total, Amharic 19.33 s (29% shorter). S05 went from 8.09 s (ran 2.1 s into S06) to 4.82 s (ends 1.2 s before S06). No line overruns now. Addis AI took about 5 s per line.
 - **Decision:** keep the start times. The music now has more room between lines (D-56 mute windows are shorter).
+
+## E-10 Narration pace: Addis AI `speed` vs. the studio's own tempo
+
+- **Hypothesis:** Addis AI's `speed` (documented as "currently applied") slows the narrator down.
+- **Change:** S11, voice `am-yohanes-calm`, one variable: `speed` 0.85 vs. 1.15 (after fixing F-26, so each request was really new).
+- **Result:** 3.19 s vs. 3.16 s, no audible or measurable difference. A take without `speed` was 3.66 s, so takes vary more than `speed` moves them. The studio's FFmpeg `atempo` (pitch kept) applied after download did what was asked: in the test, a 1.5 s line at pace 0.8 became 1.875 s. A live try-out of S11 at pace 0.90 came out at 4.41 s.
+- **Decision:** pace is set by the studio (`providers.narration.params.tempo`, 0.75–1.25, in each line's hash); tone comes from the choice of Addis voice (D-82).

@@ -170,3 +170,10 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What I tried:** waiting and retrying the same model (same result); listing the models the key can use (15 Flash models).
 - **What fixed it:** `providers.director.params.fallback_models` (gemini-3.7-flash, gemini-3.6-flash), tried in order on 503/429; the translation records which model made it. 3.7 was also busy; 3.6 translated all 7 lines. Failures now print a clear message and save nothing.
 - **Evidence:** runs.jsonl stage `translate`, 2026-11-25 16:06–16:08 UTC: 12 errors on gemini-3.8-flash, 3 on 3.7, ok on 3.6.
+
+## F-26 Changing a voice setting returned the old clip
+
+- **What broke:** testing Addis AI's `speed`, a request with speed 0.85 came back exactly as long as the one without it (3.66 s both times).
+- **Cause:** the `client_request_id` (which makes a retried request free and idempotent) was built from voice and text only. Addis treated the second request as a replay of the first and returned the same clip.
+- **What fixed it:** the id is now a hash of the whole request body, so any setting change is a new request. Test: `test_request_id_changes_with_every_setting`.
+- **Evidence:** speed test 2026-11-25: before the fix 3.66 s / 3.66 s; after, 3.19 s / 3.16 s (two real generations).

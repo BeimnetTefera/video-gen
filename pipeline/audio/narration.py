@@ -95,6 +95,9 @@ def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], regis
                   "voice": voice, "style": cfg["params"].get("style")}
         if choice.mode == "mock":
             inputs["words_per_second"] = cfg["params"].get("mock_words_per_second", 2.3)
+        tempo = float(cfg["params"].get("tempo") or 1.0)
+        if abs(tempo - 1.0) > 1e-3:      # only in the hash when used, so existing lines stay valid
+            inputs["tempo"] = round(tempo, 3)
         items.append(Planned(shot["id"], shot["narration"]["start_s"], text,
                              cache.output_path(out_dir, shot["id"], inputs, "wav"), inputs, shot["narration"]["text"]))
     return items, choice
@@ -125,8 +128,11 @@ def generate(board: dict, only: str | None = None, force: bool = False,
     for it in items:
         log = {"module": "audio", "stage": "narration", "shot_id": it.shot_id, "model": it.inputs["model"],
                "params": {k: v for k, v in it.inputs.items() if k != "text"}}
-        res = cache.get_or_generate(it.path, lambda tmp, it=it, log=log: choice.provider.synthesize(it.text, tmp, log),
-                                    log=log, force=force)
+        def speak(tmp, it=it, log=log):
+            extra = choice.provider.synthesize(it.text, tmp, log)
+            tts.apply_tempo(tmp, it.inputs.get("tempo", 1.0))
+            return extra
+        res = cache.get_or_generate(it.path, speak, log=log, force=force)
         made.append(Made(it, res.cache_hit, round(tts.wav_duration(res.path), 3)))
     return made, choice.reason
 

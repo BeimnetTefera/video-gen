@@ -190,3 +190,34 @@ def test_authors_edit_replaces_the_machine_mark(en_board):
     assert n["translation_source"]["am"] == "author"
     FakeModel.replies = []
     assert tr.translate(en_board, "am") == ({}, "nothing to translate")      # nothing left; --force to redo
+
+
+# --- tone: voice, pace, request ids ---
+
+def test_request_id_changes_with_every_setting(board, monkeypatch):
+    monkeypatch.setenv("ADDIS_API_KEY", "sk_test_123456789")
+    cfg = copy.deepcopy(board["providers"]["narration"])
+    a = tts.AddisTTS(cfg, "am").body("ሀ")
+    cfg["params"]["addis"] = {"speed": 0.9}
+    b = tts.AddisTTS(cfg, "am").body("ሀ")
+    cfg["params"]["addis"] = {"voices": {"am": "am-yohanes-calm"}}
+    c = tts.AddisTTS(cfg, "am").body("ሀ")
+    assert len({a["client_request_id"], b["client_request_id"], c["client_request_id"]}) == 3   # F-26
+    assert c["voice_id"] == "am-yohanes-calm"
+
+
+def test_pace_is_in_the_hash_and_changes_the_length(outdirs, board, fake_addis):
+    from pipeline.core import tools
+    if not tools.which("ffmpeg"):
+        pytest.skip("FFmpeg not installed")
+    normal = narration.generate(board, only="S11")[0][0]
+    board["providers"]["narration"]["params"]["tempo"] = 0.8
+    slow = narration.generate(board, only="S11")[0][0]
+    assert slow.item.path != normal.item.path and slow.item.inputs["tempo"] == 0.8
+    assert slow.duration_s == pytest.approx(1.5 / 0.8, abs=0.05)               # 1.5 s line, 20% slower
+
+
+def test_pace_of_one_keeps_existing_files_valid(outdirs, board, fake_addis):
+    before = narration.plan(board)[0][0].path
+    board["providers"]["narration"]["params"]["tempo"] = 1.0
+    assert narration.plan(board)[0][0].path == before

@@ -369,6 +369,22 @@ def assemble(board: dict, force: bool = False) -> tuple[list[Result], Inputs, di
     return results, inp, loud
 
 
+def up_to_date(board: dict) -> dict[str, bool]:
+    """Per ratio: does the export on disk match what the storyboard and assets would make now?
+    Renders nothing. False when anything upstream changed (a line, a clip, the score, the end card)."""
+    inp = gather(board)
+    mix = cache.output_path(paths.TMP, "mix", mix_inputs(board, inp), "wav")
+    out = {}
+    for ratio in board["aspect_ratios"]:
+        f = film_path(ratio)
+        stamp = f.with_name(f".{f.stem}.hash")
+        if not (mix.is_file() and f.is_file() and stamp.is_file()):
+            out[ratio] = False
+            continue
+        out[ratio] = stamp.read_text().strip() == cache.input_hash(film_inputs(board, ratio, inp, mix))
+    return out
+
+
 def cmd_assemble(args) -> int:
     board = args.board
     try:
