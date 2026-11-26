@@ -97,10 +97,10 @@
     },
     "narration": {
       "mode": "real",
-      "model": "gemini-3.8-flash-tts",
+      "model": "gemini-3.8-flash-lite-tts",
       "endpoint": "https://generativelanguage.googleapis.com/v1beta",
       "params": {
-        "voice": "Enceladus",
+        "voice": "Algieba",
         "style": "One adult male narrator: calm, low, warm and slow, like a documentary narrator remembering something personal. Unhurried, with space between sentences. Every sentence ends softly and falls; never an announcer's upward lift. Intimate, not performing.",
         "mock_words_per_second": 2.3,
         "addis": {
@@ -109,7 +109,7 @@
           }
         }
       },
-      "notes": "English narration with Gemini TTS, prebuilt voice Enceladus (male), chosen 2026-11-25 after the Amharic Addis AI voices didn't sound natural (FAILURES F-27, EXPERIMENTS E-12). Not a clone of any real person. Lines with … are voiced in segments joined by narration_rules.pause_s."
+      "notes": "English narration with Gemini TTS, prebuilt voice Algieba (male, smooth and warm) on gemini-3.8-flash-lite-tts, chosen by the author 2026-11-26 by ear against Enceladus and Charon (same line, N10). Not a clone of any real person. Lines with … are voiced in segments joined by narration_rules.pause_s. Earlier: Enceladus (2026-11-25), Amharic Addis AI (F-27, E-12)."
     },
     "music": {
       "mode": "mock",
@@ -735,7 +735,7 @@
       "id": "N07",
       "shot": "S07",
       "start_s": 37.0,
-      "text": "The next morning, a family opened their door to the five of us."
+      "text": "The next morning, a family who didn't even know us opened their door to the five of us."
     },
     {
       "id": "N08",

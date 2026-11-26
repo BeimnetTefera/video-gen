@@ -39,7 +39,8 @@
     "duration_target_s": {
       "type": "number",
       "minimum": 60,
-      "maximum": 90
+      "maximum": 180,
+      "description": "The challenge asks for 60-90 s; validation warns above 90 and refuses above 180."
     },
     "aspect_ratios": {
       "type": "array",

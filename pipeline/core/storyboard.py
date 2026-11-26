@@ -26,7 +26,8 @@ STORYBOARD_PATH = ROOT / "storyboard.json"
 SCHEMA_PATH = ROOT / "schema" / "storyboard.schema.json"
 HISTORY_DIR = ROOT / "storyboard_history"
 
-MIN_FILM_S, MAX_FILM_S = 60, 90
+MIN_FILM_S, MAX_FILM_S = 60, 90   # the challenge's range: going over is a warning
+HARD_MAX_FILM_S = 180               # beyond this the storyboard is refused
 EPS = 1e-6  # tolerance when comparing float timings
 
 
@@ -183,8 +184,11 @@ def film_issues(data: dict) -> Report:
         expected = s["start_s"] + s["duration_s"]
 
     total = expected
-    if not MIN_FILM_S - EPS <= total <= MAX_FILM_S + EPS:
-        r.errors.append(Issue("shots", f"film is {total:g} s; it must be {MIN_FILM_S}-{MAX_FILM_S} s"))
+    if not MIN_FILM_S - EPS <= total <= HARD_MAX_FILM_S + EPS:
+        r.errors.append(Issue("shots", f"film is {total:g} s; it must be {MIN_FILM_S}-{HARD_MAX_FILM_S} s"))
+    elif total > MAX_FILM_S + EPS:
+        r.warnings.append(Issue("shots", f"film is {total:g} s, over the challenge's {MIN_FILM_S}-{MAX_FILM_S} s "
+                                         "(the author's choice, D-87)"))
     if abs(total - data["duration_target_s"]) > 0.5:
         r.warnings.append(Issue("duration_target_s",
                                 f"target is {data['duration_target_s']:g} s but shots add up to {total:g} s"))

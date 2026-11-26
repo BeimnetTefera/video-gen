@@ -85,3 +85,10 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** same seven-to-eleven lines, same calm and slow direction; Addis AI Amharic (`am-yohanes-calm`, studio pace 0.9) against Gemini TTS English ("Enceladus", style text in `storyboard.json`). Judged by ear by the author, in the Studio scene player with subtitles.
 - **Result:** the Amharic voice was clear but did not sound natural for an intimate memory (F-27). The English voice sounded calm and human, with soft sentence ends. English lines run longer than the Amharic ones at the same pace: three of the first seven measured English lines overrun the next start (N01 6.70 s from 0 s, N02 5.68 s from 5 s, N05 7.45 s from 24.5 s).
 - **Decision:** narrate in English with English subtitles. The script and start times are locked by the author; overruns are reported, never fixed by moving lines. Amharic remains available through the `language` field.
+
+## E-13 Narrator voice: Enceladus vs Charon vs Algieba
+
+- **Hypothesis:** another stock male Gemini voice will sound more like a person remembering, given the same style direction.
+- **Change:** one variable, the voice. Same line (N10, two segments joined by a 0.6 s pause) and same style text. Enceladus and Charon on `gemini-3.8-flash-tts`; Algieba on `gemini-3.8-flash-lite-tts`, because the first model's daily quota was used up. Files: `outputs/narration/auditions/N10_*`.
+- **Result:** N10 length: Enceladus 11.17 s, Charon 10.00 s, Algieba 12.36 s. The author preferred Algieba by ear. It is also the slowest voice, about 10% longer than Enceladus across the voiced lines.
+- **Decision:** Algieba (D-87). Its pace is why the film runs over 90 s instead of fitting by speeding it up.

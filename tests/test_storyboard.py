@@ -75,9 +75,13 @@ def test_overlap_in_timeline(board):
     assert any("overlap" in e for e in errors(board))
 
 
-def test_film_too_long(board):
-    board["shots"][-1]["duration_s"] = 20   # 77 + 20 = 97 s
-    assert any("must be 60-90 s" in e for e in errors(board))
+def test_film_over_90_is_a_warning_and_over_180_an_error(board):
+    board["shots"][-1]["duration_s"] = 20   # 77 + 20 = 97 s: allowed, but flagged
+    board["duration_target_s"] = 97
+    assert not any("must be" in e for e in errors(board))
+    assert any("over the challenge's 60-90 s" in str(w) for w in sb.validate(board).warnings)
+    board["shots"][-1]["duration_s"] = 110  # 187 s
+    assert any("must be 60-180 s" in e for e in errors(board))
 
 
 def test_unknown_character_reference(board):

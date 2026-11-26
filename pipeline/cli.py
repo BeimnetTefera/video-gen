@@ -103,6 +103,14 @@ def _manual_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--veo", metavar="DIR", help="folder holding the hand-made clips")
 
 
+def _retime_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--apply", action="store_true", help="write the new timeline into storyboard.json")
+    p.add_argument("--lead", type=float, default=0.5, help="seconds of picture before a line starts (default 0.5)")
+    p.add_argument("--tail", type=float, default=0.7, help="seconds after a line ends before the next shot (default 0.7)")
+    p.add_argument("--min-still", type=float, default=3.0, help="shortest a still may be on screen (default 3)")
+    p.add_argument("--allow-estimates", action="store_true", help="apply even if some lines aren't voiced yet")
+
+
 def _film_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--report", action="store_true", help="show cache hits vs regenerated per stage")
 
@@ -134,6 +142,8 @@ COMMANDS: list[Command] = [
     # Audio
     Command("narration", "one voice file per narration line", "audio", "6", per_shot=True,
             handler="pipeline.audio.narration:cmd_narration"),
+    Command("retime", "rebuild shot and line times from the real narration lengths", "audio", "N",
+            add_args=_retime_args, handler="pipeline.core.retime:cmd_retime"),
     Command("translate", "draft the narration in another language (you review it)", "audio", "6",
             add_args=_translate_args, handler="pipeline.audio.translate:cmd_translate"),
     Command("subtitles", "build the SRT from narration timings", "audio", "6",

@@ -31,7 +31,7 @@ Kaggle stages cannot be called from the local run. Write them as notebooks in `n
 
 **Real memory (do not change, do not add events or dialogue):**
 - During the narrator's first year at Woldia University, conflict broke out. Students had to leave the university and spent the night at a church.
-- The following morning, a local family welcomed five students into their home.
+- The following morning, a local family welcomed five students into their home. They were strangers: not the narrator's family, they lived there and did not know the students (confirmed by the author 2026-11-26). Never call them "my family".
 - The family had three children and limited resources. They gave the students their own frash (thin sleeping mattress and bedding).
 - The next morning, the narrator woke up and started putting the frash back in its place. While doing that, he noticed the parents had slept on the floor so the students could sleep comfortably. He never forgot it.
 

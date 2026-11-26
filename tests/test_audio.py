@@ -171,7 +171,7 @@ def test_gemini_tts_request_and_reply(outdirs, board, monkeypatch):
     assert note is None and made[0].duration_s == 1.5
     url, body, headers = sent[0]
     assert url.endswith("/v1beta/interactions") and headers["x-goog-api-key"] == "fake-gemini-key-123456"
-    assert body["model"] == "gemini-3.8-flash-tts"
+    assert body["model"] == board["providers"]["narration"]["model"]
     assert body["input"][0]["content"][0]["text"] == "I never forgot that moment."
     assert body["input"][0]["content"][0]["annotations"][0]["style"] == board["providers"]["narration"]["params"]["style"]
     assert body["generation_config"]["speech_config"] == [{"voice": board["providers"]["narration"]["params"]["voice"]}]
