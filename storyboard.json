@@ -250,7 +250,9 @@
       "transition_in": "cut",
       "reason": "Ordinary end of the day",
       "seed": 1001,
-      "status": "generated"
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-1.mp4",
+      "keyframe_image": "assets/manual/images/part-1.jpg"
     },
     {
       "id": "S01b",
@@ -272,8 +274,8 @@
       "transition_in": "cut",
       "reason": "Establish the 20 birr is all he has",
       "seed": 1002,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S01b_upload_380d948a61c3.png"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-2.jpg"
     },
     {
       "id": "S02",
@@ -296,7 +298,9 @@
       "transition_in": "cut",
       "reason": "The encounter; he walks past",
       "seed": 1003,
-      "status": "generated"
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-2.mp4",
+      "keyframe_image": "assets/manual/images/part-3.jpg"
     },
     {
       "id": "S03",
@@ -319,7 +323,9 @@
       "transition_in": "cut",
       "reason": "The hesitation",
       "seed": 1004,
-      "status": "generated"
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-3.mp4",
+      "keyframe_image": "assets/manual/images/part-5.jpg"
     },
     {
       "id": "S04a",
@@ -341,8 +347,8 @@
       "transition_in": "cut",
       "reason": "Trigger of the memory",
       "seed": 1005,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S04a_upload_818b8ebfe292.png"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-4.jpg"
     },
     {
       "id": "S04b",
@@ -364,8 +370,8 @@
       "transition_in": "dissolve",
       "reason": "Memory surfaces",
       "seed": 1006,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S04b_upload_58f9ece2b636.png"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-6.jpg"
     },
     {
       "id": "S05",
@@ -387,7 +393,8 @@
       "transition_in": "cut",
       "reason": "Leaving the university",
       "seed": 1007,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-7.jpg"
     },
     {
       "id": "S06",
@@ -432,7 +439,8 @@
       "transition_in": "cut",
       "reason": "The welcome",
       "seed": 1009,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-8.jpg"
     },
     {
       "id": "S08",
@@ -454,7 +462,8 @@
       "transition_in": "cut",
       "reason": "The gift of the frash",
       "seed": 1010,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-9.jpg"
     },
     {
       "id": "S09",
@@ -476,15 +485,8 @@
       "transition_in": "cut",
       "reason": "Leads to the discovery",
       "seed": 1011,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S09_upload_8977e22b11ad.png",
-      "framing": {
-        "16:9": {
-          "x": 0.5,
-          "y": 0.62,
-          "scale": 1.0
-        }
-      }
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-10.jpg"
     },
     {
       "id": "S10a",
@@ -504,7 +506,8 @@
       "transition_in": "cut",
       "reason": "The discovery",
       "seed": 1012,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-11.jpg"
     },
     {
       "id": "S10b",
@@ -526,15 +529,8 @@
       "transition_in": "cut",
       "reason": "The realization, in silence",
       "seed": 1013,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S10b_upload_47972ecd7053.png",
-      "framing": {
-        "16:9": {
-          "x": 0.5,
-          "y": 0.36,
-          "scale": 1.0
-        }
-      }
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-12.jpg"
     },
     {
       "id": "S11",
@@ -557,20 +553,9 @@
       "transition_in": "dissolve",
       "reason": "Memory into decision",
       "seed": 1014,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S11_upload_ce35809f364c.png",
-      "framing": {
-        "16:9": {
-          "x": 0.5,
-          "y": 0.35,
-          "scale": 1.0
-        },
-        "9:16": {
-          "x": 0.38,
-          "y": 0.5,
-          "scale": 1.0
-        }
-      }
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-14.jpg",
+      "dissolve_from_image": "assets/manual/images/part-13.jpg"
     },
     {
       "id": "S12a",
@@ -593,15 +578,8 @@
       "transition_in": "cut",
       "reason": "Respectful giving",
       "seed": 1015,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S12a_upload_c9c3bcbd30f8.png",
-      "framing": {
-        "9:16": {
-          "x": 0.43,
-          "y": 0.5,
-          "scale": 1.0
-        }
-      }
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-15.jpg"
     },
     {
       "id": "S12b",
@@ -624,7 +602,8 @@
       "transition_in": "cut",
       "reason": "Same note, given",
       "seed": 1016,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-16.jpg"
     },
     {
       "id": "S12c",
@@ -691,15 +670,8 @@
       "transition_in": "cut",
       "reason": "Rhyme with the floor",
       "seed": 1019,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S13b_upload_908d0e6a0f8e.png",
-      "framing": {
-        "16:9": {
-          "x": 0.5,
-          "y": 0.62,
-          "scale": 1.0
-        }
-      }
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-17.jpg"
     },
     {
       "id": "S14",

@@ -78,6 +78,16 @@ python -m pipeline kaggle send music    # three ACE-Step score candidates
 
 Without the API, upload `outputs/tmp/wan_input.zip` (from `python -m pipeline shots --kaggle-pack`) as a Kaggle dataset, run the notebook by hand, and run `python -m pipeline merge-kaggle <downloaded zip>`.
 
+## Hand-made assets (this cut)
+
+The pictures and moving shots in the current cut were generated **manually** by the author: 17 stills in the Gemini app and 3 clips in Veo, listed with the shot each belongs to in [assets/manual/mapping.json](assets/manual/mapping.json). They were brought in with
+
+```
+python -m pipeline manual --images <folder of pictures> --veo <folder of clips>
+```
+
+which copies them into `assets/manual/` (never overwriting a file already there), points each shot at its copy (`keyframe_image`, `clip_file`, and S11's `dissolve_from_image`), marks the shot approved and logs one `runs.jsonl` line per file with provider `manual`. Everything downstream (crops for both ratios, Ken Burns, the mix) is the pipeline's own. The pipeline's keyframe and shot stages can still regenerate any of these shots: remove the field, or press "use generated" in the Studio, and run `python -m pipeline keyframes --shot ID`. S06, S12c and S13a have no hand-made picture yet and use the pipeline's own keyframes.
+
 ## Work on one shot
 
 Every generating command takes `--shot ID`, `--all` and `--force`. Change one shot and only that shot (and the final mix) is rebuilt.

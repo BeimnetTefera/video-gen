@@ -111,7 +111,7 @@ def _current_clips(board: dict, shot: dict) -> list[str]:
     from pipeline.scenes import shots  # late import: shots uses this module
     if not shots.needs_clip(shot):
         return []
-    short = {"wan": "wan", "ken_burns": "kb", "placeholder": "mock"}
+    short = {"manual": "own", "wan": "wan", "ken_burns": "kb", "placeholder": "mock"}
     return [f"{it.ratio} {short[it.source]}" for it in shots.plan(board, only=shot["id"]) if it.path.is_file()]
 
 

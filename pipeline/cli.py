@@ -98,6 +98,11 @@ def _assemble_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--force", action="store_true", help="rebuild both films even if nothing changed")
 
 
+def _manual_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--images", metavar="DIR", help="folder holding the hand-made pictures named in assets/manual/mapping.json")
+    p.add_argument("--veo", metavar="DIR", help="folder holding the hand-made clips")
+
+
 def _film_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--report", action="store_true", help="show cache hits vs regenerated per stage")
 
@@ -144,6 +149,8 @@ COMMANDS: list[Command] = [
     # Scenes
     Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
             per_shot=True, add_args=_keyframes_args, handler="pipeline.scenes.keyframes:cmd_keyframes"),
+    Command("manual", "import hand-made pictures and clips (Gemini app, Veo) for their shots", "scenes", "M",
+            add_args=_manual_args, handler="pipeline.scenes.manual:cmd_manual"),
     Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True,
             add_args=_shots_args, handler="pipeline.scenes.shots:cmd_shots"),
     # Mixer

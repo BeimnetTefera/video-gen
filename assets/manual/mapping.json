@@ -1,0 +1,173 @@
+{
+  "note": "Hand-made assets (author, 2026-11-25): pictures from the Gemini app, clips from Veo. Imported by `python -m pipeline manual --images DIR --veo DIR`; originals are never overwritten. Shots with no hand-made picture (S06, S12c, S13a) keep the pipeline's own keyframes.",
+  "assets": [
+    {
+      "shot": "S01a",
+      "kind": "clip",
+      "file": "assets/manual/veo/scene-1.mp4",
+      "source_file": "part-one.mp4",
+      "provider": "veo",
+      "shows": "office: bag, walks out"
+    },
+    {
+      "shot": "S01a",
+      "kind": "image",
+      "file": "assets/manual/images/part-1.jpg",
+      "source_file": "part-1.jpg",
+      "provider": "gemini-app",
+      "shows": "still of the same moment (fallback if the clip is removed)"
+    },
+    {
+      "shot": "S01b",
+      "kind": "image",
+      "file": "assets/manual/images/part-2.jpg",
+      "source_file": "part-2.jpg",
+      "provider": "gemini-app",
+      "shows": "folded note in his palm"
+    },
+    {
+      "shot": "S02",
+      "kind": "clip",
+      "file": "assets/manual/veo/scene-2.mp4",
+      "source_file": "part-2.mp4",
+      "provider": "veo",
+      "shows": "walks past the mother and children"
+    },
+    {
+      "shot": "S02",
+      "kind": "image",
+      "file": "assets/manual/images/part-3.jpg",
+      "source_file": "part-3.jpg",
+      "provider": "gemini-app",
+      "shows": "still: walks past the family (fallback)"
+    },
+    {
+      "shot": "S03",
+      "kind": "clip",
+      "file": "assets/manual/veo/scene-3.mp4",
+      "source_file": "part-3.mp4",
+      "provider": "veo",
+      "shows": "at the minibus, looks back"
+    },
+    {
+      "shot": "S03",
+      "kind": "image",
+      "file": "assets/manual/images/part-5.jpg",
+      "source_file": "part-5.jpg",
+      "provider": "gemini-app",
+      "shows": "still: at the minibus, family behind (fallback)"
+    },
+    {
+      "shot": "S04a",
+      "kind": "image",
+      "file": "assets/manual/images/part-4.jpg",
+      "source_file": "part-4.jpg",
+      "provider": "gemini-app",
+      "shows": "the mother's three children"
+    },
+    {
+      "shot": "S04b",
+      "kind": "image",
+      "file": "assets/manual/images/part-6.jpg",
+      "source_file": "part-6.jpg",
+      "provider": "gemini-app",
+      "shows": "host children on the doorstep"
+    },
+    {
+      "shot": "S05",
+      "kind": "image",
+      "file": "assets/manual/images/part-7.jpg",
+      "source_file": "part-7.jpg",
+      "provider": "gemini-app",
+      "shows": "students leaving along a road at dusk"
+    },
+    {
+      "shot": "S07",
+      "kind": "image",
+      "file": "assets/manual/images/part-8.jpg",
+      "source_file": "part-8.jpg",
+      "provider": "gemini-app",
+      "shows": "host parents at the door, students walking in"
+    },
+    {
+      "shot": "S08",
+      "kind": "image",
+      "file": "assets/manual/images/part-9.jpg",
+      "source_file": "part-9.jpg",
+      "provider": "gemini-app",
+      "shows": "five students on the family's mattress, one bulb"
+    },
+    {
+      "shot": "S09",
+      "kind": "image",
+      "file": "assets/manual/images/part-10.jpg",
+      "source_file": "part-10.jpg",
+      "provider": "gemini-app",
+      "shows": "folding the mattress by the window"
+    },
+    {
+      "shot": "S10a",
+      "kind": "image",
+      "file": "assets/manual/images/part-11.jpg",
+      "source_file": "part-11.jpg",
+      "provider": "gemini-app",
+      "shows": "bare floor, ground level"
+    },
+    {
+      "shot": "S10b",
+      "kind": "image",
+      "file": "assets/manual/images/part-12.jpg",
+      "source_file": "part-12.jpg",
+      "provider": "gemini-app",
+      "shows": "holding the folded mattress, looking down"
+    },
+    {
+      "shot": "S11",
+      "kind": "dissolve_from",
+      "file": "assets/manual/images/part-13.jpg",
+      "source_file": "part-13.jpg",
+      "provider": "gemini-app",
+      "shows": "young face (dissolves into the present face)"
+    },
+    {
+      "shot": "S11",
+      "kind": "image",
+      "file": "assets/manual/images/part-14.jpg",
+      "source_file": "part-14.jpg",
+      "provider": "gemini-app",
+      "shows": "present face at the minibus stop"
+    },
+    {
+      "shot": "S12a",
+      "kind": "image",
+      "file": "assets/manual/images/part-15.jpg",
+      "source_file": "part-15.jpg",
+      "provider": "gemini-app",
+      "shows": "crouched at her eye level, giving"
+    },
+    {
+      "shot": "S12b",
+      "kind": "image",
+      "file": "assets/manual/images/part-16.jpg",
+      "source_file": "part-16.jpg",
+      "provider": "gemini-app",
+      "shows": "the note in her hand, his hand withdrawing"
+    },
+    {
+      "shot": "S13b",
+      "kind": "image",
+      "file": "assets/manual/images/part-17.jpg",
+      "source_file": "part-17.jpg",
+      "provider": "gemini-app",
+      "shows": "his shoes on the road at dusk, ground level"
+    },
+    {
+      "shot": "S01a",
+      "kind": "alternate",
+      "file": "assets/manual/veo/scene-1-alt.mp4",
+      "source_file": "gemini_generated_video_8671a999.mp4",
+      "provider": "veo",
+      "shows": "alternate S01a take: slides the laptop in (not used)"
+    }
+  ]
+}

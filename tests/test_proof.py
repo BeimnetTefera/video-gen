@@ -22,6 +22,9 @@ def project(tmp_path, monkeypatch):
     data = use_fixed_script(sb.migrate_narration(json.loads((REAL_ROOT / "storyboard.json").read_text(encoding="utf-8"))))
     for _s in data["shots"]:   # the real project's own picture choices aren't part of these tests
         _s.pop("keyframe_image", None)
+        _s.pop("clip_file", None)
+        _s.pop("clip_in_s", None)
+        _s.pop("dissolve_from_image", None)
         _s.pop("framing", None)
     for stage in data["providers"]:
         if stage != "mixer":

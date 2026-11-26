@@ -17,6 +17,8 @@ def client(tmp_path, monkeypatch):
     data = use_fixed_script(sb.load(sb.STORYBOARD_PATH))   # never the film's current lines
     for s in data["shots"]:
         s["status"] = "draft"   # the real storyboard moves on; these tests need a fresh one
+        for k in ("keyframe_image", "framing", "clip_file", "clip_in_s", "dissolve_from_image"):
+            s.pop(k, None)
     board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
     for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC", "SHOTS", "TMP"):
@@ -166,7 +168,7 @@ def test_keyframe_for_end_card_is_a_clear_error(client):
 def test_state_reports_clip_source_per_ratio(client):
     s = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S03")
     assert set(s["clip_info"]) == {"9:16", "16:9"}
-    assert all(c["source"] in ("wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
+    assert all(c["source"] in ("manual", "wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
     end = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S14")
     assert end["clip_info"] == {}
 

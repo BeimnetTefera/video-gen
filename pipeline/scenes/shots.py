@@ -2,6 +2,7 @@
 
 For each shot the best available source wins:
 
+    0. manual      the author's own clip (shot.clip_file, e.g. made in Veo)
     1. wan         a Wan 2.2 clip made on Kaggle and merged into outputs/shots/wan/
                    (WAN shots only, and only if its hash matches the current keyframe)
     2. ken_burns   a slow FFmpeg zoompan move over the current keyframe
@@ -86,11 +87,13 @@ def render_ken_burns(still: Path, kb: dict, width: int, height: int, duration: f
                 "-frames:v", frames, "-r", fps, *ENCODE, out], f"Ken Burns {out.name}")
 
 
-def normalise_clip(src: Path, width: int, height: int, duration: float, fps: int, out: Path) -> None:
-    """Fit a Wan clip to the film: fill the frame (no stretch), 24 fps, hold the last frame if short."""
+def normalise_clip(src: Path, width: int, height: int, duration: float, fps: int, out: Path,
+                   start: float = 0.0) -> None:
+    """Fit a Wan or own clip to the film: from `start`, fill the frame (no stretch), 24 fps,
+    hold the last frame if short."""
     vf = (f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,"
           f"crop={width}:{height},fps={fps},tpad=stop_mode=clone:stop_duration={duration},format=yuv420p")
-    ffmpeg.run(["-y", "-i", src, "-vf", vf, "-t", f"{duration:.3f}", "-r", fps, *ENCODE, out],
+    ffmpeg.run(["-y", *(["-ss", f"{start:.3f}"] if start else []), "-i", src, "-vf", vf, "-t", f"{duration:.3f}", "-r", fps, *ENCODE, out],
                f"normalise {out.name}")
 
 
@@ -100,7 +103,7 @@ def normalise_clip(src: Path, width: int, height: int, duration: float, fps: int
 class Planned:
     shot: dict
     ratio: str
-    source: str              # wan | ken_burns | placeholder
+    source: str              # manual | wan | ken_burns | placeholder
     source_file: Path | None # None for placeholder (made on demand)
     width: int
     height: int
@@ -141,7 +144,10 @@ def plan(board: dict, ratios: list[str] | None = None, only: str | None = None,
             if key and shot["method"] == "WAN" and shot.get("motion_prompt"):
                 wan = cache.output_path(wan_dir(), f"{shot['id']}_{paths.ratio_tag(ratio)}",
                                         motion.wan_inputs(board, shot, ratio, key), "mp4")
-            if wan and wan.is_file():
+            own = _root() / shot["clip_file"] if shot.get("clip_file") else None
+            if own and own.is_file():
+                source, src = "manual", own
+            elif wan and wan.is_file():
                 source, src = "wan", wan
             elif key:
                 source, src = "ken_burns", key
@@ -150,7 +156,9 @@ def plan(board: dict, ratios: list[str] | None = None, only: str | None = None,
             inputs = {"source": source, "file": src if src else f"placeholder {shot['id']} {ratio}",
                       "size": [w, h], "fps": fps, "duration": shot["duration_s"],
                       "render": RENDER_VERSION}
-            if source != "wan":
+            if source == "manual":
+                inputs["clip_in_s"] = float(shot.get("clip_in_s", 0))
+            elif source != "wan":
                 inputs["ken_burns"] = shot["ken_burns"]
             path = cache.output_path(out_dir, f"{shot['id']}_{paths.ratio_tag(ratio)}", inputs, "mp4")
             items.append(Planned(shot, ratio, source, src, w, h, inputs, path, wan))
@@ -184,13 +192,14 @@ def generate(board: dict, only: str | None = None, force: bool = False,
         shot = it.shot
         log = {"module": "scenes", "stage": "shot", "shot_id": shot["id"], "model": f"ffmpeg:{it.source}",
                "params": {"ratio": it.ratio, "size": [it.width, it.height], "duration_s": shot["duration_s"],
-                          "source": it.source, **({"ken_burns": shot["ken_burns"]} if it.source != "wan" else {})},
+                          "source": it.source, **({"ken_burns": shot["ken_burns"]} if it.source not in ("wan", "manual") else {})},
                "seed": None}
 
         def render(tmp: Path, it=it, shot=shot) -> dict:
             fps = it.inputs["fps"]
-            if it.source == "wan":
-                normalise_clip(it.source_file, it.width, it.height, shot["duration_s"], fps, tmp)
+            if it.source in ("wan", "manual"):
+                normalise_clip(it.source_file, it.width, it.height, shot["duration_s"], fps, tmp,
+                               start=it.inputs.get("clip_in_s", 0.0))
             else:
                 still = it.source_file or _placeholder_still(shot, it.width, it.height)
                 render_ken_burns(still, shot["ken_burns"], it.width, it.height, shot["duration_s"], fps, tmp)

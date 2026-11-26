@@ -243,7 +243,8 @@ def generate(board: dict, only: str | None = None, ratio: str = "both", force: b
     masters_done: set[str] = set()
     for it in items:
         shot = it.shot
-        if shot["status"] == "approved" and not force and not only:
+        # approved generated shots are left alone; an own picture is only cropped (free, no model call)
+        if shot["status"] == "approved" and not force and not only and not it.uploaded:
             if shot["id"] not in skipped:
                 skipped.append(shot["id"])
             continue
@@ -278,7 +279,7 @@ def generate(board: dict, only: str | None = None, ratio: str = "both", force: b
         res = cache.get_or_generate(it.path, lambda tmp, it=it: _crop(it.master, it.box, tmp), log=log,
                                     force=redo and not it.uploaded)
         made.append(Made(shot["id"], it.ratio, res.path, res.cache_hit))
-        if not (res.cache_hit and shot["status"] == "approved"):
+        if not (shot["status"] == "approved" and (res.cache_hit or it.uploaded)):
             shot["status"] = "generated"
     return Outcome(made, skipped, stopped, choice.reason)
 

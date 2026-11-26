@@ -3,66 +3,66 @@
   "complete": true,
   "shots": {
     "S01a": {
-      "status": "generated",
+      "status": "approved",
       "method": "WAN",
-      "master": "S01a_master_8bcf776f444d.png",
+      "master": "part-1.jpg",
       "files": {
-        "9:16": "S01a_9x16_e9f291be5a5f.png",
-        "16:9": "S01a_16x9_fcbbc20ef009.png"
+        "9:16": "S01a_9x16_ddda5891227f.png",
+        "16:9": "S01a_16x9_6f7b87b39564.png"
       }
     },
     "S01b": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S01b_upload_380d948a61c3.png",
+      "master": "part-2.jpg",
       "files": {
-        "9:16": "S01b_9x16_d07fcc9da4e5.png",
-        "16:9": "S01b_16x9_baa5072d9fa8.png"
+        "9:16": "S01b_9x16_6e869a447b7e.png",
+        "16:9": "S01b_16x9_443e684d1858.png"
       }
     },
     "S02": {
-      "status": "generated",
+      "status": "approved",
       "method": "WAN",
-      "master": "S02_master_accd39fba820.png",
+      "master": "part-3.jpg",
       "files": {
-        "9:16": "S02_9x16_e0f135d26f34.png",
-        "16:9": "S02_16x9_6f816670903d.png"
+        "9:16": "S02_9x16_f6f4e7a6e7a2.png",
+        "16:9": "S02_16x9_46c066f7db07.png"
       }
     },
     "S03": {
-      "status": "generated",
+      "status": "approved",
       "method": "WAN",
-      "master": "S03_master_539e9d907afd.png",
+      "master": "part-5.jpg",
       "files": {
-        "9:16": "S03_9x16_a97953bfb397.png",
-        "16:9": "S03_16x9_6de13f1d2f4e.png"
+        "9:16": "S03_9x16_d6e58edbfddc.png",
+        "16:9": "S03_16x9_c52c9d9c70d8.png"
       }
     },
     "S04a": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S04a_upload_818b8ebfe292.png",
+      "master": "part-4.jpg",
       "files": {
-        "9:16": "S04a_9x16_5461b21e624e.png",
-        "16:9": "S04a_16x9_1b02c75fdb0b.png"
+        "9:16": "S04a_9x16_3ce9184bd755.png",
+        "16:9": "S04a_16x9_5b84b136b04f.png"
       }
     },
     "S04b": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S04b_upload_58f9ece2b636.png",
+      "master": "part-6.jpg",
       "files": {
-        "9:16": "S04b_9x16_5a4cdeb2015b.png",
-        "16:9": "S04b_16x9_14d4182f371d.png"
+        "9:16": "S04b_9x16_081bd1df9b82.png",
+        "16:9": "S04b_16x9_32d21020f89f.png"
       }
     },
     "S05": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S05_master_f14fd8441737.png",
+      "master": "part-7.jpg",
       "files": {
-        "9:16": "S05_9x16_1785accec44b.png",
-        "16:9": "S05_16x9_c8f62b1b0333.png"
+        "9:16": "S05_9x16_c1c57274a0ba.png",
+        "16:9": "S05_16x9_964b949ad9fc.png"
       }
     },
     "S06": {
@@ -75,75 +75,75 @@
       }
     },
     "S07": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S07_master_36edce2e2a5d.png",
+      "master": "part-8.jpg",
       "files": {
-        "9:16": "S07_9x16_66546252d7bc.png",
-        "16:9": "S07_16x9_2229308b731c.png"
+        "9:16": "S07_9x16_49b8c6c094f1.png",
+        "16:9": "S07_16x9_c47beb45abf9.png"
       }
     },
     "S08": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S08_master_dfd03cd07d87.png",
+      "master": "part-9.jpg",
       "files": {
-        "9:16": "S08_9x16_caef477147a7.png",
-        "16:9": "S08_16x9_f91d1262d355.png"
+        "9:16": "S08_9x16_fab0528e43a9.png",
+        "16:9": "S08_16x9_b023b670cd99.png"
       }
     },
     "S09": {
-      "status": "generated",
+      "status": "approved",
       "method": "WAN",
-      "master": "S09_upload_8977e22b11ad.png",
+      "master": "part-10.jpg",
       "files": {
-        "9:16": "S09_9x16_23fc1886e9a5.png",
-        "16:9": "S09_16x9_3c258e82d7ad.png"
+        "9:16": "S09_9x16_451356a4929c.png",
+        "16:9": "S09_16x9_b530fd111205.png"
       }
     },
     "S10a": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S10a_master_b5d682015813.png",
+      "master": "part-11.jpg",
       "files": {
-        "9:16": "S10a_9x16_9ebd04cd405e.png",
-        "16:9": "S10a_16x9_f2f45b27c01a.png"
+        "9:16": "S10a_9x16_bb2b3213fc85.png",
+        "16:9": "S10a_16x9_e2f8868fbb97.png"
       }
     },
     "S10b": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S10b_upload_47972ecd7053.png",
+      "master": "part-12.jpg",
       "files": {
-        "9:16": "S10b_9x16_8ed208737ce7.png",
-        "16:9": "S10b_16x9_11de49d09d03.png"
+        "9:16": "S10b_9x16_2f1fad2cf9c1.png",
+        "16:9": "S10b_16x9_9538ee69abc7.png"
       }
     },
     "S11": {
-      "status": "generated",
+      "status": "approved",
       "method": "EDIT",
-      "master": "S11_upload_ce35809f364c.png",
+      "master": "part-14.jpg",
       "files": {
-        "9:16": "S11_9x16_50a71933ddb0.png",
-        "16:9": "S11_16x9_d3e32029d371.png"
+        "9:16": "S11_9x16_a8113e79e68a.png",
+        "16:9": "S11_16x9_c1a5f1d7eaa0.png"
       }
     },
     "S12a": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S12a_upload_c9c3bcbd30f8.png",
+      "master": "part-15.jpg",
       "files": {
-        "9:16": "S12a_9x16_ced245533ed9.png",
-        "16:9": "S12a_16x9_0bfb7891d900.png"
+        "9:16": "S12a_9x16_03826cdc9285.png",
+        "16:9": "S12a_16x9_07157d2e5c68.png"
       }
     },
     "S12b": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S12b_master_341836ef5c73.png",
+      "master": "part-16.jpg",
       "files": {
-        "9:16": "S12b_9x16_d8e85e2313f5.png",
-        "16:9": "S12b_16x9_6aa28dd05abe.png"
+        "9:16": "S12b_9x16_17057cbd8a4c.png",
+        "16:9": "S12b_16x9_5ba1a874bf92.png"
       }
     },
     "S12c": {
@@ -165,12 +165,12 @@
       }
     },
     "S13b": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S13b_upload_908d0e6a0f8e.png",
+      "master": "part-17.jpg",
       "files": {
-        "9:16": "S13b_9x16_ef7ee4231c14.png",
-        "16:9": "S13b_16x9_fe0716c1bdab.png"
+        "9:16": "S13b_9x16_6824d9ad4312.png",
+        "16:9": "S13b_16x9_5f7da517ea67.png"
       }
     }
   }

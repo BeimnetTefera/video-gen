@@ -16,6 +16,7 @@ PLANNED = {
     "studio",   # the web app, brought forward from step 13
     "translate",  # machine draft of the narration in another language (D-80)
     "kaggle",   # GPU notebooks on the user's Kaggle account (pipeline/core/kaggle_runner.py)
+    "manual",   # import hand-made pictures and clips (pipeline/scenes/manual.py)
 }
 
 

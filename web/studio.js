@@ -214,7 +214,7 @@ function kfPair(s) {
   return `<div class="kf-pair"><div class="kf-wide">${img("16:9")}</div><div class="kf-tall">${img("9:16")}</div></div>`;
 }
 
-const SOURCE_LABEL = { wan: "Wan 2.2 clip", ken_burns: "Ken Burns move", placeholder: "placeholder (no keyframe)" };
+const SOURCE_LABEL = { manual: "your own clip (Veo)", wan: "Wan 2.2 clip", ken_burns: "Ken Burns move", placeholder: "placeholder (no keyframe)" };
 
 // ---------- scene player: the shot's clip with its own voice and subtitles ----------
 function clipPreview(s) {

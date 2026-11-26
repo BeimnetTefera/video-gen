@@ -574,6 +574,21 @@
           "description": "The author's own picture for this shot (uploaded in the Studio), used instead of a generated image. Path relative to the repo.",
           "type": "string",
           "minLength": 1
+        },
+        "clip_file": {
+          "description": "The author's own moving clip for this shot (e.g. made in Veo), used before a Wan clip or Ken Burns. Path relative to the repo.",
+          "type": "string",
+          "minLength": 1
+        },
+        "clip_in_s": {
+          "description": "Where to start in clip_file, in seconds (trims weak first frames).",
+          "type": "number",
+          "minimum": 0
+        },
+        "dissolve_from_image": {
+          "description": "A second picture the shot dissolves FROM into keyframe_image (S11: young face into present face). Path relative to the repo.",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
