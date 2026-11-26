@@ -656,6 +656,57 @@ function viewMusic() {
 }
 
 // ---------- film: end card and credits ----------
+// ---------- cut: versions, timing, vertical frame ----------
+const CUT_DEFAULTS = { tempo: 1.0, lead: 0.5, tail: 0.7, min_still: 3.0, min_clip: "", end_card: "" };
+const TIGHT_90 = { tempo: 1.25, lead: 0.3, tail: 0.25, min_still: 2.5, min_clip: 4.0, end_card: 6.0 };
+function cutOpts() {
+  const o = {};
+  for (const k of Object.keys(CUT_DEFAULTS)) { const el = $("cut-" + k); o[k] = el ? el.value : (S.cutOpts || CUT_DEFAULTS)[k]; }
+  return o;
+}
+function cutPanels() {
+  const c = S.cut;
+  if (!c) return `<div class="panel"><p class="muted">Loading the cut…</p></div>`;
+  const over = c.duration > c.challenge_max;
+  const versions = c.versions.map((v) => v.error
+    ? `<tr><td>${esc(v.name)}</td><td colspan="4" class="muted">can't read: ${esc(v.error)}</td></tr>`
+    : `<tr><td><b>${esc(v.name)}</b>${v.current ? ` <span class="pill">the film now</span>` : ""}</td>
+        <td>${v.duration.toFixed(1)} s${v.duration > c.challenge_max ? ` <span class="muted">(over ${c.challenge_max})</span>` : ""}</td>
+        <td>voice ${v.tempo.toFixed(2)}×</td>
+        <td>${Object.entries(v.drafts).map(([r, u]) => u ? `<a href="${u}" target="_blank">${r} draft</a>` : `<span class="muted">${r}: no draft</span>`).join(" · ")}</td>
+        <td style="white-space:nowrap"><button class="btn${busy("vd-" + v.name)}" data-act="version-draft" data-name="${esc(v.name)}"${dis("vd-" + v.name)} title="Quick 480p cut in both shapes (about 2 minutes)">Draft</button>
+          <button class="btn primary${busy("vu-" + v.name)}" data-act="version-use" data-name="${esc(v.name)}"${dis("vu-" + v.name)}${v.current ? " disabled" : ""}>Use this</button></td></tr>`).join("");
+  const o = S.cutOpts || CUT_DEFAULTS;
+  const field = (k, label, title) => `<label class="f" title="${title}">${label}<input type="text" inputmode="decimal" size="5" id="cut-${k}" value="${o[k]}"></label>`;
+  const prev = S.cutPreview;
+  const table = prev ? `<p class="note">Proposed length <b>${prev.total.toFixed(1)} s</b>${prev.total > c.challenge_max ? ` (over the challenge's ${c.challenge_max} s)` : ""}.
+      ${prev.estimated.length ? `Estimated (not voiced yet): ${prev.estimated.join(", ")}.` : "All lines measured from the real voice files."}</p>
+    <div style="max-height:320px;overflow:auto"><table class="tbl"><thead><tr><th>shot</th><th>now</th><th>proposed</th><th>length</th><th>lines</th></tr></thead><tbody>
+    ${prev.rows.map((r) => `<tr><td>${r.shot}</td><td>${r.old[0].toFixed(1)}–${r.old[1].toFixed(1)}</td><td>${r.new[0].toFixed(1)}–${r.new[1].toFixed(1)}</td>
+      <td>${(r.new[1] - r.new[0]).toFixed(1)} s</td><td>${r.lines.map((l) => `${l.id} @${l.start.toFixed(1)} (${l.length.toFixed(1)} s)`).join(", ")}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="row"><button class="btn primary${busy("cut-apply")}" data-act="cut-apply"${dis("cut-apply")}>Apply to the film</button>
+      <input type="text" id="cut-name" placeholder="version name, e.g. 90s" size="14">
+      <button class="btn${busy("cut-save")}" data-act="cut-save"${dis("cut-save")}>Save as a version</button></div>` : "";
+  return `
+  <div class="panel"><div class="panel-head"><h2>Versions</h2><span class="muted">the film now: ${c.duration.toFixed(1)} s${over ? ` · over the challenge's ${c.challenge_max} s` : ""}</span></div>
+    <p class="note">Each version is a complete storyboard with its own timing. Make a quick draft to compare, then choose one to be the film.</p>
+    ${versions ? `<table class="tbl"><tbody>${versions}</tbody></table>` : `<p class="muted">No versions yet. Save one below.</p>`}
+    <div class="row"><input type="text" id="version-name" placeholder="name" size="14"><button class="btn${busy("vs")}" data-act="version-save"${dis("vs")}>Save the film now as a version</button></div></div>
+  <div class="panel"><div class="panel-head"><h2>Timing</h2>
+      <button class="btn" data-act="cut-preset" data-p="natural">Natural pace</button>
+      <button class="btn" data-act="cut-preset" data-p="tight">Fit 90 s</button>
+      <button class="btn primary${busy("cut-prev")}" data-act="cut-preview"${dis("cut-prev")}>Preview</button></div>
+    <p class="note">Rebuilds every shot and line time from the real voice lengths: no line overlaps another, the silences stay silent, the picture follows the narration. Pace is applied to the voice files you already have, so it uses no voice requests.</p>
+    <div class="row">${field("tempo", "voice pace ×", "1.0 natural; 1.25 = 25% faster")}${field("lead", "before a line (s)", "picture before each line starts")}${field("tail", "after a line (s)", "picture after each line ends")}
+      ${field("min_still", "shortest still (s)", "a still is never shorter than this")}${field("min_clip", "shortest clip (s)", "empty: shots keep their designed length; a number lets them shrink to it")}${field("end_card", "end card (s)", "empty: unchanged")}</div>
+    ${table}</div>
+  <div class="panel"><div class="panel-head"><h2>Vertical film (9:16)</h2></div>
+    <p class="note">How the tall version is made from the wide pictures (EXPERIMENTS E-14).</p>
+    <div class="row">${c.vertical_modes.map((m) => `<button class="btn${m === c.vertical ? " primary" : ""}${busy("vert")}" data-act="vertical" data-m="${m}"${dis("vert")}>
+      ${m === "fit_blur" ? "Whole picture + blurred fill" : "Centre crop"}</button>`).join("")}</div></div>`;
+}
+
 function viewFilm() {
   const lines = S.data.end_card.lines.map((l, i) => `<div class="row" style="align-items:flex-end">
       <label class="f" style="flex:3;min-width:260px">Line ${i + 1}${l.role ? ` · ${l.role}` : ""}<input type="text" id="ec-text-${i}" value="${esc(l.text)}"${l.role === "disclosure" ? " readonly title='Written by the studio so it stays true'" : ""}></label>
@@ -663,7 +714,7 @@ function viewFilm() {
       <label class="f">to (s)<input type="text" inputmode="decimal" size="5" id="ec-end-${i}" value="${l.end_s}"></label>
       <input type="hidden" id="ec-role-${i}" value="${l.role || ""}"></div>`).join("");
   const preview = S.data.end_card_preview.map((l) => `<p style="margin:0;${l.role === "message" ? "font:20px/1.4 var(--serif)" : "font-size:12px;color:var(--muted)"}">${esc(l.text)}</p>`).join("");
-  return `
+  return cutPanels() + `
   <div class="panel"><div class="panel-head"><h2>End card</h2>
       <button class="btn primary${busy("ec")}" data-act="save-endcard"${dis("ec")}>Save end card</button></div>
     <p class="note">Your closing words and when each appears. The AI disclosure is written by the studio from what the film really uses, and any music you imported is credited automatically.</p>
@@ -872,6 +923,28 @@ const actions = {
       end_s: Number($("ec-end-" + i).value), role: $("ec-role-" + i).value || undefined }));
     return run("ec", () => api("POST", "/api/endcard", { lines }), { done: (r) => r.message });
   },
+  "cut-preset": (el) => { S.cutOpts = el.dataset.p === "tight" ? { ...TIGHT_90 } : { ...CUT_DEFAULTS }; S.cutPreview = null; render(); },
+  "cut-preview": () => { S.cutOpts = cutOpts(); return run("cut-prev", async () => { S.cutPreview = await api("POST", "/api/retime/preview", { opts: S.cutOpts }); }); },
+  "cut-apply": () => {
+    if (!confirm(`Apply this timing to the film (${S.cutPreview.total.toFixed(1)} s)? The old storyboard is kept in storyboard_history.`)) return;
+    return run("cut-apply", async () => { const r = await api("POST", "/api/retime/apply", { opts: S.cutOpts }); S.cutPreview = null; await loadCut(); return r; }, { done: (r) => r.message });
+  },
+  "cut-save": () => {
+    const name = $("cut-name").value.trim();
+    if (!name) return toast("Give the version a name first.", "err");
+    return run("cut-save", async () => { const r = await api("POST", "/api/retime/apply", { opts: S.cutOpts, save_as: name }); await loadCut(); return r; }, { done: (r) => r.message });
+  },
+  "version-save": () => {
+    const name = $("version-name").value.trim();
+    if (!name) return toast("Give the version a name first.", "err");
+    return run("vs", async () => { const r = await api("POST", "/api/versions/save", { name }); await loadCut(); return r; }, { done: (r) => r.message });
+  },
+  "version-use": (el) => {
+    if (!confirm(`Make '${el.dataset.name}' the film? The current storyboard is kept in storyboard_history.`)) return;
+    return run("vu-" + el.dataset.name, async () => { const r = await api("POST", "/api/versions/use", { name: el.dataset.name }); await loadCut(); return r; }, { done: (r) => r.message });
+  },
+  "version-draft": (el) => run("vd-" + el.dataset.name, async () => { const r = await api("POST", "/api/versions/draft", { name: el.dataset.name }); await loadCut(); return r; }, { done: (r) => r.message }),
+  vertical: (el) => run("vert", async () => { const r = await api("POST", "/api/film/vertical", { mode: el.dataset.m }); await loadCut(); return r; }, { done: (r) => r.message }),
   merge: () => {
     const path = $("merge-path").value;
     if (!path.trim()) return toast("Paste the path of the downloaded zip or folder first.", "err");
@@ -879,6 +952,7 @@ const actions = {
       { done: (r) => `Imported ${r.copied.length} file(s), ${r.skipped.length} already here, ${r.log_lines} log line(s).` });
   },
 };
+async function loadCut() { S.cut = await api("GET", "/api/cut"); render(); }
 async function loadKeys() { S.keys = await api("GET", "/api/keys"); render(); }
 async function loadLog() { S.log = await api("GET", "/api/log?n=80"); render(); }
 
@@ -913,6 +987,7 @@ function route() {
   if (S.route === "sound" && S.data && S.data.addis_language && !S.addis) actions["addis-load"]();
   if (S.route === "setup" && !S.keys) loadKeys();
   if (S.route === "log") loadLog();
+  if (S.route === "film") loadCut();
   render();
 }
 window.addEventListener("hashchange", route);

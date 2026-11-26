@@ -169,7 +169,7 @@ def apply(board: dict, timing: dict) -> dict:
         s["start_s"], s["duration_s"] = shot_t[s["id"]]
     for l in board["narration"]:
         l["start_s"] = timing["lines"][l["id"]]
-    board["narration_rules"]["silences"] = timing["silences"]
+    board.setdefault("narration_rules", dict(sb.narration_rules(board)))["silences"] = timing["silences"]
     board["duration_target_s"] = timing["total"]
     return board
 
@@ -217,3 +217,26 @@ def cmd_retime(args) -> int:
     sb.save(board, path)
     print(f"\nApplied. storyboard.json now runs {timing['total']:g} s.")
     return 0
+
+
+def make(board: dict, manifest: dict | None, tempo: float | None = None, lead: float = LEAD_S,
+         tail: float = TAIL_S, min_still: float = MIN_STILL_S, min_clip: float | None = None,
+         end_card: float | None = None) -> tuple[dict, dict, list[Row], dict, set]:
+    """The whole retime on a copy of the board: (new board, timing, rows, lengths, estimated ids).
+    Used by the Studio; the CLI does the same steps in place."""
+    import copy
+    b = copy.deepcopy(board)
+    length, est = lengths(b, manifest)
+    params = b["providers"]["narration"]["params"]
+    if tempo:
+        now = float(params.get("tempo") or 1.0)
+        length = {k: round(v * now / tempo, 2) for k, v in length.items()}
+        if abs(tempo - 1.0) < 1e-3:
+            params.pop("tempo", None)
+        else:
+            params["tempo"] = tempo
+    if end_card:
+        set_end_card(b, end_card)
+    timing, rows = plan(b, length, lead=lead, tail=tail, min_still=min_still, min_clip=min_clip)
+    apply(b, timing)
+    return b, timing, rows, length, est

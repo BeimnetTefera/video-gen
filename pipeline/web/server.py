@@ -43,6 +43,7 @@ VOICES = ["Enceladus", "Algieba", "Sulafat", "Charon", "Achernar", "Vindemiatrix
           "Pulcherrima", "Zubenelgenubi", "Sadachbia", "Sadaltager"]
 
 STORYBOARD: Path = sb.STORYBOARD_PATH      # tests point this at a copy
+VERSIONS: Path = ROOT / "storyboard_versions"   # saved cuts (long, 90s, ...); tests point this at a temp dir
 _job = threading.Lock()
 
 
@@ -335,6 +336,118 @@ def create_app() -> FastAPI:
         if warnings:
             msg += f"\n{len(warnings)} warning(s): " + "; ".join(warnings[:4]) + (" …" if len(warnings) > 4 else "")
         return {"ok": True, "message": msg}
+
+    # ---------- cut: timing, versions, vertical frame ----------
+
+    def VERSIONS_DIR() -> Path:          # read at call time, so tests can redirect it
+        return VERSIONS
+
+    NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,30}$")
+
+    def _version_path(name: str) -> Path:
+        if not NAME_RE.match(name or ""):
+            raise UserError("A version name is 1-30 letters, digits, - or _.")
+        return VERSIONS_DIR() / f"{name}.json"
+
+    def _film_len(b: dict) -> float:
+        return round(b["shots"][-1]["start_s"] + b["shots"][-1]["duration_s"], 2)
+
+    def _same_cut(a: dict, b: dict) -> bool:
+        key = lambda x: ([(s["id"], s["start_s"], s["duration_s"]) for s in x["shots"]],
+                         [(l["id"], l["start_s"]) for l in sb.narration_lines(x)],
+                         x["providers"]["narration"]["params"].get("tempo"))
+        return key(a) == key(b)
+
+    @app.get("/api/cut")
+    def cut_state() -> dict:
+        b = board()
+        versions = []
+        for f in sorted(VERSIONS_DIR().glob("*.json")) if VERSIONS_DIR().is_dir() else []:
+            try:
+                v = sb.load(f)
+            except Exception as e:  # noqa: BLE001 - show a broken version, don't hide it
+                versions.append({"name": f.stem, "error": str(e)})
+                continue
+            versions.append({"name": f.stem, "duration": _film_len(v), "current": _same_cut(v, b),
+                             "tempo": float(v["providers"]["narration"]["params"].get("tempo") or 1.0),
+                             "vertical": v["providers"]["mixer"]["params"].get("vertical", "crop"),
+                             "drafts": {r: file_url(paths.FILM / f"version_{f.stem}_{paths.ratio_tag(r)}.mp4")
+                                        for r in ("16:9", "9:16")}})
+        return {"duration": _film_len(b), "vertical": shots_mod.vertical_mode(b),
+                "vertical_modes": list(shots_mod.VERTICAL_MODES),
+                "tempo": float(b["providers"]["narration"]["params"].get("tempo") or 1.0),
+                "challenge_max": sb.MAX_FILM_S, "versions": versions}
+
+    def _retime(b: dict, o: dict):
+        from pipeline.core import retime
+        num = lambda k, d=None: (float(o[k]) if o.get(k) not in (None, "") else d)
+        return retime.make(b, narration.write_manifest(b), tempo=num("tempo"), lead=num("lead", retime.LEAD_S),
+                           tail=num("tail", retime.TAIL_S), min_still=num("min_still", retime.MIN_STILL_S),
+                           min_clip=num("min_clip"), end_card=num("end_card"))
+
+    @app.post("/api/retime/preview")
+    def retime_preview(opts: dict = Body(...)) -> dict:
+        b = board()
+        new, timing, rows, length, est = _retime(b, opts)
+        return {"total": timing["total"], "estimated": sorted(est), "silences": timing["silences"],
+                "rows": [{"shot": r.shot, "old": r.old, "new": r.new, "lines": [
+                    {"id": i, "start": timing["lines"][i], "length": length[i]} for i in r.lines]} for r in rows]}
+
+    @app.post("/api/retime/apply")
+    def retime_apply(opts: dict = Body(...), save_as: str | None = Body(None)) -> dict:
+        with _job:
+            b = board()
+            new, timing, _, _, est = _retime(b, opts)
+            if est:
+                raise UserError(f"{', '.join(sorted(est))} not voiced yet; voice them first so the timing is real.")
+            rep = sb.validate(new)
+            if rep.errors:
+                raise UserError("That timing would be invalid: " + "; ".join(map(str, rep.errors[:3])))
+            if save_as:
+                VERSIONS_DIR().mkdir(exist_ok=True)
+                sb.save(new, _version_path(save_as))
+                return {"ok": True, "message": f"Saved as version '{save_as}' ({timing['total']:g} s). "
+                                               "The current film is unchanged."}
+            save(new)
+        return {"ok": True, "message": f"Applied: the film now runs {timing['total']:g} s. "
+                                       "Press Build film to render it."}
+
+    @app.post("/api/versions/use")
+    def version_use(name: str = Body(..., embed=True)) -> dict:
+        with _job:
+            v = sb.load(_version_path(name))
+            save(v)
+        return {"ok": True, "message": f"'{name}' is now the film ({_film_len(v):g} s). Press Build film to render it at full size."}
+
+    @app.post("/api/versions/save")
+    def version_save(name: str = Body(..., embed=True)) -> dict:
+        with _job:
+            VERSIONS_DIR().mkdir(exist_ok=True)
+            sb.save(board(), _version_path(name))
+        return {"ok": True, "message": f"Saved the current film as version '{name}'."}
+
+    @app.post("/api/versions/draft")
+    def version_draft(name: str = Body(..., embed=True)) -> dict:
+        with _job:
+            v = sb.load(_version_path(name))
+            results, _, loud = assemble_mod.draft(v, f"version_{name}")
+            # the draft rewrote the shared manifests for this version; put the film's own back
+            b = board()
+            narration.write_manifest(b)
+            shots_mod.write_manifest(b)
+        return {"ok": True, "message": f"Draft of '{name}' ready (480p, both shapes): "
+                + ", ".join(f"{r.ratio} {'unchanged' if r.cache_hit else f'built in {r.seconds:.0f}s'}" for r in results)}
+
+    @app.post("/api/film/vertical")
+    def set_vertical(mode: str = Body(..., embed=True)) -> dict:
+        if mode not in shots_mod.VERTICAL_MODES:
+            raise UserError(f"Unknown vertical mode {mode}")
+        with _job:
+            b = board()
+            b["providers"]["mixer"]["params"]["vertical"] = mode
+            save(b)
+        label = {"crop": "the centre crop", "fit_blur": "the whole picture over a blurred fill"}[mode]
+        return {"ok": True, "message": f"The 9:16 film now uses {label}. Press Build film to render it."}
 
     # ---------- crop editor ----------
 

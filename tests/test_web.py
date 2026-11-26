@@ -21,6 +21,7 @@ def client(tmp_path, monkeypatch):
             s.pop(k, None)
     board.write_text(json.dumps(data), encoding="utf-8")
     monkeypatch.setattr(server, "STORYBOARD", board)
+    monkeypatch.setattr(server, "VERSIONS", tmp_path / "versions")
     for name in ("NARRATION", "SUBTITLES", "FILM", "KEYFRAMES", "MUSIC", "SHOTS", "TMP"):
         monkeypatch.setattr(paths, name, tmp_path / name.lower())
     return TestClient(server.create_app())
@@ -236,3 +237,20 @@ def test_add_and_remove_a_narration_line_through_the_api(client):
     assert client.post("/api/narration/add", json={"shot": "S09", "text": "again", "start_s": 48.5}).status_code == 400
     assert client.post("/api/narration/remove", json={"shot": "N01"}).status_code == 200
     assert not any(v["id"] == "N01" for v in client.get("/api/state").json()["voice"])
+
+
+def test_cut_preview_apply_versions_and_vertical(client):
+    st = client.get("/api/cut").json()
+    assert st["versions"] == [] and st["vertical"] in ("crop", "fit_blur") and st["challenge_max"] == 90
+    prev = client.post("/api/retime/preview", json={"opts": {"tempo": "", "lead": 0.5, "tail": 0.7}}).json()
+    assert prev["rows"] and prev["total"] >= 60 and prev["estimated"]          # mock: nothing voiced yet
+    r = client.post("/api/retime/apply", json={"opts": {}, "save_as": "long"})
+    assert r.status_code == 400 and "not voiced yet" in r.json()["error"]       # never applies guesses
+    assert client.post("/api/versions/save", json={"name": "now"}).json()["ok"]
+    assert client.post("/api/versions/save", json={"name": "../x"}).status_code == 400
+    vs = client.get("/api/cut").json()["versions"]
+    assert [v["name"] for v in vs] == ["now"] and vs[0]["current"]
+    assert client.post("/api/versions/use", json={"name": "now"}).json()["ok"]
+    assert client.post("/api/film/vertical", json={"mode": "fit_blur"}).json()["ok"]
+    assert client.get("/api/cut").json()["vertical"] == "fit_blur"
+    assert client.post("/api/film/vertical", json={"mode": "stretch"}).status_code == 400
