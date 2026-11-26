@@ -107,7 +107,12 @@
           "voices": {
             "am": "am-yohanes-calm"
           }
-        }
+        },
+        "fallback_models": [
+          "gemini-3.1-flash-tts-preview",
+          "gemini-3.8-flash-tts",
+          "gemini-2.5-pro-preview-tts"
+        ]
       },
       "notes": "English narration with Gemini TTS, prebuilt voice Algieba (male, smooth and warm) on gemini-3.8-flash-lite-tts, chosen by the author 2026-11-26 by ear against Enceladus and Charon (same line, N10). Not a clone of any real person. Lines with … are voiced in segments joined by narration_rules.pause_s. Earlier: Enceladus (2026-11-25), Amharic Addis AI (F-27, E-12)."
     },

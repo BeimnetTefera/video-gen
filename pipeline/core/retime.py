@@ -68,7 +68,7 @@ def lengths(board: dict, manifest: dict | None) -> tuple[dict[str, float], set[s
 
 
 def plan(board: dict, length: dict[str, float], lead: float = LEAD_S, tail: float = TAIL_S,
-         min_still: float = MIN_STILL_S) -> tuple[dict, list[Row]]:
+         min_still: float = MIN_STILL_S, min_clip: float | None = None) -> tuple[dict, list[Row]]:
     """Return (new timing, rows). New timing: shots {id: (start, dur)}, lines {id: start},
     silences, total. Does not touch the board."""
     shots = [s for s in board["shots"] if s["timeline"] != "end_card"]
@@ -80,6 +80,10 @@ def plan(board: dict, length: dict[str, float], lead: float = LEAD_S, tail: floa
     rules = sb.narration_rules(board)
 
     def min_len(s):
+        """A shot's shortest length: its designed length, or with min_clip set (a tight cut),
+        just min_still for a still and min_clip for a moving shot."""
+        if min_clip is not None:
+            return min_still if s["method"] in ("KB", "EDIT") else min_clip
         m = float(s["duration_s"])
         return max(m, min_still) if s["method"] in ("KB", "EDIT") else m
 
@@ -102,7 +106,8 @@ def plan(board: dict, length: dict[str, float], lead: float = LEAD_S, tail: floa
             # the silence spans tail (before) + these shots + lead (after); keep it as long as it was
             old = [hi - lo for lo, hi in rules["silences"]
                    if lo - sb.EPS <= blk["shots"][0]["start_s"] < hi]
-            need = max(need, (old[0] if old else 0) - tail - lead)
+            if min_clip is None:          # a tight cut lets the silence shrink to the shot's minimum
+                need = max(need, (old[0] if old else 0) - tail - lead)
         elif lines:
             cur = t + lead
             for k, l in enumerate(lines):
@@ -138,6 +143,16 @@ def remap(board: dict, shot_t: dict, x: float) -> float:
             na, nd = shot_t[s["id"]]
             return round(na + (x - a) / d * nd, 2)
     return x
+
+
+def set_end_card(board: dict, seconds: float) -> None:
+    """Shorten or lengthen the end card, scaling its text lines to fit (order and roles kept)."""
+    end = next(s for s in board["shots"] if s["timeline"] == "end_card")
+    k = seconds / end["duration_s"]
+    for l in board.get("end_card", {}).get("lines", []):
+        l["start_s"] = round(end["start_s"] + (l["start_s"] - end["start_s"]) * k, 2)
+        l["end_s"] = round(end["start_s"] + (l["end_s"] - end["start_s"]) * k, 2)
+    end["duration_s"] = seconds
 
 
 def apply(board: dict, timing: dict) -> dict:
@@ -177,7 +192,15 @@ def cmd_retime(args) -> int:
     board, path = args.board, Path(args.storyboard)
     manifest = narration.write_manifest(board)
     length, est = lengths(board, manifest)
-    timing, rows = plan(board, length, lead=args.lead, tail=args.tail, min_still=args.min_still)
+    params = board["providers"]["narration"]["params"]
+    if args.tempo:                       # lengths were measured at the current pace
+        now = float(params.get("tempo") or 1.0)
+        length = {k: round(v * now / args.tempo, 2) for k, v in length.items()}
+        params["tempo"] = args.tempo
+    if args.end_card:
+        set_end_card(board, args.end_card)
+    timing, rows = plan(board, length, lead=args.lead, tail=args.tail, min_still=args.min_still,
+                        min_clip=args.min_clip)
     print(table(rows, timing, length, est))
     if not args.apply:
         print("\nNothing changed. Add --apply to write this into storyboard.json.")

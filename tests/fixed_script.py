@@ -23,6 +23,7 @@ def use_fixed_script(board: dict) -> dict:
     p = board["providers"]["narration"]["params"]
     p.pop("addis", None)
     p.pop("tempo", None)
+    p.pop("fallback_models", None)
     return board
 
 

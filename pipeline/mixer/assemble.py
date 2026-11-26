@@ -330,13 +330,14 @@ class Result:
     duration: float | None
 
 
-def assemble(board: dict, force: bool = False) -> tuple[list[Result], Inputs, dict]:
+def assemble(board: dict, force: bool = False, name: str | None = None) -> tuple[list[Result], Inputs, dict]:
+    """Both exports (or, with `name`, outputs/film/<name>_<ratio>.mp4: drafts never touch the finals)."""
     inp = gather(board)
     mix_wav, _, loud = build_mix(board, inp)
     paths.FILM.mkdir(parents=True, exist_ok=True)
     results = []
     for ratio in board["aspect_ratios"]:
-        out = film_path(ratio)
+        out = film_path(ratio) if not name else paths.FILM / f"{name}_{ratio_tag(ratio)}.mp4"
         h = cache.input_hash(film_inputs(board, ratio, inp, mix_wav))
         stamp = out.with_name(f".{out.stem}.hash")
         log = {"module": "mixer", "stage": "assemble", "shot_id": None, "model": "ffmpeg",
@@ -385,10 +386,30 @@ def up_to_date(board: dict) -> dict[str, bool]:
     return out
 
 
+def draft(board: dict, name: str, force: bool = False):
+    """A quick 480p 16:9 cut of this storyboard: voice (paced locally), subtitles, clips at 480p,
+    mixed to outputs/film/<name>_16x9.mp4. The final exports are left alone."""
+    import copy
+    from pipeline.audio import narration, subtitles
+    from pipeline.scenes import shots
+    b = copy.deepcopy(board)
+    b["aspect_ratios"] = ["16:9"]
+    b["providers"]["mixer"]["params"]["sizes"] = {"16:9": [854, 480], "9:16": [480, 854]}
+    narration.generate(b)
+    narration.write_manifest(b)
+    subtitles.build(b)
+    shots.generate(b)
+    shots.write_manifest(b)
+    return assemble(b, force=force, name=name)
+
+
 def cmd_assemble(args) -> int:
     board = args.board
     try:
-        results, inp, loud = assemble(board, force=getattr(args, "force", False))
+        if getattr(args, "draft", None):
+            results, inp, loud = draft(board, args.draft, force=getattr(args, "force", False))
+        else:
+            results, inp, loud = assemble(board, force=getattr(args, "force", False))
     except (AssembleError, ffmpeg.FFmpegError) as e:
         print(f"Assembly failed: {e}")
         return 1

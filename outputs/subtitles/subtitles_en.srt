@@ -1,64 +1,68 @@
 1
-00:00:00,000 --> 00:00:04,950
+00:00:00,300 --> 00:00:05,482
 Some kindness happens once… and stays
 with you for a lifetime.
 
 2
-00:00:05,000 --> 00:00:08,950
+00:00:05,630 --> 00:00:10,439
 Twenty birr. Folded once. Just enough
 for the ride home.
 
 3
-00:00:09,000 --> 00:00:13,610
+00:00:10,580 --> 00:00:14,362
 The city was rushing home. So was I.
 
 4
-00:00:16,000 --> 00:00:21,310
+00:00:14,580 --> 00:00:18,669
 But some faces won't let you pass. They
 take you back.
 
 5
-00:00:24,500 --> 00:00:30,950
+00:00:23,580 --> 00:00:30,883
 Woldia. My first year of university.
 Conflict broke out, and we had to leave.
 
 6
-00:00:31,000 --> 00:00:34,500
+00:00:31,020 --> 00:00:34,033
 That night, a church gave us shelter.
 
 7
-00:00:37,000 --> 00:00:41,930
-The next morning, a family opened their
-door to the five of us.
+00:00:34,170 --> 00:00:35,250
+The next morning,
 
 8
-00:00:42,500 --> 00:00:51,890
+00:00:35,250 --> 00:00:40,036
+a family who didn't even know us opened
+their door to the five of us.
+
+9
+00:00:40,180 --> 00:00:46,852
 Three children. Little to spare. And
 still… they gave us their own mattress.
 
-9
-00:00:54,000 --> 00:00:59,970
+10
+00:00:51,000 --> 00:00:58,643
 So that we could rest… they had slept on
 the bare floor.
 
-10
-00:01:01,000 --> 00:01:02,167
+11
+00:01:01,280 --> 00:01:02,571
 Years later.
 
-11
-00:01:02,167 --> 00:01:03,627
+12
+00:01:02,571 --> 00:01:04,185
 Another mother.
 
-12
-00:01:03,627 --> 00:01:09,950
+13
+00:01:04,185 --> 00:01:11,579
 Three more children. And… twenty birr
 that was never really mine.
 
-13
-00:01:10,000 --> 00:01:13,282
+14
+00:01:11,720 --> 00:01:15,148
 That night, I walked home.
 
-14
-00:01:13,282 --> 00:01:21,510
+15
+00:01:15,148 --> 00:01:23,722
 Their floor… my road. The same kindness,
 still moving forward.

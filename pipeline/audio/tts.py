@@ -52,7 +52,7 @@ class MockTTS:
     def __init__(self, cfg: dict):
         self.cfg = cfg
 
-    def synthesize(self, text: str, out: Path, log: dict | None = None) -> dict:
+    def synthesize(self, text: str, out: Path, log: dict | None = None, model: str | None = None) -> dict:
         wps = float(self.cfg["params"].get("mock_words_per_second", 2.3))
         write_silence(out, estimate_seconds(text, wps))
         return {}
@@ -66,13 +66,17 @@ class GeminiTTS:
         self.cfg = cfg
         self.key = config.get_key("GEMINI_API_KEY")
 
-    def body(self, text: str) -> dict:
+    def body(self, text: str, model: str | None = None, inline_style: bool = False) -> dict:
+        """The style goes in a speech annotation; older models that refuse annotations get it as
+        a spoken-direction prefix instead ("Read this ...: <text>"), which they don't voice."""
         p = self.cfg["params"]
         content = {"type": "text", "text": text}
-        if p.get("style"):
+        if p.get("style") and inline_style:
+            content["text"] = f"Read the following in this manner. {p['style']}\nText: {text}"
+        elif p.get("style"):
             content["annotations"] = [{"type": "speech_metadata", "style": p["style"]}]
         body = {
-            "model": self.cfg["model"],
+            "model": model or self.cfg["model"],
             "input": [{"type": "user_input", "content": [content]}],
             "response_format": {"type": "audio"},
         }
@@ -80,11 +84,15 @@ class GeminiTTS:
             body["generation_config"] = {"speech_config": [{"voice": p["voice"]}]}
         return body
 
-    def _call(self, text: str) -> bytes:
+    def _call(self, text: str, model: str | None = None) -> bytes:
         url = self.cfg["endpoint"].rstrip("/") + "/interactions"
-        resp = http(url, json=self.body(text), timeout=TIMEOUT_S,
+        resp = http(url, json=self.body(text, model), timeout=TIMEOUT_S,
                     headers={"x-goog-api-key": self.key, "Content-Type": "application/json"})
         msg = _error_text(resp)
+        if resp.status_code == 400 and "not supported" in msg.lower() and self.cfg["params"].get("style"):
+            resp = http(url, json=self.body(text, model, inline_style=True), timeout=TIMEOUT_S,
+                        headers={"x-goog-api-key": self.key, "Content-Type": "application/json"})
+            msg = _error_text(resp)
         if resp.status_code == 429 and any(w in msg.lower() for w in ("quota", "per day", "exhausted")):
             raise retry.QuotaExceeded(f"Gemini TTS quota: {msg}")
         if resp.status_code == 429:
@@ -96,16 +104,23 @@ class GeminiTTS:
         audio = extract_audio(resp.json())
         if audio is None:
             raise retry.PermanentError("Gemini TTS reply had no audio block")
-        if audio[:4] != b"RIFF":
-            raise retry.PermanentError("Gemini TTS audio was not a WAV file")
+        if audio[:4] != b"RIFF":          # older models reply with raw 16-bit mono PCM at 24 kHz
+            import io
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(24000)
+                w.writeframes(audio)
+            audio = buf.getvalue()
         return audio
 
-    def synthesize(self, text: str, out: Path, log: dict | None = None) -> dict:
+    def synthesize(self, text: str, out: Path, log: dict | None = None, model: str | None = None) -> dict:
         def failed(attempt, err, wait):
             if log:
                 runlog.append(**log, status="retry" if wait else "error",
                               error=f"attempt {attempt}: {type(err).__name__}: {err}")
-        out.write_bytes(retry.with_retries(lambda: self._call(text), on_failure=failed))
+        out.write_bytes(retry.with_retries(lambda: self._call(text, model), on_failure=failed))
         return {}
 
 
@@ -185,7 +200,7 @@ class AddisTTS:
             raise RuntimeError(f"Addis AI audio download HTTP {audio.status_code}")
         return audio.content
 
-    def synthesize(self, text: str, out: Path, log: dict | None = None) -> dict:
+    def synthesize(self, text: str, out: Path, log: dict | None = None, model: str | None = None) -> dict:
         def failed(attempt, err, wait):
             if log:
                 runlog.append(**log, status="retry" if wait else "error",

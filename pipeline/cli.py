@@ -96,6 +96,7 @@ def _keys_args(p: argparse.ArgumentParser) -> None:
 
 def _assemble_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--force", action="store_true", help="rebuild both films even if nothing changed")
+    p.add_argument("--draft", metavar="NAME", help="quick 480p 16:9 cut to outputs/film/NAME_16x9.mp4 (finals untouched)")
 
 
 def _manual_args(p: argparse.ArgumentParser) -> None:
@@ -109,6 +110,9 @@ def _retime_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--tail", type=float, default=0.7, help="seconds after a line ends before the next shot (default 0.7)")
     p.add_argument("--min-still", type=float, default=3.0, help="shortest a still may be on screen (default 3)")
     p.add_argument("--allow-estimates", action="store_true", help="apply even if some lines aren't voiced yet")
+    p.add_argument("--tempo", type=float, help="voice pace, e.g. 1.25 (applied locally, no new voice requests)")
+    p.add_argument("--min-clip", type=float, help="tight cut: shots may shrink to this (moving) / --min-still (stills)")
+    p.add_argument("--end-card", type=float, help="end card length in seconds (its lines are scaled to fit)")
 
 
 def _film_args(p: argparse.ArgumentParser) -> None:

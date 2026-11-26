@@ -96,8 +96,30 @@ def narration_choice(board: dict) -> registry.Choice:
     return c
 
 
+def _models(choice: registry.Choice, lang: str, model: str) -> list[str]:
+    """The model, then its fallbacks (Gemini only): same voice, used when a free daily quota runs out."""
+    if choice.mode != "real" or lang in tts.ADDIS_LANGUAGES:
+        return [model]
+    return [model] + [m for m in choice.config["params"].get("fallback_models", []) if m != model]
+
+
+def _part(out_dir: Path, line_id: str, k: int | None, text: str, base: dict, models: list[str]):
+    """(text, path, inputs) for one voice segment: the first model whose file exists, else the first."""
+    first = None
+    for m in models:
+        inputs = {"text": text, **base, "model": m}
+        path = (cache.output_path(out_dir, line_id, inputs, "wav") if k is None else
+                cache.output_path(out_dir / "segments", f"{line_id}_{k}", inputs, "wav"))
+        first = first or (text, path, inputs)
+        if path.is_file():
+            return text, path, inputs
+    return first
+
+
 def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], registry.Choice]:
-    """Every narration line, its segments, and the exact files they should produce. Generates nothing."""
+    """Every narration line, its segments, and the exact files they should produce. Generates nothing.
+    Pace (tempo) is applied to the finished line, never sent to the voice model, so changing it
+    makes no new requests."""
     out_dir = Path(out_dir or paths.NARRATION)
     choice = narration_choice(board)
     cfg, lang = choice.config, board["language"]
@@ -106,8 +128,10 @@ def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], regis
     if choice.mode == "real" and lang in tts.ADDIS_LANGUAGES:
         s = tts.addis_settings(cfg, lang)
         model, voice = f"addis:{s['model']}", s["voice_id"]
+    models = _models(choice, lang, model)
     pause = sb.narration_rules(board)["pause_s"]
     tempo = float(cfg["params"].get("tempo") or 1.0)
+    paced = abs(tempo - 1.0) > 1e-3
     items = []
     for line in sb.narration_lines(board):
         try:
@@ -119,22 +143,18 @@ def plan(board: dict, out_dir: Path | None = None) -> tuple[list[Planned], regis
         base = {"language": lang, "model": model, "voice": voice, "style": cfg["params"].get("style")}
         if choice.mode == "mock":
             base["words_per_second"] = cfg["params"].get("mock_words_per_second", 2.3)
-        if abs(tempo - 1.0) > 1e-3:      # only in the hash when used
-            base["tempo"] = round(tempo, 3)
         segs = segments(text)
         if len(segs) == 1:
             # one segment: the file is the voice line itself (same name and hash as before splitting existed)
-            inputs = {"text": segs[0] if segs[0] != text.strip() else text, **base}
-            path = cache.output_path(out_dir, line["id"], inputs, "wav")
-            parts = [(inputs["text"], path, inputs)]
+            part = _part(out_dir, line["id"], None, segs[0] if segs[0] != text.strip() else text, base, models)
+            parts, inputs, path = [part], part[2], part[1]
         else:
-            parts = []
-            for k, seg in enumerate(segs, 1):
-                seg_inputs = {"text": seg, **base}
-                parts.append((seg, cache.output_path(out_dir / "segments", f"{line['id']}_{k}", seg_inputs, "wav"),
-                              seg_inputs))
+            parts = [_part(out_dir, line["id"], k, seg, base, models) for k, seg in enumerate(segs, 1)]
             inputs = {"segments": [p[1].name for p in parts], "pause_s": pause, **base}
             path = cache.output_path(out_dir, line["id"], inputs, "wav")
+        if paced:                         # the paced line is made locally from the voiced one
+            inputs = {**inputs, "tempo": round(tempo, 3), "from": path.name}
+            path = cache.output_path(out_dir / "paced", line["id"], inputs, "wav")
         items.append(Planned(line["id"], line["shot"], line["start_s"], text, path, inputs, line["text"], parts))
     return items, choice
 
@@ -184,31 +204,52 @@ def generate(board: dict, only: str | None = None, force: bool = False,
             f"{', '.join(needs)} {'has' if len(needs) == 1 else 'have'} no {board['language']!r} text yet. "
             f"Write it on the Sound page, or draft it: python -m pipeline translate --to {board['language']}")
     pause = sb.narration_rules(board)["pause_s"]
+    models = _models(choice, board["language"], choice.config["model"] if choice.mode == "real" else "mock")
     made = []
     for it in items:
-        def speak_part(text, inputs, part_id):
-            log = {"module": "audio", "stage": "narration", "shot_id": part_id, "model": inputs["model"],
-                   "params": {k: v for k, v in inputs.items() if k != "text"}}
-
-            def speak(tmp, text=text, inputs=inputs, log=log):
-                extra = choice.provider.synthesize(text, tmp, log)
-                tts.apply_tempo(tmp, inputs.get("tempo", 1.0))
-                return extra
-            return speak, log
-
-        if len(it.parts) == 1:
-            text, path, inputs = it.parts[0]
-            speak, log = speak_part(text, inputs, it.id)
-            res = cache.get_or_generate(path, speak, log=log, force=force)
-        else:
-            for k, (text, path, inputs) in enumerate(it.parts, 1):
-                speak, log = speak_part(text, inputs, f"{it.id}.{k}")
-                cache.get_or_generate(path, speak, log=log, force=force)
+        hit = it.path.is_file() and not force
+        for k, (text, path, inputs) in enumerate(it.parts, 1):
+            if path.is_file() and not force:
+                continue
+            part_id = it.id if len(it.parts) == 1 else f"{it.id}.{k}"
+            tried = []
+            own = inputs["model"]
+            order = models[models.index(own):] if own in models else [own]
+            for m in order:
+                inp = {**inputs, "model": m}
+                out = path if m == inputs["model"] else (
+                    cache.output_path(path.parent, path.name.rsplit("_", 1)[0], inp, "wav"))
+                log = {"module": "audio", "stage": "narration", "shot_id": part_id, "model": m,
+                       "params": {k2: v for k2, v in inp.items() if k2 != "text"}}
+                try:
+                    cache.get_or_generate(out, lambda tmp, text=text, log=log:
+                                          choice.provider.synthesize(text, tmp, log, model=log["model"]),
+                                          log=log, force=force)
+                    break
+                except (retry.QuotaExceeded, retry.PermanentError) as e:
+                    if not isinstance(e, retry.QuotaExceeded) and "not supported" not in str(e):
+                        raise                    # a real error, not "this model can't do it"
+                    tried.append(m)
+                    if m == order[-1]:
+                        raise retry.QuotaExceeded(f"{e} (tried {', '.join(tried)})") from e
+        it = next(i for i in plan(board, out_dir)[0] if i.id == it.id)   # re-plan: picks up the files just made
+        if len(it.parts) > 1:
+            src = it.path if "tempo" not in it.inputs else it.path.parent.parent / it.inputs["from"]
             jlog = {"module": "audio", "stage": "narration_join", "shot_id": it.id, "model": "local",
                     "params": {"segments": len(it.parts), "pause_s": pause}}
-            res = cache.get_or_generate(it.path, lambda tmp, it=it: join_with_pauses(
+            cache.get_or_generate(src, lambda tmp, it=it: join_with_pauses(
                 [p[1] for p in it.parts], pause, tmp), log=jlog, force=force)
-        made.append(Made(it, res.cache_hit, round(tts.wav_duration(res.path), 3)))
+        if "tempo" in it.inputs:
+            src = it.path.parent.parent / it.inputs["from"]
+            plog = {"module": "audio", "stage": "narration_pace", "shot_id": it.id, "model": "local",
+                    "params": {"tempo": it.inputs["tempo"]}}
+
+            def pace(tmp, src=src, tempo=it.inputs["tempo"]):
+                import shutil
+                shutil.copy2(src, tmp)
+                tts.apply_tempo(tmp, tempo)
+            cache.get_or_generate(it.path, pace, log=plog, force=force)
+        made.append(Made(it, hit, round(tts.wav_duration(it.path), 3)))
     return made, choice.reason
 
 
@@ -233,7 +274,7 @@ def write_manifest(board: dict, out_dir: Path | None = None) -> dict:
             "id": it.id, "shot_id": it.id, "shot": it.shot, "start_s": it.start_s, "duration_s": dur,
             "end_s": round(it.start_s + dur, 3) if exists else None, "text": it.text or it.source_text,
             "segments": max(1, len(it.parts)),
-            "needs_text": it.text is None, "file": it.path.name if exists else None,
+            "needs_text": it.text is None, "file": it.path.relative_to(out_dir).as_posix() if exists else None,
             "overruns_s": round(max(0.0, it.start_s + dur - nxt), 3) if exists else 0.0,
         })
     manifest = {"language": board["language"], "complete": all(e["file"] for e in entries), "lines": entries}
