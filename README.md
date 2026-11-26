@@ -1,28 +1,69 @@
-# The 20 Birr Studio
+# The 20 Birr: an AI Film Studio
 
-A small film studio in code. It turns one contract file, `storyboard.json`, into **The 20 Birr**, an 85-second AI-generated short film, in two versions: vertical (9:16) and horizontal (16:9). It was made for the "AI-Content Generation: The Heritage Short" challenge.
+Welcome to **The 20 Birr Studio** repository!
 
-The narration is in Amharic, with English subtitles burned in.
+This project is an AI engineering pipeline that makes a short film from a true story. Several generative models work in a chain: a language model edits the storyboard, an image model draws each shot, a vision model checks those pictures, speech models voice the narration in English and Amharic, and plain code (FFmpeg) cuts it all together. The film is **The 20 Birr**, made for the "AI-Content Generation: The Heritage Short" challenge.
 
-The story: a young man in Addis Ababa has only 20 birr for the minibus home. He gives it to a mother at the stop and walks, because he remembers a family in Woldia who once gave up their own beds for him and four other students. The Woldia memory is real (the author's); the present-day scene is fiction. See [ETHICS.md](ETHICS.md).
+The interesting part isn't any single model. It's the engineering around them: keeping the same faces across 20 shots, checking one model's output with another, surviving free-tier limits and overloaded APIs, and keeping a person in charge of every decision that matters.
 
-The finished cuts are in `outputs/film/`: `the_20_birr_9x16.mp4` and `the_20_birr_16x9.mp4`.
+# How It Works
+Every model in the pipeline, what goes in and what comes out:
 
-## What it is
+<img width="900" alt="How the film is made" src="docs/model_pipeline.svg" />
 
-Five modules, each a Python package under `pipeline/`, connected only through `storyboard.json` and files in `outputs/`:
+1. **Story:** the author's memory becomes `storyboard.json`, one file that describes every shot, character, narration line and music cue. A story agent (Gemini) can edit it, but only as a new version the author accepts.
+2. **Picture:** for each shot, the prompt is built in code, and FLUX.2 klein draws one square picture conditioned on the character's reference image. A Gemini vision critic checks it, and the picture is cropped to the vertical and horizontal films. A moving shot comes from a Veo clip, Wan 2.2, or a slow Ken Burns move.
+3. **Voice:** narration is voiced line by line, in English by Gemini TTS and in Amharic by Addis AI, after a machine translation the author reviews. Subtitles come from the real voice timings.
+4. **Music:** ACE-Step makes three score candidates and the author picks one by ear.
+5. **Assembly:** FFmpeg, no model: colour grade, dissolves, music muted under the voice, loudness at −14 LUFS, burned-in English subtitles, and an end card that says the film was made with AI.
 
-| Module | Makes | With (free tiers) |
+## 🎬 The Film
+A young man in Addis Ababa has only 20 birr for the minibus home. At the stop he sees a mother with three children, and remembers a family in Woldia who once gave their own sleeping mattress to him and four other students, and slept on the floor themselves. He gives her the 20 birr, and walks home.
+
+The Woldia memory is real: it's the author's own. The present-day scene is fiction, and every character is fictional and AI-generated. See [ETHICS.md](ETHICS.md).
+
+The films are in `outputs/film/`, each in 9:16 and 16:9:
+
+| Cut | Length | Narration | Files |
+|---|---|---|---|
+| Long | 120 s | English | `version_long_*.mp4` |
+| 90 s | 89.6 s | English | `version_90s_*.mp4` |
+| Long, Amharic | 109.8 s | Amharic | `version_long_am_*.mp4` |
+| 90 s, Amharic | 88.3 s | Amharic | `version_90s_am_*.mp4` |
+
+## 🧠 AI Engineering Highlights
+
+  1. **Prompts are built in code, never by hand.** Each picture prompt is assembled from the storyboard in the same order (shot, camera, characters, style, constraints), so a character gets the same words in every shot. See [Prompt Design](docs/prompting.md).
+  2. **Character consistency is engineered.** Every picture is conditioned on a reference image; only its front panel is sent (the whole sheet made the model draw the mother three times); and each shot is one picture cropped twice, because the same seed at two sizes gives two different pictures. See [the three lessons](docs/prompt_assembly.svg).
+  3. **One model checks another.** A vision model checks every picture against a checklist built from the film's rules. It caught all 5 problems already known in the film. See [Evaluation](docs/evaluation.md).
+  4. **Built for models that fail.** Every call goes through the same path: cache check, retries with backoff, the server's own wait on rate limits, a chain of fallback models, and a clean stop when a daily quota runs out. The film always assembles. See [When a Model Fails](docs/fallbacks.svg).
+  5. **A person stays in charge.** The story agent proposes a diff, and asks instead of guessing when it lacks a fact about the real events. The author approves every shot, reviews every translation and picks the music.
+  6. **Measured, not guessed.** Every model call is one line in `runs.jsonl`. 15 experiments, 29 recorded failures and 89 decisions explain why the system is built the way it is.
+
+## 🤖 Model Stack
+
+| Task | Model | Runs on |
 |---|---|---|
-| Director | edits to the storyboard, as reviewable versions | Gemini API |
-| Characters | the reference images R1–R4 | the author's images, or FLUX.2 klein on Cloudflare |
-| Audio | narration, subtitles, the score | Gemini TTS (English) or Addis AI (Amharic); ACE-Step 1.5 on Kaggle or Hugging Face |
-| Scenes | one keyframe per shot, then a moving clip | FLUX.2 klein on Cloudflare; Wan 2.2 on Kaggle, or a Ken Burns move |
-| Mixer | both exports | FFmpeg |
+| Story agent | Gemini 3.8 Flash (+ fallback chain) | Gemini API |
+| Pictures | FLUX.2 klein 4B, with reference images | Cloudflare Workers AI |
+| Picture critic | Gemini Flash (vision) | Gemini API |
+| English voice | Gemini 3.8 Flash Lite TTS, voice Algieba | Gemini API |
+| Amharic translation and voice | Addis AI translate, Addis Voices 2 | Addis AI |
+| Moving shots | Wan 2.2 TI2V-5B (image → video) | Kaggle T4 notebook |
+| Score | ACE-Step 1.5 | Kaggle T4 notebook |
 
-Every stage caches by a hash of its inputs, retries network calls, logs every call to `runs.jsonl`, and has a mock mode, so the whole film builds with no keys at all (with placeholders). Details: [ARCHITECTURE.md](ARCHITECTURE.md).
+Why each one was chosen, what was tried instead, and how each behaved: [Model Stack](docs/models.md). Every model runs on a free tier, with your own keys.
 
-## Quick start
+## 📊 Results
+
+- **Critic as a reviewer:** caught **5 of 5** known problems in the film's 19 pictures, plus new ones.
+- **Critic as a redo loop:** **1/6 → 3/6** hard shots passing, at 2.3× the images. Useful, but limited by what the image model can draw, so it's opt-in.
+- **Cost:** **$0** on free tiers. 1,013 cache hits meant finished work was never paid for twice.
+- **Sound:** −14.18 LUFS and −1.0 dBTP, against targets of −14 and −1.
+- **Tests:** 280, all offline in mock mode.
+- **Not done yet:** Wan 2.2 and ACE-Step are built but haven't run (this cut uses Veo clips and Ken Burns moves, with no score), and the audience tests in [DESIGN.md](DESIGN.md) are still to do.
+
+## 🚀 Quick Start
 
 You need Python 3.11+ and FFmpeg.
 
@@ -31,91 +72,93 @@ git clone <this repo> && cd Video-gen-harness
 python -m venv .venv
 # Windows (Git Bash): source .venv/Scripts/activate     macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-# FFmpeg: winget install Gyan.FFmpeg  |  brew install ffmpeg  |  apt install ffmpeg
 
-python -m pipeline film        # the whole film, mock mode if you have no keys yet
+python -m pipeline film        # the whole film; placeholders (mock mode) until you add keys
 python app.py                  # or the Studio web app at http://127.0.0.1:7860
 ```
 
-`python -m pipeline film` validates the storyboard, then runs narration, subtitles, keyframes, shots, music and assembly in order. It always finishes: a missing asset becomes a labelled placeholder with a warning.
+**Bring your own keys.** The studio never uses the author's keys. `python -m pipeline setup` (or the Studio's Setup page) lists the free providers with signup links, tests each key, and saves it to your own git-ignored `.env`: `GEMINI_API_KEY`, `CF_ACCOUNT_ID` + `CF_API_TOKEN`, and optionally `ADDIS_API_KEY`, `KAGGLE_USERNAME` + `KAGGLE_KEY`, `HF_TOKEN`.
 
-## Bring your own keys
-
-The studio never uses the author's keys. Each user adds their own free keys, which stay in a local `.env` (git-ignored):
+**Work on one shot.** Every generating command takes `--shot ID`, `--all` and `--force`, and changing one shot regenerates only that shot:
 
 ```bash
-python -m pipeline setup       # step by step, with signup links; tests each key before saving
-python -m pipeline keys        # what's set and what's missing
+python -m pipeline keyframes --shot S03       # one picture, cropped to both shapes
+python -m pipeline critic --judge-only        # check every picture against the rules
+python -m pipeline narration --shot S05       # one voice line
+python -m pipeline direct --edit "make S07 two seconds shorter"   # the story agent proposes a diff
+python -m pipeline kaggle send wan            # run the Wan notebook on your own Kaggle GPU
+python -m pipeline assemble                   # cut the film
 ```
 
-Or use the Studio's **Setup** page. The categories:
+## 🗓️ Project Requirements
 
-| Category | Provider | Key | Free tier |
-|---|---|---|---|
-| Story agent, English narration | Google AI Studio (Gemini) | `GEMINI_API_KEY` | free tier, low daily limits |
-| Amharic narration (optional) | Addis AI | `ADDIS_API_KEY` | signup credit |
-| Characters and keyframes | Cloudflare Workers AI | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | 10,000 neurons a day |
-| GPU: Wan 2.2 clips, ACE-Step music | Kaggle (T4 x2) | `KAGGLE_USERNAME`, `KAGGLE_KEY` | free weekly GPU hours; phone-verified account |
-| Model downloads (optional) | Hugging Face | `HF_TOKEN` | free |
+### Building the AI Pipeline (Engineering)
 
-A stage without its key runs in mock mode and tells you which key unlocks it. `providers_catalog.json` lists every provider, link and test call.
+#### Objective
+Chain free generative models into a pipeline that turns one storyboard into a finished film, reliably and reproducibly, so that anyone can run it from a clean clone with their own keys.
 
-## Run the whole film
+#### Specifications
+- **One contract:** `storyboard.json`, validated against a JSON Schema before every run. Model IDs and fallback chains live there, not in code.
+- **Per-shot work:** every output is named by a hash of its inputs, so changing one shot regenerates only that shot.
+- **Reliability:** retries with backoff, fallback models, and graceful fallbacks so the film always assembles.
+- **Observability:** every model call logs stage, shot, model, parameters, seed, latency, cost, status and error to `runs.jsonl`.
+- **Outputs:** 9:16 and 16:9 MP4, H.264 + AAC, 24 fps, English subtitles burned in, music muted under the voice, about −14 LUFS.
 
-```bash
-python -m pipeline film --report     # every stage, then what was rebuilt vs. reused
-python -m pipeline status            # every shot: status, keyframes, clip source, narration
-```
+----
 
-GPU stages run on your own Kaggle account:
+### 🎞️ Responsible AI (Film)
 
-```bash
-python -m pipeline kaggle send wan      # upload inputs, start notebooks/wan_shots.ipynb on a free T4
-python -m pipeline kaggle check wan     # status; downloads and merges the clips when it's done
-python -m pipeline shots                # use the Wan clips (Ken Burns where there is none)
-python -m pipeline kaggle send music    # three ACE-Step score candidates
-```
+#### Objective
+Use AI to tell a true memory without changing it, and without misleading anyone about what is real and what is generated.
 
-Without the API, upload `outputs/tmp/wan_input.zip` (from `python -m pipeline shots --kaggle-pack`) as a Kaggle dataset, run the notebook by hand, and run `python -m pipeline merge-kaggle <downloaded zip>`.
+- **The memory is protected:** the story agent may not add events, people or details to the real scenes, and must ask when it lacks a fact.
+- **Fictional people only:** no real person's face or voice is reproduced; the narrator's voice is a stock voice, not a clone.
+- **Dignity:** a checklist item for the critic and a rule for the story agent: the mother is calm, never begging; the host family is generous, never shown as poor.
+- **Disclosure:** the end card says the film was made with AI-generated images, video, voice and music.
+- **Licences:** every model's licence and terms are listed in [ETHICS.md](ETHICS.md#model-and-output-licences).
 
-## Hand-made assets (this cut)
-
-The pictures and moving shots in the current cut were generated **manually** by the author: 17 stills in the Gemini app and 3 clips in Veo, listed with the shot each belongs to in [assets/manual/mapping.json](assets/manual/mapping.json). They were brought in with
+## 🗂️ Repository Structure
 
 ```
-python -m pipeline manual --images <folder of pictures> --veo <folder of clips>
+Video-gen-harness/
+├── storyboard.json            # the one contract: shots, characters, narration, music, providers
+├── schema/                    # JSON Schema that storyboard.json is validated against before every run
+├── pipeline/                  # the studio: python -m pipeline <command>
+│   ├── core/                  #   shared plumbing: cache, retries, run log, keys, providers, FFmpeg
+│   ├── director/              #   story agent: edits the storyboard as a new version with a diff
+│   ├── characters/            #   character reference sheets
+│   ├── audio/                 #   narration (TTS), translation, subtitles, music, radio cut
+│   ├── scenes/                #   keyframes (FLUX), vision critic, moving shots (Veo / Wan / Ken Burns)
+│   ├── mixer/                 #   assembly: grade, dissolves, ducking, loudness, end card
+│   ├── web/                   #   Studio web app server
+│   └── cli.py                 #   thin CLI over the functions above
+├── web/                       # Studio web app front end (HTML, CSS)
+├── notebooks/                 # Kaggle GPU notebooks: Wan 2.2 video, ACE-Step music
+├── references/                # character reference images R1–R4
+├── assets/manual/             # hand-made pictures and Veo clips, mapped to shots in mapping.json
+├── outputs/                   # everything generated, named by input hash (see outputs/README.md)
+├── storyboard_history/        # every earlier storyboard version, kept before each change
+├── storyboard_versions/       # the saved cuts: long, 90s, and their Amharic versions
+├── tests/                     # 280 offline tests (mock mode, no keys, no network)
+├── docs/                      # model stack, prompt design, evaluation, diagrams
+├── runs.jsonl                 # one line per model call: model, params, seed, latency, cost, status
+├── providers_catalog.json     # free providers per task, signup links, test calls
+├── app.py                     # starts the Studio web app
+└── .claude/skills/            # the working rules the coding agent followed (with CLAUDE.md, PLAN.md)
 ```
 
-which copies them into `assets/manual/` (never overwriting a file already there), points each shot at its copy (`keyframe_image`, `clip_file`, and S11's `dissolve_from_image`), marks the shot approved and logs one `runs.jsonl` line per file with provider `manual`. Everything downstream (crops for both ratios, Ken Burns, the mix) is the pipeline's own. The pipeline's keyframe and shot stages can still regenerate any of these shots: remove the field, or press "use generated" in the Studio, and run `python -m pipeline keyframes --shot ID`. S06, S12c and S13a have no hand-made picture yet and use the pipeline's own keyframes.
+## 📂 Documentation
 
-## Work on one shot
-
-Every generating command takes `--shot ID`, `--all` and `--force`. Change one shot and only that shot (and the final mix) is rebuilt.
-
-```bash
-python -m pipeline keyframes --shot S03      # one square master, cropped to 9:16 and 16:9
-python -m pipeline shots --shot S03          # its clip (Wan if merged, else Ken Burns)
-python -m pipeline approve S03               # or: redo S03 (remade on the next run)
-python -m pipeline translate --to am         # AI draft of the Amharic lines, to review on the Sound page
-python -m pipeline narration --shot S05
-python -m pipeline direct --edit "make S07 two seconds shorter"   # proposes a new version and shows the diff
-python -m pipeline assemble
-```
-
-## What it costs
-
-$0. Every provider is used on its free tier with your own keys. `python -m pipeline costs` writes [COSTS.md](COSTS.md) from `runs.jsonl`: calls, cache hits, latency, GPU minutes and a list-price equivalent per stage.
-
-## Repository map
-
-| Path | What |
+| Document | What it covers |
 |---|---|
-| `storyboard.json`, `schema/` | the contract and its JSON Schema (checked before every command) |
-| `pipeline/` | the five modules plus `core/` (cache, retries, run log, keys, Kaggle runner) |
-| `notebooks/` | Kaggle notebooks (Wan 2.2, ACE-Step), generated from the pipeline's code |
-| `web/`, `app.py` | the Studio web app |
-| `outputs/` | everything generated, named by input hash; `outputs/film/` holds the exports |
-| `references/` | the character reference images R1–R4 |
-| `runs.jsonl` | one line per model call or cache hit |
-| `tests/` | `python -m pytest` |
-| [DESIGN.md](DESIGN.md), [DECISIONS.md](DECISIONS.md), [EXPERIMENTS.md](EXPERIMENTS.md), [FAILURES.md](FAILURES.md), [COSTS.md](COSTS.md), [ETHICS.md](ETHICS.md) | why it's built this way, what was tried, what broke, what it cost, and the ethics |
+| [docs/models.md](docs/models.md) | Each model: why it was chosen, alternatives, limits, measured latency |
+| [docs/prompting.md](docs/prompting.md) | How picture, motion, voice, critic and story-agent prompts are built |
+| [docs/evaluation.md](docs/evaluation.md) | The four layers of quality checks, with results |
+| [docs/model_pipeline.svg](docs/model_pipeline.svg) · [prompt_assembly.svg](docs/prompt_assembly.svg) · [quality_loop.svg](docs/quality_loop.svg) · [fallbacks.svg](docs/fallbacks.svg) | The diagrams |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, caching, retries, mock mode, the Kaggle hand-off |
+| [DECISIONS.md](DECISIONS.md) · [EXPERIMENTS.md](EXPERIMENTS.md) · [FAILURES.md](FAILURES.md) | Every decision, experiment and failure, with reasons and evidence |
+| [COSTS.md](COSTS.md) · [ETHICS.md](ETHICS.md) · [DESIGN.md](DESIGN.md) | Cost from the run log; consent and licences; story and style intent |
+
+## 🤵‍♂️ About Me
+
+Hi there! I'm **Beimnet Tefera**, a data scientist and electrical engineer who's passionate about turning data into insights that drive meaningful outcomes. I love sharing what I know, learning what I don't, and staying curious about the stories hidden in data. This one is a story of my own, from my first year at Woldia University, told with the AI tools I'm learning to build with.

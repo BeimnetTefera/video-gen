@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1060" viewBox="0 0 1760 1060" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs>
+  <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1d1d1d" stroke-width="1"/></pattern>
+  <pattern id="G" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g)"/><path d="M100 0H0V100" fill="none" stroke="#262626" stroke-width="1"/></pattern>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ececec"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8fd19e"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a07a"/></marker>
+</defs>
+<rect width="1760" height="1060" fill="#121212"/><rect width="1760" height="1060" fill="url(#G)"/>
+<text x="880.0" y="78" font-size="40" fill="#ffffff" text-anchor="middle" font-weight="500">Prompt Assembly &amp; Character Consistency</text>
+<text x="880.0" y="114" font-size="18" fill="#9b9b9b" text-anchor="middle" font-weight="400">One keyframe prompt, built in code (shot S10b), and the three lessons that shaped it</text>
+<rect x="60" y="187" width="660" height="34" rx="4" fill="#ffffff" stroke="#a8a8a8"/>
+<text x="76" y="209" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">He stands still holding the folded frash, looking down at the floor.</text>
+<text x="740" y="209" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">1 · shot</text>
+<text x="740" y="227" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">from shots[ ]</text>
+<rect x="60" y="235" width="660" height="34" rx="4" fill="#ffffff" stroke="#a8a8a8"/>
+<text x="76" y="257" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">medium close-up, very slow push</text>
+<text x="740" y="257" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">2 · camera</text>
+<text x="740" y="275" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">from shots[ ]</text>
+<rect x="60" y="283" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="305" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">Younger protagonist (… about 19, clean-shaven, thin rectangular</text>
+<text x="740" y="305" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">3 · character</text>
+<text x="740" y="323" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">same words in every shot</text>
+<rect x="60" y="319" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="341" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">black glasses, dark-green crew-neck sweater …), as in reference image 1</text>
+<rect x="60" y="367" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="389" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">warmer and slightly desaturated, soft contrast, fine film grain,</text>
+<text x="740" y="389" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">4 · style</text>
+<text x="740" y="407" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">present or flashback</text>
+<rect x="60" y="403" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="425" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">candlelight, window light or a single warm bulb</text>
+<rect x="60" y="451" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="473" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">no readable text, letters or numbers, no logos, subject centred,</text>
+<text x="740" y="473" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">5 · constraints</text>
+<text x="740" y="491" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">every shot</text>
+<rect x="60" y="487" width="660" height="34" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="76" y="509" font-size="13.5" fill="#161616" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">not an illustration, not a 3D render</text>
+<rect x="60" y="535" width="660" height="34" rx="4" fill="#2a2a2a" stroke="#8a8a8a" stroke-dasharray="4 3"/>
+<text x="76" y="557" font-size="13.5" fill="#bdbdbd" text-anchor="start" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">Important corrections: clean-shaven face.</text>
+<text x="740" y="557" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">6 · fixes</text>
+<text x="740" y="575" font-size="12.5" fill="#a9a9a9" text-anchor="start" font-weight="400" font-style="italic">only on a critic redo</text>
+<polyline points="870,187 885,187 885,571 870,571" fill="none" stroke="#ececec" stroke-width="1.5"/>
+<polyline points="885,420 980,420" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1100" y="175" width="260" height="86" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1230.0" y="204.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Reference image R2</text>
+<text x="1230.0" y="226.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">front panel only</text>
+<text x="1230.0" y="245.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">(reference_crop)</text>
+<rect x="980" y="375" width="260" height="96" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1110.0" y="409.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">FLUX.2 klein 4B</text>
+<text x="1110.0" y="431.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">prompt + reference →</text>
+<text x="1110.0" y="450.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">one 1024×1024 image</text>
+<polyline points="1230,261 1230,320 1140,320 1140,375" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1300" y="375" width="180" height="96" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1390.0" y="409.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Square master</text>
+<text x="1390.0" y="431.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">one picture</text>
+<text x="1390.0" y="450.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">per shot</text>
+<rect x="1540" y="330" width="180" height="70" rx="7" fill="#f5cf63" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1630.0" y="361.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">16:9 crop</text>
+<text x="1630.0" y="383.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">horizontal film</text>
+<rect x="1540" y="450" width="180" height="70" rx="7" fill="#f5cf63" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1630.0" y="481.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">9:16 crop</text>
+<text x="1630.0" y="503.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">vertical film</text>
+<polyline points="1240,423 1300,423" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1480,410 1510,410 1510,365 1540,365" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1480,436 1510,436 1510,485 1540,485" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1630" y="556" font-size="13" fill="#bdbdbd" text-anchor="middle" font-weight="400" font-style="italic">same scene, same people,</text>
+<text x="1630" y="574" font-size="13" fill="#bdbdbd" text-anchor="middle" font-weight="400" font-style="italic">only the framing changes</text>
+<rect x="60" y="720" width="520" height="270" fill="#161616" stroke="#f3b9a3" stroke-width="1.5"/>
+<text x="84" y="756" font-size="14" fill="#f3b9a3" text-anchor="start" font-weight="700">Lesson 1</text>
+<text x="556" y="756" font-size="14" fill="#a9a9a9" text-anchor="end" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">F-20 → D-64</text>
+<text x="84" y="792" font-size="20" fill="#f4f4f4" text-anchor="start" font-weight="600">Whole reference sheet sent</text>
+<text x="84" y="830" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">Each sheet shows three views side by side.</text>
+<text x="84" y="854" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">FLUX read them as three people: the</text>
+<text x="84" y="878" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">mother appeared three times in S03.</text>
+<text x="84" y="940" font-size="15.5" fill="#8fd19e" text-anchor="start" font-weight="600">Fix: send only the front panel.</text>
+<rect x="620" y="720" width="520" height="270" fill="#161616" stroke="#f3b9a3" stroke-width="1.5"/>
+<text x="644" y="756" font-size="14" fill="#f3b9a3" text-anchor="start" font-weight="700">Lesson 2</text>
+<text x="1116" y="756" font-size="14" fill="#a9a9a9" text-anchor="end" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">E-08 → D-76</text>
+<text x="644" y="792" font-size="20" fill="#f4f4f4" text-anchor="start" font-weight="600">Same seed, two sizes</text>
+<text x="644" y="830" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">9:16 and 16:9 generated separately with</text>
+<text x="644" y="854" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">the same prompt and seed gave different</text>
+<text x="644" y="878" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">people and places in the two films.</text>
+<text x="644" y="940" font-size="15.5" fill="#8fd19e" text-anchor="start" font-weight="600">Fix: one square master, cropped twice.</text>
+<rect x="1180" y="720" width="520" height="270" fill="#161616" stroke="#f3b9a3" stroke-width="1.5"/>
+<text x="1204" y="756" font-size="14" fill="#f3b9a3" text-anchor="start" font-weight="700">Lesson 3</text>
+<text x="1676" y="756" font-size="14" fill="#a9a9a9" text-anchor="end" font-weight="400" font-family="SFMono-Regular, Consolas, Menlo, monospace">F-21 → E-11</text>
+<text x="1204" y="792" font-size="20" fill="#f4f4f4" text-anchor="start" font-weight="600">References overpower vague prompts</text>
+<text x="1204" y="830" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">6 of 19 shots copied the reference's</text>
+<text x="1204" y="854" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">plain studio backdrop and front pose.</text>
+<text x="1204" y="878" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400"></text>
+<text x="1204" y="940" font-size="15.5" fill="#8fd19e" text-anchor="start" font-weight="600">Fix: concrete settings; references for identity only.</text>
+<polyline points="330,720 330,660 940,660 940,218 1100,218" fill="none" stroke="#f3b9a3" stroke-width="1.3" stroke-dasharray="2 5"/>
+<polyline points="890,720 890,690 1390,690 1390,471" fill="none" stroke="#f3b9a3" stroke-width="1.3" stroke-dasharray="2 5"/>
+<polyline points="1450,720 1450,700 1660,700 1660,600" fill="none" stroke="#f3b9a3" stroke-width="1.3" stroke-dasharray="2 5"/>
+</svg>

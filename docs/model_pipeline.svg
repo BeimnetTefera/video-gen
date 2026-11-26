@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1110" viewBox="0 0 1800 1110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs>
+  <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#1d1d1d" stroke-width="1"/></pattern>
+  <pattern id="G" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g)"/><path d="M100 0H0V100" fill="none" stroke="#262626" stroke-width="1"/></pattern>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ececec"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8fd19e"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0a07a"/></marker>
+</defs>
+<rect width="1800" height="1110" fill="#121212"/><rect width="1800" height="1110" fill="url(#G)"/>
+<text x="900.0" y="78" font-size="40" fill="#ffffff" text-anchor="middle" font-weight="500">How the Film Is Made</text>
+<text x="900.0" y="114" font-size="18" fill="#9b9b9b" text-anchor="middle" font-weight="400">Every model in the pipeline: what goes in, what comes out, where it runs</text>
+<rect x="40" y="170" width="1400" height="150" fill="none" stroke="#5a5a5a" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="56" y="155" width="83" height="30" fill="#1b1b1b" stroke="#8a8a8a"/>
+<text x="70" y="176" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">STORY</text>
+<rect x="40" y="360" width="1400" height="300" fill="none" stroke="#5a5a5a" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="56" y="345" width="105" height="30" fill="#1b1b1b" stroke="#8a8a8a"/>
+<text x="70" y="366" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">PICTURE</text>
+<rect x="40" y="700" width="1400" height="165" fill="none" stroke="#5a5a5a" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="56" y="685" width="83" height="30" fill="#1b1b1b" stroke="#8a8a8a"/>
+<text x="70" y="706" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">VOICE</text>
+<rect x="40" y="905" width="1400" height="120" fill="none" stroke="#5a5a5a" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="56" y="890" width="83" height="30" fill="#1b1b1b" stroke="#8a8a8a"/>
+<text x="70" y="911" font-size="15" fill="#f2f2f2" text-anchor="start" font-weight="700">MUSIC</text>
+<rect x="70" y="205" width="220" height="80" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="180.0" y="241.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">The author's memory</text>
+<text x="180.0" y="263.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">true events, in his words</text>
+<rect x="340" y="200" width="280" height="90" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="480.0" y="231.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Director</text>
+<text x="480.0" y="253.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Gemini 3.8 Flash · text → JSON</text>
+<text x="480.0" y="272.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">proposes edits as a new version</text>
+<rect x="670" y="205" width="240" height="80" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="790.0" y="241.0" font-size="16" fill="#161616" text-anchor="middle" font-weight="600" font-family="SFMono-Regular, Consolas, Menlo, monospace">storyboard.json</text>
+<text x="790.0" y="263.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">shots · characters · lines</text>
+<polyline points="290,245 340,245" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="620,245 670,245" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="960" cy="234" r="7" fill="#f6cd47"/>
+<path d="M949 256 q0 -14 11 -14 q11 0 11 14z" fill="#f6cd47"/>
+<text x="980" y="249" font-size="15" fill="#f6cd47" text-anchor="start" font-weight="600">author approves the diff</text>
+<text x="980" y="268" font-size="13" fill="#bdbdbd" text-anchor="start" font-weight="400">nothing is saved without it</text>
+<rect x="70" y="395" width="220" height="90" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="180.0" y="426.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Shot prompt + R1–R4</text>
+<text x="180.0" y="448.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">built in code from the</text>
+<text x="180.0" y="467.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">storyboard (see prompting.md)</text>
+<rect x="340" y="395" width="260" height="90" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="470.0" y="426.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">FLUX.2 klein 4B</text>
+<text x="470.0" y="448.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">text + reference images → image</text>
+<text x="470.0" y="467.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Cloudflare Workers AI</text>
+<rect x="650" y="395" width="260" height="90" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="780.0" y="426.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Critic</text>
+<text x="780.0" y="448.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Gemini Flash vision</text>
+<text x="780.0" y="467.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">image + references → pass / fixes</text>
+<rect x="960" y="395" width="200" height="90" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1060.0" y="436.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Square master</text>
+<text x="1060.0" y="458.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">cropped to 16:9 + 9:16</text>
+<rect x="70" y="545" width="220" height="80" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="180.0" y="581.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Author's own still</text>
+<text x="180.0" y="603.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Gemini app (this cut)</text>
+<polyline points="290,440 340,440" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="600,440 650,440" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="910,440 960,440" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="780,395 780,375 470,375 470,395" fill="none" stroke="#f0a07a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<text x="625" y="368" font-size="13" fill="#f0a07a" text-anchor="middle" font-weight="400" font-style="italic">fail: fixes + new seed, up to 3×</text>
+<polyline points="290,585 1060,585 1060,485" fill="none" stroke="#ececec" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<circle cx="960" cy="621" r="7" fill="#f6cd47"/>
+<path d="M949 643 q0 -14 11 -14 q11 0 11 14z" fill="#f6cd47"/>
+<text x="980" y="636" font-size="15" fill="#f6cd47" text-anchor="start" font-weight="600">author approves each shot</text>
+<text x="1325" y="392" font-size="13" fill="#bdbdbd" text-anchor="middle" font-weight="400" font-style="italic">moving shot: first that exists</text>
+<rect x="1200" y="400" width="230" height="62" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1315.0" y="427.0" font-size="16" fill="#161616" text-anchor="middle" font-weight="600">Veo clip</text>
+<text x="1315.0" y="449.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">made by hand (this cut)</text>
+<rect x="1200" y="474" width="230" height="76" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1315.0" y="498.0" font-size="16" fill="#161616" text-anchor="middle" font-weight="600">Wan 2.2 TI2V-5B</text>
+<text x="1315.0" y="520.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">image → video · Kaggle T4</text>
+<text x="1315.0" y="539.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">notebook ready, not yet run</text>
+<rect x="1200" y="562" width="230" height="62" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1315.0" y="589.0" font-size="16" fill="#161616" text-anchor="middle" font-weight="600">Ken Burns</text>
+<text x="1315.0" y="611.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">FFmpeg move over the still</text>
+<polyline points="1160,431 1200,431" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1180,431 1180,512 1200,512" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1180,512 1180,593 1200,593" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1430,431 1455,431" fill="none" stroke="#ececec" stroke-width="1.5"/>
+<polyline points="1430,512 1455,512" fill="none" stroke="#ececec" stroke-width="1.5"/>
+<polyline points="1430,593 1455,593" fill="none" stroke="#ececec" stroke-width="1.5"/>
+<polyline points="1455,431 1455,593" fill="none" stroke="#ececec" stroke-width="1.5"/>
+<rect x="70" y="730" width="220" height="80" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="180.0" y="766.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Narration lines</text>
+<text x="180.0" y="788.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">English, timed per line</text>
+<rect x="340" y="725" width="260" height="90" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="470.0" y="766.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Addis AI translate</text>
+<text x="470.0" y="788.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">English → Amharic text</text>
+<rect x="650" y="725" width="300" height="90" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="800.0" y="756.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Text to speech</text>
+<text x="800.0" y="778.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Gemini 3.8 Flash Lite TTS (English)</text>
+<text x="800.0" y="797.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Addis Voices 2 (Amharic)</text>
+<rect x="1000" y="730" width="200" height="80" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1100.0" y="766.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Subtitles</text>
+<text x="1100.0" y="788.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">SRT from real timings</text>
+<polyline points="290,770 340,770" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="600,770 650,770" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="950,770 1000,770" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="290,795 320,795 320,833 630,833 630,795 650,795" fill="none" stroke="#ececec" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="475" y="853" font-size="12.5" fill="#bdbdbd" text-anchor="middle" font-weight="400" font-style="italic">English goes straight to the voice</text>
+<circle cx="1230" cy="786" r="7" fill="#f6cd47"/>
+<path d="M1219 808 q0 -14 11 -14 q11 0 11 14z" fill="#f6cd47"/>
+<text x="1250" y="801" font-size="15" fill="#f6cd47" text-anchor="start" font-weight="600">author reviews</text>
+<text x="1250" y="820" font-size="13" fill="#bdbdbd" text-anchor="start" font-weight="400">the Amharic draft</text>
+<rect x="70" y="930" width="220" height="76" rx="7" fill="#ffffff" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="180.0" y="964.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Music cues</text>
+<text x="180.0" y="986.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">when the score enters</text>
+<rect x="340" y="925" width="260" height="86" rx="7" fill="#fcefc4" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="470.0" y="954.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">ACE-Step 1.5</text>
+<text x="470.0" y="976.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">text → music · 3 seeds</text>
+<text x="470.0" y="995.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">Kaggle T4 (ready, not yet run)</text>
+<polyline points="290,968 340,968" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="600,968 650,968" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="670" cy="961" r="7" fill="#f6cd47"/>
+<path d="M659 983 q0 -14 11 -14 q11 0 11 14z" fill="#f6cd47"/>
+<text x="690" y="976" font-size="15" fill="#f6cd47" text-anchor="start" font-weight="600">author picks one by ear</text>
+<text x="690" y="995" font-size="13" fill="#bdbdbd" text-anchor="start" font-weight="400">or imports a licensed track</text>
+<rect x="1000" y="930" width="200" height="76" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1100.0" y="964.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Chosen score</text>
+<text x="1100.0" y="986.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">none chosen yet</text>
+<polyline points="900,968 1000,968" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1490" y="380" width="270" height="170" rx="7" fill="#e3e3e3" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1625.0" y="421.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Mixer</text>
+<text x="1625.0" y="443.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">FFmpeg, no model:</text>
+<text x="1625.0" y="462.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">colour grade per timeline,</text>
+<text x="1625.0" y="481.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">dissolves, voice gate,</text>
+<text x="1625.0" y="500.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">−14 LUFS, subtitles,</text>
+<text x="1625.0" y="519.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">AI end card</text>
+<rect x="1490" y="600" width="270" height="70" rx="7" fill="#f5cf63" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1625.0" y="631.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">Film 16:9 + 9:16</text>
+<text x="1625.0" y="653.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">H.264 + AAC · 24 fps</text>
+<rect x="1490" y="700" width="270" height="80" rx="7" fill="#f5cf63" stroke="#a8a8a8" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="1625.0" y="726.0" font-size="17" fill="#161616" text-anchor="middle" font-weight="600">4 cuts</text>
+<text x="1625.0" y="748.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">long · 90 s</text>
+<text x="1625.0" y="767.0" font-size="13.5" fill="#4a4a4a" text-anchor="middle" font-weight="400">English + Amharic</text>
+<polyline points="1455,470 1490,470" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1200,748 1470,748 1470,515 1490,515" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1200,968 1480,968 1480,535 1490,535" fill="none" stroke="#ececec" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<polyline points="1625,550 1625,600" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<polyline points="1625,670 1625,700" fill="none" stroke="#ececec" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="300" y="1061" width="26" height="18" rx="4" fill="#fcefc4" stroke="#a8a8a8"/>
+<text x="336" y="1075" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">AI model call</text>
+<rect x="530" y="1061" width="26" height="18" rx="4" fill="#e3e3e3" stroke="#a8a8a8"/>
+<text x="566" y="1075" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">plain code (no model)</text>
+<rect x="760" y="1061" width="26" height="18" rx="4" fill="#ffffff" stroke="#a8a8a8"/>
+<text x="796" y="1075" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">input</text>
+<rect x="990" y="1061" width="26" height="18" rx="4" fill="#f5cf63" stroke="#a8a8a8"/>
+<text x="1026" y="1075" font-size="15" fill="#d0d0d0" text-anchor="start" font-weight="400">output</text>
+<circle cx="1232" cy="1064" r="7" fill="#f6cd47"/>
+<path d="M1221 1086 q0 -14 11 -14 q11 0 11 14z" fill="#f6cd47"/>
+<text x="1252" y="1079" font-size="15" fill="#f6cd47" text-anchor="start" font-weight="600">human decision</text>
+</svg>
