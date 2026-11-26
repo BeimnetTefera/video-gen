@@ -1,0 +1,48 @@
+{
+  "image": "part-1.jpg",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "blank wall calendar with unreadable markings, vehicle with a blank license plate",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows a modest office in Addis Ababa in late afternoon light with the man packing his laptop into a black backpack on a desk, with an open door on the right.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The character matches the reference sheet accurately in age, ethnicity, facial hair, glasses, haircut, and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is readable calendar text on the wall poster and text/numbers on the vehicle license plate visible through the window.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and hands are natural without any distortion or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with natural colors and lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

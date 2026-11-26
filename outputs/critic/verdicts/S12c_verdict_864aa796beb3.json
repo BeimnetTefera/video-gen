@@ -1,0 +1,61 @@
+{
+  "image": "S12c_a2_ca0daa5df1ea.png",
+  "passed": false,
+  "score": 0.75,
+  "failed": [
+    "content",
+    "setting"
+  ],
+  "fix": "Mother looking sideways with a small nod, natural real-world setting background.",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The mother is looking directly forward towards the camera instead of looking at him and giving a small nod.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": false,
+      "reason": "The setting is a plain studio backdrop rather than a real-world location as described in the shot.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match the reference images and description accurately in identity, age, hair, and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos present in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Faces, hands, and bodies are natural with no extra or missing limbs or features.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with natural lighting and realistic skin.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is shown calmly and composed, without any signs of hardship or begging.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subjects are positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "image": "S12c_a2_ca0daa5df1ea.png",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The mother holds the folded note and sits calmly and composed, matching the requested action.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother, baby, girl, and boy accurately match the age, appearance, and clothing from the reference image.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image contains no readable text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with correct proportions and no extra or missing features.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with natural lighting and realistic textures.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is portrayed with dignity, looking calm and composed without any signs of hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The family group is centrally positioned in the frame.",
+      "blocking": false
+    }
+  ]
+}

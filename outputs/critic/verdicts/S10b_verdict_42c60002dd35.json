@@ -1,0 +1,46 @@
+{
+  "image": "S10b_master_df92e4312a04.png",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The character stands still holding folded trash, looking down at the floor under a warm bulb light.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The Ethiopian man matches reference image 2 with his short black hair, glasses, green sweater, jeans, and backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is completely free of any readable text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Hands, face, and body are natural with no anatomical distortions.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "It looks like a photorealistic cinematic film still with soft contrast, fine film grain, and warm bulb lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

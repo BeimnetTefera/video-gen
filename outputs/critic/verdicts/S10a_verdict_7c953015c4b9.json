@@ -1,0 +1,40 @@
+{
+  "image": "part-11.jpg",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The image shows the bare floor of a modest room in morning light with nothing on it, shot from ground level as requested.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is completely free of any readable text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "There are no people, faces, or hands visible in the image, so anatomy checks are not applicable.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image is a photorealistic cinematic film still with soft contrast, fine film grain, and natural window light.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The floor and perspective lines are centered horizontally, matching the composition requirement.",
+      "blocking": false
+    }
+  ]
+}

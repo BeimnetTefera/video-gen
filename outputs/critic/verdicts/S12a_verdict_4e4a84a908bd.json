@@ -1,0 +1,61 @@
+{
+  "image": "part-15.jpg",
+  "passed": false,
+  "score": 0.75,
+  "failed": [
+    "no_text",
+    "composition"
+  ],
+  "fix": "a blank banknote with its printing hidden by the fingers, centred composition focusing on the central interaction",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows the man crouched at the mother's eye level beside the step, holding out his hand.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The adult protagonist accurately matches reference image 2 in appearance, age, glasses, and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children accurately match reference image 3 in appearance, clothing, and arrangement.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is readable text/digits visible on the banknote held by the man.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural without distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with appropriate lighting and lens look.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is portrayed calmly and with dignity, sitting composed without visible signs of distress.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subject and interaction are positioned on the left side rather than near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "image": "S13a_curb.jpg",
+  "passed": false,
+  "score": 0.667,
+  "failed": [
+    "no_text",
+    "composition"
+  ],
+  "fix": "blank license plate without text, centrally framed subject",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows a man standing at the curb watching a blue-and-white minibus at dusk.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The protagonist matches the reference image with his facial features, glasses, beard, and outfit consisting of a light-blue shirt, dark-grey jacket, and black backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There are readable numbers and letters on the vehicle license plate and signage in the background.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and proportions of the main character are natural with no distortion.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic style with dusk lighting and natural film grain.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subject is positioned on the left side of the frame rather than near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

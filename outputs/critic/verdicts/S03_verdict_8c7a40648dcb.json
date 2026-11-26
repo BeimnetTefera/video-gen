@@ -1,0 +1,60 @@
+{
+  "image": "S03_master_539e9d907afd.png",
+  "passed": false,
+  "score": 0.875,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "blank vehicle license plate without any numbers or letters",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts the man stopping beside the blue-and-white minibus looking back, with the mother and children in the background.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The adult protagonist matches reference image 2 in age, hair, beard, glasses, and dark suit with backpack.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children in the background match reference image 3 in appearance and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "The vehicle's front license plate has blurry, unreadable characters.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with no extra or missing limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic style with golden hour lighting and shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is shown calmly and with dignity.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal center.",
+      "blocking": false
+    }
+  ]
+}

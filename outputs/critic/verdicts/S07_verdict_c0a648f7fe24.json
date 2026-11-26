@@ -1,0 +1,66 @@
+{
+  "image": "part-8.jpg",
+  "passed": false,
+  "score": 0.889,
+  "failed": [
+    "identity_R4"
+  ],
+  "fix": "five younger children sitting on the wooden doorstep with the host parents",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts a morning scene with a modest chika-walled house, corrugated roof, wooden door, host parents standing at the door, and five students walking away from the camera.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The scene is set outdoors in a realistic rural landscape with traditional houses and hills, not a studio backdrop.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R4",
+      "pass": false,
+      "reason": "The host parents are visible, but the five younger children mentioned in the reference description are absent from the doorstep scene.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The younger protagonist matches reference image 3 with his dark-green sweater, blue jeans, black backpack, and rectangular glasses.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos present in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All human figures have natural anatomies with correct limbs, fingers, and facial features.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with natural morning lighting and consistent styling.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The host family is portrayed with dignity, standing warmly at their doorway welcoming visitors.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subjects and narrative action are balanced across the center of the wide frame.",
+      "blocking": false
+    }
+  ]
+}

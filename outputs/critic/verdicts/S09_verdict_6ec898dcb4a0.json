@@ -1,0 +1,52 @@
+{
+  "image": "S09_a2_71782387006f.png",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot shows a young man sitting on a mattress in a modest room with morning light.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The setting is a modest bedroom with a window and a bed, not a studio backdrop.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The man matches the reference image: same Ethiopian features, glasses, green sweater, blue jeans, and backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no visible text, letters, numbers, or logos in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Hands, face, and body are natural with correct proportions and no extra or missing parts.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image is a photorealistic cinematic film still with soft contrast and natural lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned centrally in the frame.",
+      "blocking": false
+    }
+  ]
+}

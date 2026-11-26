@@ -1,0 +1,61 @@
+{
+  "image": "part-16.jpg",
+  "passed": false,
+  "score": 0.75,
+  "failed": [
+    "content",
+    "identity_R1"
+  ],
+  "fix": "Close-up of the same folded banknote now in her hand, his hand withdrawing, a light-blue shirt cuff",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The shot is a medium-wide shot of the mother and children, not a close-up of the banknote in her hand with the man withdrawing.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": false,
+      "reason": "The man in the frame is only partially visible as an arm and hand on the left, failing to show his full identity and clothing from reference 2.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match reference image 3 in appearance, clothing, and arrangement.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There are no readable letters, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with correct proportions and no distortions.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with natural golden hour lighting and shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is shown calmly and composed, without signs of begging or hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subjects (mother and children) are positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

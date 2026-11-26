@@ -1,0 +1,54 @@
+{
+  "image": "part-2.jpg",
+  "passed": false,
+  "score": 0.857,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "plain banknote with its printing hidden by the thumb",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows a close-up of an open palm holding a folded banknote with the thumb covering part of it, and the sleeve of a light-blue shirt and dark-grey jacket at the edge of the frame.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The image shows a realistic natural setting, avoiding a plain studio backdrop.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The visible hand, skin tone, light-blue button-up shirt cuff, and dark-grey jacket sleeve correctly match the protagonist's attire from the reference.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "The banknote in the palm displays partially readable numbers and design elements.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "The hand anatomy is natural with correctly proportioned fingers and thumb.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with natural lighting and shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The hand holding the banknote is positioned near the centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

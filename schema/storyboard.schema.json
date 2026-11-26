@@ -117,6 +117,10 @@
         },
         "mixer": {
           "$ref": "#/$defs/provider"
+        },
+        "critic": {
+          "$ref": "#/$defs/provider",
+          "description": "Optional: the vision model that checks keyframes (python -m pipeline critic). Defaults to the director's Gemini settings."
         }
       }
     },

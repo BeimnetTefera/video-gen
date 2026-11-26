@@ -1,0 +1,54 @@
+{
+  "image": "part-10.jpg",
+  "passed": false,
+  "score": 0.857,
+  "failed": [
+    "identity_R2"
+  ],
+  "fix": "clean-shaven face",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The image correctly shows the young man kneeling and folding a mattress in a modest room with morning window light.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The setting is a rustic, modest room with mud walls and a mattress on the floor, matching the description.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": false,
+      "reason": "The man in image 1 has a beard and mustache, whereas the reference sheet character is clean-shaven.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Hands, face, and body proportions are natural with no anatomical distortions.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The visual style is photorealistic with a cinematic film look and soft window lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The subject is centrally positioned in the frame.",
+      "blocking": false
+    }
+  ]
+}

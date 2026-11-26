@@ -1,0 +1,48 @@
+{
+  "image": "part-7.jpg",
+  "passed": true,
+  "score": 0.833,
+  "failed": [
+    "composition"
+  ],
+  "fix": "center the main subject horizontally in the frame",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The image clearly shows dusk, university students with bags walking away along a road, with figures small in the frame, matching all criteria.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The protagonist on the right side matches reference image 2 with the correct dark-green crew-neck sweater, blue jeans, black backpack, glasses, and general appearance.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is free of readable text, letters, numbers, and logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "The anatomy, faces, and bodies of all figures appear natural with no obvious distortions.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The style is a photorealistic cinematic film still with appropriate lighting, warm tones, and fine grain.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subject is positioned on the right side of the frame rather than near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

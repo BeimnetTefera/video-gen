@@ -164,6 +164,24 @@ class Planned:
     uploaded: bool = False
 
 
+def master_inputs(board: dict, shot: dict, choice: registry.Choice, prompt: str,
+                  seed: int | None = None) -> tuple[dict, list[Path], list]:
+    """Everything that affects a master image (its cache hash), plus its reference files and crops.
+    Shared with the critic loop, whose first attempt is exactly this pipeline's master."""
+    cfg = choice.config
+    side = master_side(cfg)
+    model = cfg["model"] if choice.mode == "real" else "mock"
+    params = {k: v for k, v in cfg["params"].items() if k not in ("draft", "sizes", "master_side")}
+    chars = shot_characters(board, shot)
+    refs = [_root() / c["reference"] for c in chars]
+    crops = [c.get("reference_crop") for c in chars]
+    m_inputs = {"prompt": prompt, "model": model, "seed": shot["seed"] if seed is None else seed,
+                "size": [side, side], "params": params, "references": refs}
+    if any(crops):
+        m_inputs["reference_crops"] = crops
+    return m_inputs, refs, crops
+
+
 def plan(board: dict, choice: registry.Choice, ratios: list[str], only: str | None = None,
          out_dir: Path | None = None) -> list[Planned]:
     out_dir = Path(out_dir or paths.KEYFRAMES)
@@ -177,20 +195,11 @@ def plan(board: dict, choice: registry.Choice, ratios: list[str], only: str | No
     else:
         shots = [s for s in board["shots"] if needs_keyframe(s)]
 
-    cfg = choice.config
-    side = master_side(cfg)
-    model = cfg["model"] if choice.mode == "real" else "mock"
-    params = {k: v for k, v in cfg["params"].items() if k not in ("draft", "sizes", "master_side")}
+    side = master_side(choice.config)
     items = []
     for shot in shots:
         prompt = build_prompt(board, shot)
-        chars = shot_characters(board, shot)
-        refs = [_root() / c["reference"] for c in chars]
-        crops = [c.get("reference_crop") for c in chars]
-        m_inputs = {"prompt": prompt, "model": model, "seed": shot["seed"], "size": [side, side],
-                    "params": params, "references": refs}
-        if any(crops):
-            m_inputs["reference_crops"] = crops
+        m_inputs, refs, crops = master_inputs(board, shot, choice, prompt)
         master = cache.output_path(out_dir / "masters", f"{shot['id']}_master", m_inputs, "png")
         W = H = side
         own = user_image(shot)

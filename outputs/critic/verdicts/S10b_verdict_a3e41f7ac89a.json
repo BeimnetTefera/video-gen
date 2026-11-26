@@ -1,0 +1,48 @@
+{
+  "image": "part-12.jpg",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "identity_R2"
+  ],
+  "fix": "clean-shaven face",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The man stands holding folded blankets/frash and looking down at the floor.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": false,
+      "reason": "The character in image 1 has facial hair (beard and mustache), whereas the reference image 2 shows him clean-shaven.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no text, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "The hands and facial anatomy appear natural without any distortions or extra digits.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with soft window lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

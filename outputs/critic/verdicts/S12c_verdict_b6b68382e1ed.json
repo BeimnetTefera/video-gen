@@ -1,0 +1,55 @@
+{
+  "image": "S12c_master_8b83a61ca6e4.png",
+  "passed": false,
+  "score": 0.714,
+  "failed": [
+    "content",
+    "identity_R3"
+  ],
+  "fix": "A mother holding a folded note looking and giving a small nod; sleeping baby wrapped in a grey shawl on her lap",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The shot depicts a family portrait sitting together instead of a mother holding a folded note and giving a small nod.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": false,
+      "reason": "The baby is wrapped in a white netela-like shawl instead of the specified grey shawl.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The picture is entirely free of text, letters, and numbers.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with no anatomical deformities.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic style with natural lighting and film look.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is shown with calm and composed dignity, without signs of hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subjects are centrally positioned on the step.",
+      "blocking": false
+    }
+  ]
+}

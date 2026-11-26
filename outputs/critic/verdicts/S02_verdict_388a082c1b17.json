@@ -1,0 +1,60 @@
+{
+  "image": "part-3.jpg",
+  "passed": true,
+  "score": 0.875,
+  "failed": [
+    "composition"
+  ],
+  "fix": "centrally framed composition focusing on the subjects",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The scene correctly depicts a roadside minibus stop in Addis Ababa with blue-and-white minibuses, the mother and three children sitting on a low step, and the man walking past them.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The walking man matches the reference image 2 with his hairstyle, glasses, jacket, shirt, trousers, and black backpack.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and her three children (baby in shawl, girl in navy sweater, boy in grey sweater) accurately match reference image 3 in appearance and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All human figures have natural anatomy without distorted limbs, extra fingers, or merging.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with golden hour lighting, natural colors, and cinematic texture.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is portrayed calmly and with dignity, seated peacefully without begging or signs of hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subjects are distributed across the left and right rather than being near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

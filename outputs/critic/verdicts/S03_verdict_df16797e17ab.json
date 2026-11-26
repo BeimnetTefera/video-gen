@@ -1,0 +1,60 @@
+{
+  "image": "part-5.jpg",
+  "passed": false,
+  "score": 0.875,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "plain blue-and-white minibus without any numbers, letters, or text markings",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts the man beside a blue-and-white minibus looking over his shoulder, with the mother and children in the background.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The adult protagonist matches the reference image and description precisely.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match reference image 3 and the provided description.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "Visible numbers and letters appear on the side of the blue minibus.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with no anatomical deformities.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a consistent photorealistic cinematic film still aesthetic with shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is seated calmly and composed with her children, showing dignity.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

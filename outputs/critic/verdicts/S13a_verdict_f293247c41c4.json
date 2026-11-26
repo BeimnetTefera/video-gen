@@ -1,0 +1,48 @@
+{
+  "image": "S13a_a3_e1bcb6c2a6ae.png",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "blank license plates with hidden text and clear bus destination boards with no readable letters",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts the man standing at the curb at dusk with buses in the background.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The man matches the reference image and description accurately in age, facial hair, glasses, hairstyle, and clothing.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is a readable license plate on the front of the left bus and visible text/logos on the bus destination boards.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Hands, face, and body anatomy are natural with no distortions.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with golden hour/dusk lighting and correct photographic qualities.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned centrally in the frame.",
+      "blocking": false
+    }
+  ]
+}

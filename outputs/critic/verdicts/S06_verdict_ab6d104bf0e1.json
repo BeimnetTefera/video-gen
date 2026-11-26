@@ -1,0 +1,46 @@
+{
+  "image": "S06_church.jpg",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts students wrapped in gabis with candlelight in a church interior as requested.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The main protagonist matches the facial features, age, hair, glasses, and green sweater from the reference image.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos present in the frame.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and hands are natural without any deformations or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with appropriate candlelight and grain.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is centered in the horizontal frame.",
+      "blocking": false
+    }
+  ]
+}

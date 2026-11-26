@@ -1,0 +1,66 @@
+{
+  "image": "part-8.jpg",
+  "passed": true,
+  "score": 0.889,
+  "failed": [
+    "composition"
+  ],
+  "fix": "centrally composed subject",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts a morning scene with a modest home with chika walls, a corrugated roof and wooden door, host parents standing at the open door, and five students walking in, seen from behind.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The scene is correctly set outdoors in an Ethiopian village next to a modest house, not in a studio or mismatched location.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R4",
+      "pass": true,
+      "reason": "The host parents stand at the door matching reference image 2 in age, clothing, and facial features.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The younger protagonist in the foreground matches reference image 3 with his thin rectangular glasses, green crew-neck sweater, blue jeans, and black backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All figures have correct and natural human anatomy with no distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with appropriate lighting, soft contrast, and fine film grain.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The host family is portrayed with dignity, standing warmly at their doorway welcoming guests.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main action and figures are spread across the frame and not strictly near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

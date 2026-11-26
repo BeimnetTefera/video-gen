@@ -1,0 +1,61 @@
+{
+  "image": "part-8.jpg",
+  "passed": false,
+  "score": 0.75,
+  "failed": [
+    "identity_R4",
+    "composition"
+  ],
+  "fix": "host parents seated together on a wooden doorstep, centered horizontal composition",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot depicts a morning scene with a modest chika-walled house, parents at the door, and five students walking away from the camera.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R4",
+      "pass": false,
+      "reason": "The host parents are standing at the open door instead of sitting on a wooden doorstep as described.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The younger protagonist matches the reference with slim build, short hair, glasses, green sweater, and black backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is completely free of visible text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and limbs for all people in the shot are natural and correctly rendered.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The style is a photorealistic cinematic film still with warm desaturated tones and soft contrast.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The family is portrayed with dignity as generous hosts, showing modest means rather than helplessness.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subjects and composition are heavily balanced to the right side rather than the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

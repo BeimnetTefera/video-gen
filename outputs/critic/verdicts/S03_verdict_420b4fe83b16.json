@@ -1,0 +1,60 @@
+{
+  "image": "S03_a2_ef4fa22359a2.png",
+  "passed": false,
+  "score": 0.875,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "plain minibus with blank side panels and no letters or numbers",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows the man beside a blue-and-white minibus looking back with one hand in his pocket, with the mother and children soft and out of focus in the background.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The adult male protagonist accurately matches reference image 2 with his appearance, facial hair, glasses, and suit.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children in the background match reference image 3 with proper attire, white netela, children's sweaters, and baby shawl.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is indistinct blurred writing and vehicle markings visible on the side of the minibus.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All visible faces, hands, and bodies are natural without any distortion or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still look with appropriate golden hour lighting and shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is depicted calmly and with dignity, showing no signs of hardship or begging.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal center of the frame.",
+      "blocking": false
+    }
+  ]
+}

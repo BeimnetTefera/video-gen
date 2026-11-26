@@ -1,0 +1,46 @@
+{
+  "image": "part-9.jpg",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The image correctly depicts a night scene inside a modest room with five students lying side by side under blankets on mattresses, lit by a single bulb from above at a high angle.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The central figure matches the reference image and description: an Ethiopian man wearing thin rectangular black glasses and a dark green crew-neck sweater.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos present in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All bodies, faces, and hands appear natural without any anatomical distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with a single warm bulb lighting style and film grain.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The group of students acting as the main subject is centered horizontally on the floor mattresses.",
+      "blocking": false
+    }
+  ]
+}

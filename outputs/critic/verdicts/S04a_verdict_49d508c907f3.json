@@ -1,0 +1,52 @@
+{
+  "image": "part-4.jpg",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows the mother seated on a low concrete step with her three children, including the eldest girl leaning on her shoulder, under appropriate lighting.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match the descriptions and references provided in terms of appearance, clothing, and positioning.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is free of any prominent readable text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with correct proportions and no anatomical anomalies.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still quality with natural lighting, film grain, and appropriate depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother appears calm, composed, and dignified, showing no signs of begging, tears, or extreme hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject group is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

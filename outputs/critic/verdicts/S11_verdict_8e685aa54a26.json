@@ -1,0 +1,60 @@
+{
+  "image": "part-14.jpg",
+  "passed": false,
+  "score": 0.875,
+  "failed": [
+    "no_text"
+  ],
+  "fix": "blank vehicle bodywork without any numbers or text",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot shows a close-up of the adult protagonist at a minibus stop.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The scene is set outdoors near a minibus stop, not in a studio.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "Younger protagonist is not present in this shot; adult protagonist is shown.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The adult protagonist matches the reference image with correct age, beard, glasses, shirt, and jacket.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is indistinct text or numbers visible on the blue and white vehicle on the left.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and features of the visible subject appear natural.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with natural lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned centrally in the frame.",
+      "blocking": false
+    }
+  ]
+}

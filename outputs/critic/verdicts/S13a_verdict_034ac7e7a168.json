@@ -1,0 +1,49 @@
+{
+  "image": "S13a_a2_5f6a0132f8a9.png",
+  "passed": false,
+  "score": 0.667,
+  "failed": [
+    "content",
+    "no_text"
+  ],
+  "fix": "minibus in blurred foreground, blank license plate",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The minibus is in the background behind the subject, not in the foreground.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The character correctly matches the reference image and description for identity, clothing, and features.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is a visible license plate on the minibus with readable numbers and letters.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "The anatomy of the subject's face, hands, and body looks natural without defects.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with natural lighting and grain.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

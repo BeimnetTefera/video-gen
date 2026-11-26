@@ -1,0 +1,49 @@
+{
+  "image": "S06_master_598b69891b4e.png",
+  "passed": false,
+  "score": 0.667,
+  "failed": [
+    "content",
+    "identity_R2"
+  ],
+  "fix": "shoulders wrapped in traditional Ethiopian gabis, clean-shaven face",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The shot shows a dark-green crew-neck sweater instead of shoulders wrapped in gabis.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": false,
+      "reason": "The character in image 1 has a faint mustache/stubble whereas the reference shows a clean-shaven face.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The picture is free of readable text and logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Faces, hands and bodies are natural with no artifacts or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still look with fine grain and warm lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

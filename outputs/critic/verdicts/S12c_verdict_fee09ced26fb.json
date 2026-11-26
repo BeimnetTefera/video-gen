@@ -1,0 +1,56 @@
+{
+  "image": "S12c_master_8b83a61ca6e4.png",
+  "passed": false,
+  "score": 0.571,
+  "failed": [
+    "content",
+    "identity_R3",
+    "style"
+  ],
+  "fix": "Medium close-up framing of the mother holding a folded note and giving a subtle nod, sleeping baby wrapped in a solid grey shawl, cinematic golden hour into dusk lighting.",
+  "model": "gemini-3.5-flash",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The framing is a wide group portrait looking at the camera rather than a medium close-up holding a folded note.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": false,
+      "reason": "The sleeping baby is wrapped in a white net blanket rather than the required solid grey shawl.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image contains no visible text or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Facial features and limbs appear natural and properly rendered.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": false,
+      "reason": "The image features flat studio portrait lighting instead of golden hour dusk atmosphere.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother maintains a calm, dignified posture and expression.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The subjects are positioned at the horizontal center of the frame.",
+      "blocking": false
+    }
+  ]
+}

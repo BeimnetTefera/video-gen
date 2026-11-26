@@ -1,0 +1,233 @@
+{
+  "critic": "gemini-3.8-flash",
+  "shots": {
+    "S01b": {
+      "image": "C:/Users/beimn/OneDrive/Desktop/Video-gen-harness/assets/manual/images/part-2.jpg",
+      "passed": false,
+      "score": 0.857,
+      "failed": [
+        "no_text"
+      ],
+      "fix": "plain banknote with its printing hidden by the thumb",
+      "model": "gemini-3.5-flash-lite",
+      "checks": [
+        {
+          "id": "content",
+          "pass": true,
+          "reason": "The shot correctly shows a close-up of an open palm holding a folded banknote with the thumb covering part of it, and the sleeve of a light-blue shirt and dark-grey jacket at the edge of the frame.",
+          "blocking": true
+        },
+        {
+          "id": "setting",
+          "pass": true,
+          "reason": "The image shows a realistic natural setting, avoiding a plain studio backdrop.",
+          "blocking": true
+        },
+        {
+          "id": "identity_R1",
+          "pass": true,
+          "reason": "The visible hand, skin tone, light-blue button-up shirt cuff, and dark-grey jacket sleeve correctly match the protagonist's attire from the reference.",
+          "blocking": true
+        },
+        {
+          "id": "no_text",
+          "pass": false,
+          "reason": "The banknote in the palm displays partially readable numbers and design elements.",
+          "blocking": true
+        },
+        {
+          "id": "anatomy",
+          "pass": true,
+          "reason": "The hand anatomy is natural with correctly proportioned fingers and thumb.",
+          "blocking": true
+        },
+        {
+          "id": "style",
+          "pass": true,
+          "reason": "The image has a photorealistic film still look with natural lighting and shallow depth of field.",
+          "blocking": true
+        },
+        {
+          "id": "composition",
+          "pass": true,
+          "reason": "The hand holding the banknote is positioned near the centre of the frame.",
+          "blocking": false
+        }
+      ]
+    },
+    "S07": {
+      "image": "C:/Users/beimn/OneDrive/Desktop/Video-gen-harness/assets/manual/images/part-8.jpg",
+      "passed": true,
+      "score": 0.889,
+      "failed": [
+        "composition"
+      ],
+      "fix": "centrally composed subject",
+      "model": "gemini-3.5-flash-lite",
+      "checks": [
+        {
+          "id": "content",
+          "pass": true,
+          "reason": "The shot depicts a morning scene with a modest home with chika walls, a corrugated roof and wooden door, host parents standing at the open door, and five students walking in, seen from behind.",
+          "blocking": true
+        },
+        {
+          "id": "setting",
+          "pass": true,
+          "reason": "The scene is correctly set outdoors in an Ethiopian village next to a modest house, not in a studio or mismatched location.",
+          "blocking": true
+        },
+        {
+          "id": "identity_R4",
+          "pass": true,
+          "reason": "The host parents stand at the door matching reference image 2 in age, clothing, and facial features.",
+          "blocking": true
+        },
+        {
+          "id": "identity_R2",
+          "pass": true,
+          "reason": "The younger protagonist in the foreground matches reference image 3 with his thin rectangular glasses, green crew-neck sweater, blue jeans, and black backpack.",
+          "blocking": true
+        },
+        {
+          "id": "no_text",
+          "pass": true,
+          "reason": "There is no readable text, letters, numbers, or logos visible in the image.",
+          "blocking": true
+        },
+        {
+          "id": "anatomy",
+          "pass": true,
+          "reason": "All figures have correct and natural human anatomy with no distortions or extra limbs.",
+          "blocking": true
+        },
+        {
+          "id": "style",
+          "pass": true,
+          "reason": "The image has a photorealistic cinematic film still quality with appropriate lighting, soft contrast, and fine film grain.",
+          "blocking": true
+        },
+        {
+          "id": "dignity",
+          "pass": true,
+          "reason": "The host family is portrayed with dignity, standing warmly at their doorway welcoming guests.",
+          "blocking": true
+        },
+        {
+          "id": "composition",
+          "pass": false,
+          "reason": "The main action and figures are spread across the frame and not strictly near the horizontal centre.",
+          "blocking": false
+        }
+      ]
+    },
+    "S09": {
+      "image": "C:/Users/beimn/OneDrive/Desktop/Video-gen-harness/assets/manual/images/part-10.jpg",
+      "passed": false,
+      "score": 0.857,
+      "failed": [
+        "identity_R2"
+      ],
+      "fix": "clean-shaven face",
+      "model": "gemini-3.5-flash-lite",
+      "checks": [
+        {
+          "id": "content",
+          "pass": true,
+          "reason": "The image correctly shows the young man kneeling and folding a mattress in a modest room with morning window light.",
+          "blocking": true
+        },
+        {
+          "id": "setting",
+          "pass": true,
+          "reason": "The setting is a rustic, modest room with mud walls and a mattress on the floor, matching the description.",
+          "blocking": true
+        },
+        {
+          "id": "identity_R2",
+          "pass": false,
+          "reason": "The man in image 1 has a beard and mustache, whereas the reference sheet character is clean-shaven.",
+          "blocking": true
+        },
+        {
+          "id": "no_text",
+          "pass": true,
+          "reason": "There is no readable text, numbers, or logos visible in the image.",
+          "blocking": true
+        },
+        {
+          "id": "anatomy",
+          "pass": true,
+          "reason": "Hands, face, and body proportions are natural with no anatomical distortions.",
+          "blocking": true
+        },
+        {
+          "id": "style",
+          "pass": true,
+          "reason": "The visual style is photorealistic with a cinematic film look and soft window lighting.",
+          "blocking": true
+        },
+        {
+          "id": "composition",
+          "pass": true,
+          "reason": "The subject is centrally positioned in the frame.",
+          "blocking": false
+        }
+      ]
+    },
+    "S10b": {
+      "image": "C:/Users/beimn/OneDrive/Desktop/Video-gen-harness/assets/manual/images/part-12.jpg",
+      "passed": false,
+      "score": 0.857,
+      "failed": [
+        "identity_R2"
+      ],
+      "fix": "clean-shaven face",
+      "model": "gemini-3.5-flash-lite",
+      "checks": [
+        {
+          "id": "content",
+          "pass": true,
+          "reason": "The character stands holding a folded blanket and looks down at the floor.",
+          "blocking": true
+        },
+        {
+          "id": "setting",
+          "pass": true,
+          "reason": "The setting is an indoor room with rustic mud-brick walls and a window, not a studio.",
+          "blocking": true
+        },
+        {
+          "id": "identity_R2",
+          "pass": false,
+          "reason": "The character in image 1 has a beard, whereas the reference sheet shows a clean-shaven face.",
+          "blocking": true
+        },
+        {
+          "id": "no_text",
+          "pass": true,
+          "reason": "The image is free of any text, numbers, or logos.",
+          "blocking": true
+        },
+        {
+          "id": "anatomy",
+          "pass": true,
+          "reason": "Anatomy and hands appear natural without any distortions or extra limbs.",
+          "blocking": true
+        },
+        {
+          "id": "style",
+          "pass": true,
+          "reason": "The image has a photorealistic cinematic film still quality with soft window lighting.",
+          "blocking": true
+        },
+        {
+          "id": "composition",
+          "pass": true,
+          "reason": "The main subject is positioned near the horizontal centre of the frame.",
+          "blocking": false
+        }
+      ]
+    }
+  }
+}

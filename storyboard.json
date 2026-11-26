@@ -173,6 +173,24 @@
         "vertical": "fit_blur"
       },
       "notes": "Local FFmpeg. Sound: D-56 voice gate (music silent under narration) replaces sidechain ducking; two-pass loudnorm."
+    },
+    "critic": {
+      "mode": "real",
+      "model": "gemini-3.8-flash",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+      "params": {
+        "temperature": 0.1,
+        "max_attempts": 3,
+        "fallback_models": [
+          "gemini-3.7-flash",
+          "gemini-3.5-flash",
+          "gemini-3.5-flash-lite",
+          "gemini-flash-lite-latest",
+          "gemini-3.1-flash-lite"
+        ],
+        "min_interval_s": 6
+      },
+      "notes": "Vision checker for keyframes (generator -> critic -> redo). Same Gemini key as the director."
     }
   },
   "music_cues": [

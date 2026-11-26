@@ -1,0 +1,61 @@
+{
+  "image": "S03_a3_4f361abdc666.png",
+  "passed": false,
+  "score": 0.75,
+  "failed": [
+    "identity_R1",
+    "no_text"
+  ],
+  "fix": "ethiopian man wearing a black backpack, clean vehicle with blank license plate",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot clearly depicts the man stopped beside the blue-and-white minibus looking back, with the mother and children softly out of focus in the background.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": false,
+      "reason": "The protagonist in Image 1 is missing his black backpack shown in the reference sheet.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children in the background match the reference description with correct clothing, white netela, and positioning.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "A license plate with readable numbers and letters is visible on the rear left of the minibus.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All visible anatomy, faces, hands, and bodies appear natural without distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic cinematic film still quality with golden hour lighting and shallow depth of field.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother is seated calmly and composed with her children, showing dignity without signs of hardship.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal center of the frame.",
+      "blocking": false
+    }
+  ]
+}

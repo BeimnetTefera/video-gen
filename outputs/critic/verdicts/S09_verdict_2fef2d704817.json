@@ -1,0 +1,46 @@
+{
+  "image": "S09_a2_71782387006f.png",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot correctly shows the young man sitting on the bed in a modest room with morning light.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The man matches the reference image and description: Ethiopian man with short black hair, glasses, green sweater, jeans, and a backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, or logos visible in the frame.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and limbs are natural with correct fingers and facial features.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image is a photorealistic film still with soft contrast and appropriate lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The subject is centrally positioned in the horizontal frame.",
+      "blocking": false
+    }
+  ]
+}

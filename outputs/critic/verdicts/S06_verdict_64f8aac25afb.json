@@ -1,0 +1,48 @@
+{
+  "image": "S06_a2_8bf456a0e8e8.png",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "content"
+  ],
+  "fix": "Night scene illuminated by warm candlelight and students' shoulders wrapped in traditional gabis",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The shot depicts a daytime or well-lit interior with a lamp rather than candlelight, and the character is wearing a plaid scarf/gabi draped over his shoulders instead of a gabi shawl wrapped correctly.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The character matches the younger protagonist from the reference sheet in age, face, hair, glasses, and green sweater.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "There is no readable text, letters, numbers, or logos visible in the image.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Anatomy and features of the face and visible body parts are natural and well-formed.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image maintains a photorealistic film still look with fine film grain, soft contrast, and warm cinematic lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal center of the frame.",
+      "blocking": false
+    }
+  ]
+}

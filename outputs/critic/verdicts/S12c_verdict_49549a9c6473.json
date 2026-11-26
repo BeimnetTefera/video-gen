@@ -1,0 +1,55 @@
+{
+  "image": "S12c_mother.jpg",
+  "passed": false,
+  "score": 0.714,
+  "failed": [
+    "no_text",
+    "composition"
+  ],
+  "fix": "a centrally composed medium close-up shot of the mother in the middle of the frame, holding a blank piece of paper with no text or currency markings, blurred background without legible numbers or letters on vehicles",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The main subject holds a note, looks up calmly, and is shown in a medium close-up.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match the reference images and description in age, clothing, and appearance.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "There is a visible banknote held in the hand and number plates on the vehicles in the background containing readable text and numbers.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Faces, hands, and bodies appear natural without distortions or extra digits.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with golden hour lighting and natural textures.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother looks calm and composed, showing dignity without signs of severe hardship or crying.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": false,
+      "reason": "The main subject is positioned on the right side of the frame rather than near the horizontal centre.",
+      "blocking": false
+    }
+  ]
+}

@@ -17,6 +17,7 @@ PLANNED = {
     "translate",  # machine draft of the narration in another language (D-80)
     "kaggle",   # GPU notebooks on the user's Kaggle account (pipeline/core/kaggle_runner.py)
     "manual",
+    "critic",   # generator -> vision critic -> redo loop for keyframes (pipeline/scenes/critic.py)
     "retime",   # timeline from the real narration lengths (pipeline/core/retime.py)   # import hand-made pictures and clips (pipeline/scenes/manual.py)
 }
 

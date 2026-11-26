@@ -1,0 +1,48 @@
+{
+  "image": "S09_master_51cd4445ec0b.png",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "content"
+  ],
+  "fix": "He sits up on the bed, beginning to fold it",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The character is standing instead of sitting up on the bed and folding it, and the action described is missing.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": true,
+      "reason": "The character correctly matches the reference image and description for age, ethnicity, hair, glasses, clothing, and backpack.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is free of readable text, letters, numbers, and logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Faces, hands, and body proportions are natural with no extra or missing limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic film still look with soft contrast and cinematic lighting.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

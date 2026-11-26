@@ -1,0 +1,48 @@
+{
+  "image": "part-10.jpg",
+  "passed": false,
+  "score": 0.833,
+  "failed": [
+    "identity_R2"
+  ],
+  "fix": "clean-shaven face",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The shot shows the requested scene with morning window light, the man kneeling and folding bedding in a modest room.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R2",
+      "pass": false,
+      "reason": "The character in image 1 has a beard and mustache, whereas the reference image 2 shows a clean-shaven face.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The picture is free of any readable text, letters, numbers, and logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "Hands, body, and facial features appear natural without distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still quality with appropriate warm lighting and soft contrast.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main subject is positioned near the horizontal centre of the frame.",
+      "blocking": false
+    }
+  ]
+}

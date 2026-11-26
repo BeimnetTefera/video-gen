@@ -1,0 +1,52 @@
+{
+  "image": "part-6.jpg",
+  "passed": true,
+  "score": 1.0,
+  "failed": [],
+  "fix": "",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": true,
+      "reason": "The three children are seated on a wooden doorstep in the exact requested arrangement: older girl holding the toddler on her lap, and the boy leaning on her shoulder.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R4",
+      "pass": true,
+      "reason": "The children match the reference descriptions in age, clothing style, and colors (rust-orange dress, mustard top, rust sweater).",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": true,
+      "reason": "The image is free of any text, letters, numbers, or logos.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural with correct proportions and no extra or missing limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a photorealistic cinematic film still look with appropriate warmth, soft contrast, and lighting matching the description.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The family is depicted respectfully, showing modest means without looking helpless or destitute.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The children are framed centrally in the doorway, suitable for a centered vertical crop.",
+      "blocking": false
+    }
+  ]
+}

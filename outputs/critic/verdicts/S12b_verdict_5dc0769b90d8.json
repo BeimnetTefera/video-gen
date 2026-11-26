@@ -1,0 +1,67 @@
+{
+  "image": "part-16.jpg",
+  "passed": false,
+  "score": 0.778,
+  "failed": [
+    "content",
+    "no_text"
+  ],
+  "fix": "Close-up of the banknote in her hand, clean vehicles without license plate numbers",
+  "model": "gemini-3.5-flash-lite",
+  "checks": [
+    {
+      "id": "content",
+      "pass": false,
+      "reason": "The shot shows a medium-wide framing of the mother and children rather than a close-up of the banknote and withdrawing hand.",
+      "blocking": true
+    },
+    {
+      "id": "setting",
+      "pass": true,
+      "reason": "The scene is correctly set outdoors on a city street with minibuses and people.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R1",
+      "pass": true,
+      "reason": "The visible sleeve and hand match the light-blue shirt cuff and dark jacket of the male protagonist.",
+      "blocking": true
+    },
+    {
+      "id": "identity_R3",
+      "pass": true,
+      "reason": "The mother and children match reference image 3 in appearance, clothing, and features.",
+      "blocking": true
+    },
+    {
+      "id": "no_text",
+      "pass": false,
+      "reason": "Readable text or vehicle markings are visible on the minibuses in the background.",
+      "blocking": true
+    },
+    {
+      "id": "anatomy",
+      "pass": true,
+      "reason": "All faces, hands, and bodies appear natural without distortions or extra limbs.",
+      "blocking": true
+    },
+    {
+      "id": "style",
+      "pass": true,
+      "reason": "The image has a realistic cinematic look with appropriate golden hour lighting and film quality.",
+      "blocking": true
+    },
+    {
+      "id": "dignity",
+      "pass": true,
+      "reason": "The mother appears calm, composed, and dignified without overt signs of distress.",
+      "blocking": true
+    },
+    {
+      "id": "composition",
+      "pass": true,
+      "reason": "The main group of mother and children is positioned near the center of the frame.",
+      "blocking": false
+    }
+  ]
+}

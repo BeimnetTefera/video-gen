@@ -62,6 +62,13 @@ def _keyframes_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--ratio", choices=["9:16", "16:9", "both"], default="both")
 
 
+def _critic_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--shots", metavar="IDS", help="several shots, comma separated, e.g. S06,S12c")
+    p.add_argument("--judge-only", action="store_true",
+                   help="only judge the pictures the film uses now; generate nothing")
+    p.add_argument("--attempts", type=int, metavar="N", help="tries per shot (default 3)")
+
+
 def _shots_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--kaggle-pack", action="store_true",
                    help="zip storyboard + WAN keyframes for notebooks/wan_shots.ipynb, then stop")
@@ -165,6 +172,8 @@ COMMANDS: list[Command] = [
     # Scenes
     Command("keyframes", "still image per shot, both aspect ratios", "scenes", "8",
             per_shot=True, add_args=_keyframes_args, handler="pipeline.scenes.keyframes:cmd_keyframes"),
+    Command("critic", "a vision model checks keyframes against the rules; failures are redone", "scenes",
+            "C", per_shot=True, add_args=_critic_args, handler="pipeline.scenes.critic:cmd_critic"),
     Command("manual", "import hand-made pictures and clips (Gemini app, Veo) for their shots", "scenes", "M",
             add_args=_manual_args, handler="pipeline.scenes.manual:cmd_manual"),
     Command("shots", "moving clip per shot: Wan clip or Ken Burns", "scenes", "9", per_shot=True,

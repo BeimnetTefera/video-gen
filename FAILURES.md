@@ -184,3 +184,17 @@ Format: `## F-NN title` / What broke / What I tried / What fixed it or the worka
 - **What I tried:** a male voice instead of the female default, a calmer catalogue voice, slower pace (0.85–0.9 through atempo, since Addis `speed` had no effect at first, F-26).
 - **What fixed it / workaround:** the author decided to switch narration and subtitles to English (`language: en`, `subtitle_language: en`), voiced by Gemini TTS ("Enceladus") with a documentary-style direction. The narration became a top-level list of lines with their own start times (N01–N11), locked by the author. Amharic stays a one-field switch (`language: am`) for a later version.
 - **Evidence:** Amharic takes in `outputs/narration/` (earlier commits, `runs.jsonl` stage `narration`, provider Addis AI); the English lines log as `N01`…`N11` with model `gemini-3.8-flash-tts`. The first English run measured three overruns against the locked starts (N01 +1.70 s, N02 +1.68 s, N05 +0.95 s), which validation now reports instead of hiding.
+
+## F-28 Critic: a used-up daily quota was retried as a per-minute limit
+
+- **What broke:** the first critic runs failed on every model. The judging run and the loop ran at the same time, and the 3.8/3.7/3.5 Flash models returned HTTP 429. The code treated it as a per-minute limit and retried with short waits on every model, for every shot: about 150 wasted calls. The last model in the chain, `gemini-2.5-flash`, returned 404 "no longer available to new users".
+- **What I tried:** checked the full error body. It was the **daily** free-tier limit (`GenerateRequestsPerDay…` in `error.details`); the top-level `message` doesn't say "per day", which is where the code looked.
+- **What fixed it:** the critic now looks for "per day" anywhere in the error body. It then marks that model as used up for the rest of the run and goes straight to the next one, with no retries. The chain is now `gemini-3.8-flash → 3.7-flash → 3.5-flash → 3.5-flash-lite → flash-lite-latest → 3.1-flash-lite`, with a 6 s gap between calls (`min_interval_s`). Jobs that call the same API run one at a time.
+- **Evidence:** `runs.jsonl` stages `critic`/`critic_judge`, 2026-11-26 10:46–10:48: `RateLimited: Gemini HTTP 429: You exceeded your current quota` and `PermanentError: Gemini HTTP 404: This model models/gemini-2.5-flash is no longer available to new users`.
+
+## F-29 One critic call hung for 47 minutes despite a 120 s timeout
+
+- **What broke:** judging S13a took 2812.6 s on `gemini-3.5-flash-lite`.
+- **Why:** in `requests`, `timeout=120` limits each wait for data, not the whole call, so a server that keeps sending bytes slowly can hold a connection open indefinitely.
+- **Workaround:** none yet; the run finished on its own. If it happens again: stream the response and stop after a fixed total time, or run the call in a worker thread with a deadline.
+- **Evidence:** `runs.jsonl` `critic_judge` S13a, 2026-11-26 11:40:20, `latency_s` 2812.579.
