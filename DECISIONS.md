@@ -515,3 +515,10 @@ The notebook is generated and its hashing is tested, but it has not run on Kaggl
 - **Decision:** `providers.mixer.params.vertical = "fit_blur"`. Each 9:16 clip is made from that shot's 16:9 clip: the whole picture fitted to the width, over a blurred, darkened, enlarged copy of itself. `"crop"` (the old centre crop) is still available.
 - **Why:** E-14. Cropping lost the story in two-shots and wide shots: the mother's face in S12a, the host parents in S07, the man in S13a. The author compared four methods and chose fit+blur, which keeps every detail; subtitles sit in the blurred band below the picture, so they never cover a face.
 - **How:** the shots stage plans the 16:9 clip first and builds the tall one from it, named by the wide clip's hash, so a change to the wide clip remakes the tall one. `assemble --draft NAME` now renders both shapes at 480p.
+
+## D-89 Amharic versions of both cuts, translated and voiced by Addis AI
+
+- **Decision:** two more cuts, `long_am` (109.8 s, natural pace) and `90s_am` (88.3 s, pace 1.1x), with Amharic narration and English subtitles. Addis AI translates (`python -m pipeline translate --to am`, now the default for am/om/ti when ADDIS_API_KEY is set; `--engine gemini` still works) and voices (`am-yohanes-calm`, the calm male voice used before). Same lines, same silences, same pictures; each cut is retimed from the Amharic voice lengths.
+- **Why:** the author wants both languages. Gemini was overloaded (503s and timeouts) and Addis has a dedicated English-to-Amharic endpoint. The translation is line by line; if a "…" pause doesn't survive, the line is translated segment by segment so the pauses stay real. The translator is told the host family were strangers.
+- **Review:** the Amharic is a machine draft (`translation_source: machine: addis-translate`). Spots for the author to check: N01 uses the formal "you" (ከእርስዎ); N08 "ምንም የሚተርፋቸው ነገር የለም" ("nothing to spare") is stronger than "little to spare".
+- **Note:** Amharic speech is shorter than English (71 s vs 83 s), so the 90 s Amharic cut needs only a 1.1x pace (the English needs 1.25x).

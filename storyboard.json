@@ -708,67 +708,133 @@
       "id": "N01",
       "shot": "S01a",
       "start_s": 0.0,
-      "text": "Some kindness happens once… and stays with you for a lifetime."
+      "text": "Some kindness happens once… and stays with you for a lifetime.",
+      "translations": {
+        "am": "አንዳንድ ደግነት አንድ ጊዜ ይከሰታል… እናም ዕድሜ ልክ ከእርስዎ ጋር ይኖራል።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N02",
       "shot": "S01b",
       "start_s": 5.0,
-      "text": "Twenty birr. Folded once. Just enough for the ride home."
+      "text": "Twenty birr. Folded once. Just enough for the ride home.",
+      "translations": {
+        "am": "ሃያ ብር። አንድ ጊዜ የታጠፈ። ወደ ቤት ለመሄድ በቂ ነው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N03",
       "shot": "S02",
       "start_s": 9.0,
-      "text": "The city was rushing home. So was I."
+      "text": "The city was rushing home. So was I.",
+      "translations": {
+        "am": "ከተማዋ ወደ ቤቷ እየተጣደፈች ነበር። እኔም እንደዚያው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N04",
       "shot": "S03",
       "start_s": 16.0,
-      "text": "But some faces won't let you pass. They take you back."
+      "text": "But some faces won't let you pass. They take you back.",
+      "translations": {
+        "am": "ግን አንዳንድ ፊቶች አያሳልፉህም። ወደኋላ ይመልሱሃል።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N05",
       "shot": "S05",
       "start_s": 24.5,
-      "text": "Woldia. My first year of university. Conflict broke out, and we had to leave."
+      "text": "Woldia. My first year of university. Conflict broke out, and we had to leave.",
+      "translations": {
+        "am": "ወልዲያ። የመጀመሪያ የዩኒቨርሲቲ ዓመቴ። ግጭት ተፈጠረ እናም እኛም ለቀን መሄድ ነበረብን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N06",
       "shot": "S06",
       "start_s": 31.0,
-      "text": "That night, a church gave us shelter."
+      "text": "That night, a church gave us shelter.",
+      "translations": {
+        "am": "በዚያች ሌሊት አንድ ቤተ ክርስቲያን መጠለያ ሰጠን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N07",
       "shot": "S07",
       "start_s": 37.0,
-      "text": "The next morning, a family who didn't even know us opened their door to the five of us."
+      "text": "The next morning, a family who didn't even know us opened their door to the five of us.",
+      "translations": {
+        "am": "በማግስቱ ጠዋት የማናውቃቸው አንድ ቤተሰብ ለአምስታችንም በራቸውን ከፈቱልን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N08",
       "shot": "S08",
       "start_s": 42.5,
-      "text": "Three children. Little to spare. And still… they gave us their own mattress."
+      "text": "Three children. Little to spare. And still… they gave us their own mattress.",
+      "translations": {
+        "am": "ሶስት ልጆች። ምንም የሚተርፋቸው ነገር የለም። እና አሁንም… የራሳቸውን ፍራሽ ሰጡን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N09",
       "shot": "S10a",
       "start_s": 54.0,
-      "text": "So that we could rest… they had slept on the bare floor."
+      "text": "So that we could rest… they had slept on the bare floor.",
+      "translations": {
+        "am": "እኛ እንድናርፍ… ባዶ ወለል ላይ ተኝተው ነበር።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N10",
       "shot": "S12a",
       "start_s": 61.0,
-      "text": "Years later. Another mother. Three more children. And… twenty birr that was never really mine."
+      "text": "Years later. Another mother. Three more children. And… twenty birr that was never really mine.",
+      "translations": {
+        "am": "ከዓመታት በኋላ። ሌላ እናት። ሦስት ተጨማሪ ልጆች። እና… በእርግጥ የእኔ ያልሆነ ሃያ ብር።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     },
     {
       "id": "N11",
       "shot": "S13a",
       "start_s": 70.0,
-      "text": "That night, I walked home. Their floor… my road. The same kindness, still moving forward."
+      "text": "That night, I walked home. Their floor… my road. The same kindness, still moving forward.",
+      "translations": {
+        "am": "በዚያች ሌሊት ወደ ቤቴ በእግሬ ሄድኩ። የእነሱ ወለል… የእኔ መንገድ። ያው ደግነት፣ አሁንም ወደፊት እየገሰገሰ ነው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
     }
   ],
   "narration_rules": {

@@ -77,6 +77,8 @@ def _kaggle_args(p: argparse.ArgumentParser) -> None:
 def _translate_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--to", required=True, metavar="LANG", help="language code, e.g. am (Amharic)")
     p.add_argument("--force", action="store_true", help="redo lines that already have a translation")
+    p.add_argument("--engine", choices=["addis", "gemini"],
+                   help="who translates (default: Addis AI for am/om/ti when ADDIS_API_KEY is set, else Gemini)")
 
 
 def _merge_args(p: argparse.ArgumentParser) -> None:

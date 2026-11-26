@@ -1,0 +1,854 @@
+{
+  "schema_version": 1,
+  "title": "The 20 Birr",
+  "language": "am",
+  "subtitle_language": "en",
+  "duration_target_s": 85,
+  "aspect_ratios": [
+    "9:16",
+    "16:9"
+  ],
+  "style_blocks": {
+    "present": "photorealistic cinematic film still, natural color, golden hour into dusk, 35mm lens look, shallow depth of field, subtle film grain, realistic skin and hands",
+    "flashback": "photorealistic cinematic film still, warmer and slightly desaturated, soft contrast, fine film grain, static framing, candlelight, window light or a single warm bulb",
+    "global_constraints": "no readable text, letters or numbers anywhere, no logos, subject centered so both 9:16 and 16:9 framings work, not an illustration, not a 3D render"
+  },
+  "characters": [
+    {
+      "id": "R1",
+      "label": "Adult protagonist",
+      "description": "Ethiopian man, about 26, slim, short neat black hair, neat short black beard, thin rectangular black glasses, light-blue button-up shirt, dark-grey jacket, dark-grey trousers, black shoes, black backpack",
+      "reference": "references/R1_adult.jpg",
+      "reference_hash": "2f852c95730e6ecdebbb586d4673a82811b3ba2877030552585ff573661f0e12",
+      "status": "approved",
+      "reference_crop": [
+        0,
+        0,
+        0.3333,
+        1
+      ]
+    },
+    {
+      "id": "R2",
+      "label": "Younger protagonist",
+      "description": "the same Ethiopian man at about 19, slim, short neat black hair, clean-shaven, thin rectangular black glasses, dark-green crew-neck sweater, blue jeans, dark sneakers, black backpack",
+      "reference": "references/R2_young.jpg",
+      "reference_hash": "fee8937751704d136975b3963f91df3745d6f46b6aa18d53ef4e54c15eed165d",
+      "status": "approved",
+      "reference_crop": [
+        0,
+        0,
+        0.3333,
+        1
+      ]
+    },
+    {
+      "id": "R3",
+      "label": "Present-day mother and children",
+      "description": "Ethiopian woman, about 30, white netela over her hair, dark-brown cardigan, long dark skirt, sandals, seated calmly on a low concrete step; a sleeping baby wrapped in a grey shawl on her lap; a girl about 7 with braids in a navy sweater leaning on her mother's left shoulder; a boy about 4 in a grey sweater on her right",
+      "reference": "references/R3_mother_children.jpg",
+      "reference_hash": "35f8c6910d67a6028489bfc6938408265bb99a97f2cc2045bf7407c127c0e4fd",
+      "status": "approved",
+      "reference_crop": [
+        0,
+        0,
+        0.3333,
+        1
+      ]
+    },
+    {
+      "id": "R4",
+      "label": "Host family",
+      "description": "Ethiopian family: father about 50 with grey in his beard, olive jacket, dark shirt; mother about 45, off-white netela with a colored tibeb border, brown patterned long skirt; a girl about 6 in a rust-orange dress holding a toddler about 2 in a mustard top on her lap; a boy about 4 in a rust sweater leaning on her left shoulder; seated on a wooden doorstep",
+      "reference": "references/R4_host_family.jpg",
+      "reference_hash": "07b6d093b20c74a38347da50ff52e782bffefacbab8d0c921c3adc8394d8b47a",
+      "status": "approved",
+      "reference_crop": [
+        0,
+        0,
+        0.3333,
+        1
+      ]
+    }
+  ],
+  "providers": {
+    "director": {
+      "mode": "real",
+      "model": "gemini-3.8-flash",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+      "params": {
+        "temperature": 0.4,
+        "fallback_models": [
+          "gemini-3.7-flash",
+          "gemini-3.6-flash"
+        ]
+      },
+      "notes": "gemini-2.5-flash is deprecated (docs checked 2026-11-25); see FAILURES F-04."
+    },
+    "characters": {
+      "mode": "real",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "endpoint": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/",
+      "params": {
+        "width": 768,
+        "height": 1024
+      },
+      "notes": "FLUX.2 klein: multipart input, reference images supported (docs checked 2026-11-25). Form field names to verify on first live call."
+    },
+    "narration": {
+      "mode": "real",
+      "model": "gemini-3.8-flash-lite-tts",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+      "params": {
+        "voice": "Algieba",
+        "style": "One adult male narrator: calm, low, warm and slow, like a documentary narrator remembering something personal. Unhurried, with space between sentences. Every sentence ends softly and falls; never an announcer's upward lift. Intimate, not performing.",
+        "mock_words_per_second": 2.3,
+        "addis": {
+          "voices": {
+            "am": "am-yohanes-calm"
+          }
+        },
+        "fallback_models": [
+          "gemini-3.1-flash-tts-preview",
+          "gemini-3.8-flash-tts",
+          "gemini-2.5-pro-preview-tts"
+        ]
+      },
+      "notes": "English narration with Gemini TTS, prebuilt voice Algieba (male, smooth and warm) on gemini-3.8-flash-lite-tts, chosen by the author 2026-11-26 by ear against Enceladus and Charon (same line, N10). Not a clone of any real person. Lines with … are voiced in segments joined by narration_rules.pause_s. Earlier: Enceladus (2026-11-25), Amharic Addis AI (F-27, E-12)."
+    },
+    "music": {
+      "mode": "mock",
+      "model": "ACE-Step 1.5",
+      "endpoint": "kaggle",
+      "params": {
+        "caption": "instrumental, sparse, intimate, solo piano with soft strings and a quiet krar texture, warm, reflective, no drums, slow",
+        "bpm": 64,
+        "duration_s": 85,
+        "candidates": 3,
+        "chosen": null
+      },
+      "notes": "Runs in notebooks/ace_step_music.ipynb (step 7)."
+    },
+    "keyframes": {
+      "mode": "real",
+      "model": "@cf/black-forest-labs/flux-2-klein-4b",
+      "endpoint": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/",
+      "params": {
+        "draft": true
+      },
+      "notes": "Same model as characters, so keyframes are conditioned on the reference images (input_image_0..3). Draft sizes 576x1024 / 1024x576; set params.draft false for 1088x1920 finals."
+    },
+    "motion": {
+      "mode": "mock",
+      "model": "Wan-AI/Wan2.2-TI2V-5B",
+      "endpoint": "kaggle",
+      "params": {
+        "resolution": "480p",
+        "priority": [
+          "S01a",
+          "S03",
+          "S09",
+          "S02",
+          "S13a"
+        ]
+      },
+      "notes": "Runs in notebooks/wan_shots.ipynb (step 9). Missing clips fall back to Ken Burns."
+    },
+    "mixer": {
+      "mode": "real",
+      "model": "ffmpeg",
+      "endpoint": "local",
+      "params": {
+        "fps": 24,
+        "video_codec": "h264",
+        "audio_codec": "aac",
+        "loudness_lufs": -14,
+        "true_peak_db": -1,
+        "ducking": {
+          "threshold": 0.02,
+          "ratio": 6,
+          "attack_ms": 300,
+          "release_ms": 1500
+        },
+        "vertical": "fit_blur"
+      },
+      "notes": "Local FFmpeg. Sound: D-56 voice gate (music silent under narration) replaces sidechain ducking; two-pass loudnorm."
+    }
+  },
+  "music_cues": [
+    {
+      "start_s": 0,
+      "end_s": 18,
+      "level": "silent",
+      "description": "No music: room tone, street ambience"
+    },
+    {
+      "start_s": 18,
+      "end_s": 21,
+      "level": "note",
+      "description": "A single soft note enters (S03 into S04)"
+    },
+    {
+      "start_s": 21,
+      "end_s": 48,
+      "level": "underscore",
+      "description": "Gentle underscore, no lead melody, ducked under narration"
+    },
+    {
+      "start_s": 48,
+      "end_s": 59,
+      "level": "near_silent",
+      "description": "Drops to near silence for the discovery"
+    },
+    {
+      "start_s": 61,
+      "end_s": 73,
+      "level": "returns",
+      "description": "Returns gently"
+    },
+    {
+      "start_s": 73,
+      "end_s": 85,
+      "level": "resolve",
+      "description": "Resolves, ends on one held note over the end card"
+    }
+  ],
+  "end_card": {
+    "lines": [
+      {
+        "text": "You don't have to have much to make a difference.",
+        "start_s": 77,
+        "end_s": 81,
+        "role": "message"
+      },
+      {
+        "text": "Start with what you have.",
+        "start_s": 81,
+        "end_s": 84,
+        "role": "message"
+      },
+      {
+        "text": "This film was made with AI-generated images, video, voice and music.",
+        "start_s": 84,
+        "end_s": 85,
+        "role": "disclosure"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01a",
+      "start_s": 0,
+      "duration_s": 6,
+      "timeline": "present",
+      "method": "WAN",
+      "references": [
+        "R1"
+      ],
+      "keyframe_prompt": "A small modest office in Addis Ababa, late afternoon light. He slides a laptop into his black backpack on the desk; an open door on the right of frame",
+      "motion_prompt": "He slides the laptop into the backpack, lifts the bag by its handle and walks toward the open door on the right. Static camera",
+      "camera": "medium-wide, side view, static",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.05
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Ordinary end of the day",
+      "seed": 1001,
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-1.mp4",
+      "keyframe_image": "assets/manual/images/part-1.jpg"
+    },
+    {
+      "id": "S01b",
+      "start_s": 6,
+      "duration_s": 2,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R1"
+      ],
+      "keyframe_prompt": "Top-down close-up of his open palm holding one banknote folded in half, his thumb covering most of it, the note's design barely visible; light-blue shirt cuff and dark-grey jacket sleeve at the edge of frame",
+      "motion_prompt": null,
+      "camera": "top-down close-up",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.06
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Establish the 20 birr is all he has",
+      "seed": 1002,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-2.jpg"
+    },
+    {
+      "id": "S02",
+      "start_s": 8,
+      "duration_s": 8,
+      "timeline": "present",
+      "method": "WAN",
+      "references": [
+        "R1",
+        "R3"
+      ],
+      "keyframe_prompt": "Golden hour at a roadside minibus stop in Addis Ababa, blue-and-white minibuses along the curb. A mother and her three children sit calmly on a low concrete step near the stop, nothing in front of them. He walks past them toward the minibuses",
+      "motion_prompt": "He walks past the seated family toward the minibuses; light traffic moves in the background. Static wide camera",
+      "camera": "wide, from across the road, static",
+      "ken_burns": {
+        "direction": "right",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The encounter; he walks past",
+      "seed": 1003,
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-2.mp4",
+      "keyframe_image": "assets/manual/images/part-3.jpg"
+    },
+    {
+      "id": "S03",
+      "start_s": 16,
+      "duration_s": 5,
+      "timeline": "present",
+      "method": "WAN",
+      "references": [
+        "R1",
+        "R3"
+      ],
+      "keyframe_prompt": "Beside a blue-and-white minibus he has stopped, one hand at his pocket, looking back over his shoulder; the mother and children soft and out of focus behind him",
+      "motion_prompt": "He stops, his hand moves to his pocket, and he slowly turns his head to look back over his shoulder. Static camera",
+      "camera": "medium close-up, front, long lens, static",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.05
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The hesitation",
+      "seed": 1004,
+      "status": "approved",
+      "clip_file": "assets/manual/veo/scene-3.mp4",
+      "keyframe_image": "assets/manual/images/part-5.jpg"
+    },
+    {
+      "id": "S04a",
+      "start_s": 21,
+      "duration_s": 2,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R3"
+      ],
+      "keyframe_prompt": "The mother seated on a low concrete step with her three children, the eldest girl leaning on her mother's shoulder; calm and composed",
+      "motion_prompt": null,
+      "camera": "medium, eye level, his point of view",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Trigger of the memory",
+      "seed": 1005,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-4.jpg"
+    },
+    {
+      "id": "S04b",
+      "start_s": 23,
+      "duration_s": 1,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R4"
+      ],
+      "keyframe_prompt": "The host children on a wooden doorstep in the same arrangement: the older girl holding the toddler on her lap, the boy leaning on her shoulder",
+      "motion_prompt": null,
+      "camera": "medium, eye level, framing matched to S04a",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "dissolve",
+      "reason": "Memory surfaces",
+      "seed": 1006,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-6.jpg"
+    },
+    {
+      "id": "S05",
+      "start_s": 24,
+      "duration_s": 7,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R2"
+      ],
+      "keyframe_prompt": "Dusk. University students with bags walking away from the university along a road, he is among them, figures small in the frame. No smoke, no weapons, no uniforms",
+      "motion_prompt": null,
+      "camera": "wide, figures small",
+      "ken_burns": {
+        "direction": "left",
+        "zoom": 1.05
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Leaving the university",
+      "seed": 1007,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-7.jpg"
+    },
+    {
+      "id": "S06",
+      "start_s": 31,
+      "duration_s": 5,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R2"
+      ],
+      "keyframe_prompt": "Night. Close on candlelight and students' shoulders wrapped in gabis, a painted Ethiopian Orthodox church wall in soft focus behind them. No pews",
+      "motion_prompt": null,
+      "camera": "close, shallow focus",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.05
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Shelter at the church",
+      "seed": 1008,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/S06_church.jpg"
+    },
+    {
+      "id": "S07",
+      "start_s": 36,
+      "duration_s": 6,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R4",
+        "R2"
+      ],
+      "keyframe_prompt": "Morning. A modest home with chika walls, a corrugated roof and a wooden door. The host parents stand at the open door; five students walk in, seen from behind",
+      "motion_prompt": null,
+      "camera": "wide",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The welcome",
+      "seed": 1009,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-8.jpg"
+    },
+    {
+      "id": "S08",
+      "start_s": 42,
+      "duration_s": 6,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R2"
+      ],
+      "keyframe_prompt": "Night inside a modest room. The family's frash laid on the floor, five students lying side by side under gabis, lit by one warm bulb",
+      "motion_prompt": null,
+      "camera": "high angle",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The gift of the frash",
+      "seed": 1010,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-9.jpg"
+    },
+    {
+      "id": "S09",
+      "start_s": 48,
+      "duration_s": 4,
+      "timeline": "memory",
+      "method": "WAN",
+      "references": [
+        "R2"
+      ],
+      "keyframe_prompt": "Morning window light in the modest room. He sits up on the frash, beginning to fold it",
+      "motion_prompt": "He wakes, sits up and begins folding the frash. Static camera",
+      "camera": "medium, low angle, static",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Leads to the discovery",
+      "seed": 1011,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-10.jpg"
+    },
+    {
+      "id": "S10a",
+      "start_s": 52,
+      "duration_s": 3,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [],
+      "keyframe_prompt": "The bare floor of a modest room in morning light, nothing on it",
+      "motion_prompt": null,
+      "camera": "ground level, looking along the floor; this angle is matched in S13b",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The discovery",
+      "seed": 1012,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-11.jpg"
+    },
+    {
+      "id": "S10b",
+      "start_s": 55,
+      "duration_s": 4,
+      "timeline": "memory",
+      "method": "KB",
+      "references": [
+        "R2"
+      ],
+      "keyframe_prompt": "He stands still holding the folded frash, looking down at the floor",
+      "motion_prompt": null,
+      "camera": "medium close-up, very slow push",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The realization, in silence",
+      "seed": 1013,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-12.jpg"
+    },
+    {
+      "id": "S11",
+      "start_s": 59,
+      "duration_s": 2,
+      "timeline": "present",
+      "method": "EDIT",
+      "references": [
+        "R2",
+        "R1"
+      ],
+      "keyframe_prompt": "Close-up of his present-day face at the minibus stop, framed to match the close-up of his younger face",
+      "motion_prompt": null,
+      "camera": "close-up, framing matched across the dissolve",
+      "ken_burns": {
+        "direction": "none",
+        "zoom": 1.0
+      },
+      "narration": null,
+      "transition_in": "dissolve",
+      "reason": "Memory into decision",
+      "seed": 1014,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-14.jpg",
+      "dissolve_from_image": "assets/manual/images/part-13.jpg"
+    },
+    {
+      "id": "S12a",
+      "start_s": 61,
+      "duration_s": 4,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R1",
+        "R3"
+      ],
+      "keyframe_prompt": "He is crouched at the mother's eye level beside the low concrete step, holding out his hand toward her",
+      "motion_prompt": null,
+      "camera": "medium two-shot, side angle",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Respectful giving",
+      "seed": 1015,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-15.jpg"
+    },
+    {
+      "id": "S12b",
+      "start_s": 65,
+      "duration_s": 2,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R1",
+        "R3"
+      ],
+      "keyframe_prompt": "Close-up of the same folded banknote now in her hand, his hand withdrawing, a light-blue shirt cuff",
+      "motion_prompt": null,
+      "camera": "close-up",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.05
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Same note, given",
+      "seed": 1016,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-16.jpg"
+    },
+    {
+      "id": "S12c",
+      "start_s": 67,
+      "duration_s": 2,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R3"
+      ],
+      "keyframe_prompt": "She holds the folded note, looks at him and gives a small nod; calm and composed",
+      "motion_prompt": null,
+      "camera": "medium close-up",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Her dignity",
+      "seed": 1017,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/S12c_mother.jpg"
+    },
+    {
+      "id": "S13a",
+      "start_s": 69,
+      "duration_s": 4,
+      "timeline": "present",
+      "method": "WAN",
+      "references": [
+        "R1"
+      ],
+      "keyframe_prompt": "Dusk at the curb. He stands watching as a blue-and-white minibus pulls away, blurred in the foreground",
+      "motion_prompt": "The minibus pulls away through the blurred foreground; he stays still and watches it go. Static camera",
+      "camera": "medium, static, minibus in blurred foreground",
+      "ken_burns": {
+        "direction": "right",
+        "zoom": 1.03
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "The cost",
+      "seed": 1018,
+      "status": "approved",
+      "clip_file": "assets/manual/veo/S13a_minibus_leaves.mp4",
+      "keyframe_image": "assets/manual/images/S13a_curb.jpg"
+    },
+    {
+      "id": "S13b",
+      "start_s": 73,
+      "duration_s": 4,
+      "timeline": "present",
+      "method": "KB",
+      "references": [
+        "R1"
+      ],
+      "keyframe_prompt": "Dusk. His black shoes on the road as he walks home",
+      "motion_prompt": null,
+      "camera": "ground level, looking along the road; matches S10a",
+      "ken_burns": {
+        "direction": "in",
+        "zoom": 1.04
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Rhyme with the floor",
+      "seed": 1019,
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/part-17.jpg"
+    },
+    {
+      "id": "S14",
+      "start_s": 77,
+      "duration_s": 8,
+      "timeline": "end_card",
+      "method": "EDIT",
+      "references": [],
+      "keyframe_prompt": null,
+      "motion_prompt": null,
+      "camera": "black frame, text rendered by FFmpeg from end_card",
+      "ken_burns": {
+        "direction": "none",
+        "zoom": 1.0
+      },
+      "narration": null,
+      "transition_in": "cut",
+      "reason": "Message and AI disclosure",
+      "seed": 1020,
+      "status": "draft"
+    }
+  ],
+  "narration": [
+    {
+      "id": "N01",
+      "shot": "S01a",
+      "start_s": 0.0,
+      "text": "Some kindness happens once… and stays with you for a lifetime.",
+      "translations": {
+        "am": "አንዳንድ ደግነት አንድ ጊዜ ይከሰታል… እናም ዕድሜ ልክ ከእርስዎ ጋር ይኖራል።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N02",
+      "shot": "S01b",
+      "start_s": 5.0,
+      "text": "Twenty birr. Folded once. Just enough for the ride home.",
+      "translations": {
+        "am": "ሃያ ብር። አንድ ጊዜ የታጠፈ። ወደ ቤት ለመሄድ በቂ ነው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N03",
+      "shot": "S02",
+      "start_s": 9.0,
+      "text": "The city was rushing home. So was I.",
+      "translations": {
+        "am": "ከተማዋ ወደ ቤቷ እየተጣደፈች ነበር። እኔም እንደዚያው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N04",
+      "shot": "S03",
+      "start_s": 16.0,
+      "text": "But some faces won't let you pass. They take you back.",
+      "translations": {
+        "am": "ግን አንዳንድ ፊቶች አያሳልፉህም። ወደኋላ ይመልሱሃል።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N05",
+      "shot": "S05",
+      "start_s": 24.5,
+      "text": "Woldia. My first year of university. Conflict broke out, and we had to leave.",
+      "translations": {
+        "am": "ወልዲያ። የመጀመሪያ የዩኒቨርሲቲ ዓመቴ። ግጭት ተፈጠረ እናም እኛም ለቀን መሄድ ነበረብን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N06",
+      "shot": "S06",
+      "start_s": 31.0,
+      "text": "That night, a church gave us shelter.",
+      "translations": {
+        "am": "በዚያች ሌሊት አንድ ቤተ ክርስቲያን መጠለያ ሰጠን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N07",
+      "shot": "S07",
+      "start_s": 37.0,
+      "text": "The next morning, a family who didn't even know us opened their door to the five of us.",
+      "translations": {
+        "am": "በማግስቱ ጠዋት የማናውቃቸው አንድ ቤተሰብ ለአምስታችንም በራቸውን ከፈቱልን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N08",
+      "shot": "S08",
+      "start_s": 42.5,
+      "text": "Three children. Little to spare. And still… they gave us their own mattress.",
+      "translations": {
+        "am": "ሶስት ልጆች። ምንም የሚተርፋቸው ነገር የለም። እና አሁንም… የራሳቸውን ፍራሽ ሰጡን።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N09",
+      "shot": "S10a",
+      "start_s": 54.0,
+      "text": "So that we could rest… they had slept on the bare floor.",
+      "translations": {
+        "am": "እኛ እንድናርፍ… ባዶ ወለል ላይ ተኝተው ነበር።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N10",
+      "shot": "S12a",
+      "start_s": 61.0,
+      "text": "Years later. Another mother. Three more children. And… twenty birr that was never really mine.",
+      "translations": {
+        "am": "ከዓመታት በኋላ። ሌላ እናት። ሦስት ተጨማሪ ልጆች። እና… በእርግጥ የእኔ ያልሆነ ሃያ ብር።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    },
+    {
+      "id": "N11",
+      "shot": "S13a",
+      "start_s": 70.0,
+      "text": "That night, I walked home. Their floor… my road. The same kindness, still moving forward.",
+      "translations": {
+        "am": "በዚያች ሌሊት ወደ ቤቴ በእግሬ ሄድኩ። የእነሱ ወለል… የእኔ መንገድ። ያው ደግነት፣ አሁንም ወደፊት እየገሰገሰ ነው።"
+      },
+      "translation_source": {
+        "am": "machine: addis-translate, 2026-11-26"
+      }
+    }
+  ],
+  "narration_rules": {
+    "pause_s": 0.6,
+    "silences": [
+      [
+        48,
+        54
+      ],
+      [
+        59,
+        61
+      ]
+    ],
+    "min_gap_s": 0.0
+  }
+}

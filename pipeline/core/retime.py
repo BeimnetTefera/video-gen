@@ -215,7 +215,7 @@ def cmd_retime(args) -> int:
         print("\nNot applied; the result would be invalid:\n  " + "\n  ".join(map(str, rep.errors)))
         return 1
     sb.save(board, path)
-    print(f"\nApplied. storyboard.json now runs {timing['total']:g} s.")
+    print(f"\nApplied. {path.name} now runs {timing['total']:g} s.")
     return 0
 
 
