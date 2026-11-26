@@ -498,8 +498,8 @@ The notebook is generated and its hashing is tested, but it has not run on Kaggl
 - **Also:** subtitles and the "runs into the next line" check now sort lines by start time, since an added line can start before an earlier shot's line ends.
 - **Why:** the author wants to shape the narration himself, step by step, before doing the same for scenes. The memory part stays his real story: the studio doesn't write new lines, it only drafts translations of lines he writes.
 
-## D-85 Hand-made pictures and Veo clips become the cut's assets
+## D-86 Hand-made pictures and Veo clips become the cut's assets
 
 - **Decision:** the author generated 17 stills (Gemini app) and 3 clips (Veo) by hand; `python -m pipeline manual` copies them into `assets/manual/`, points each shot at its copy and approves it. A shot can now carry its own clip (`clip_file`, used before Wan or Ken Burns) and S11 a second picture (`dissolve_from_image`) for the young-to-present dissolve. Own pictures are always cropped, even on approved shots (free, no model call).
 - **Why:** the hand-made images were closer to the story than the FLUX keyframes (F-21), and Veo gives real motion for the three WAN shots without a Kaggle GPU. Keeping them as storyboard fields, not overwritten keyframes, means the pipeline can still regenerate any shot.
-- **Mapping:** the files were numbered in film order (part-1 = S01a still … part-17 = S13b), not as first listed; the author confirmed the corrected mapping in `assets/manual/mapping.json`. S06, S12c and S13a have no hand-made picture and keep the pipeline's keyframes for now.
+- **Mapping:** the files were numbered in film order (part-1 = S01a still … part-17 = S13b), not as first listed; after the flag the author said to continue, so the corrected mapping is in `assets/manual/mapping.json`. S06, S12c and S13a have no hand-made picture and keep the pipeline's keyframes for now.
