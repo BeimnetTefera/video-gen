@@ -1,5 +1,5 @@
 {
-  "note": "Hand-made assets (author, 2026-11-25): pictures from the Gemini app, clips from Veo. Imported by `python -m pipeline manual --images DIR --veo DIR`; originals are never overwritten. Shots with no hand-made picture (S06, S12c, S13a) keep the pipeline's own keyframes.",
+  "note": "Hand-made assets (author, 2026-11-25): pictures from the Gemini app, clips from Veo. Imported by `python -m pipeline manual --images DIR --veo DIR`; originals are never overwritten. S06, S12c and S13a were added on 2026-11-26.",
   "assets": [
     {
       "shot": "S01a",
@@ -168,6 +168,38 @@
       "source_file": "gemini_generated_video_8671a999.mp4",
       "provider": "veo",
       "shows": "alternate S01a take: slides the laptop in (not used)"
+    },
+    {
+      "shot": "S06",
+      "kind": "image",
+      "file": "assets/manual/images/S06_church.jpg",
+      "source_file": "church-sce.jpg",
+      "provider": "gemini-app",
+      "shows": "night in the church: candlelight, students in gabis, painted wall"
+    },
+    {
+      "shot": "S12c",
+      "kind": "image",
+      "file": "assets/manual/images/S12c_mother.jpg",
+      "source_file": "mother-money-taking.jpg",
+      "provider": "gemini-app",
+      "shows": "the mother holds the note, calm, with her three children"
+    },
+    {
+      "shot": "S13a",
+      "kind": "clip",
+      "file": "assets/manual/veo/S13a_minibus_leaves.mp4",
+      "source_file": "gemini_generated_video_1be3ce81.mp4",
+      "provider": "veo",
+      "shows": "dusk: the minibus pulls away, he watches it go"
+    },
+    {
+      "shot": "S13a",
+      "kind": "image",
+      "file": "assets/manual/images/S13a_curb.jpg",
+      "source_file": "bus-walking-by.jpg",
+      "provider": "gemini-app",
+      "shows": "still: at the curb by the minibus at dusk (fallback)"
     }
   ]
 }

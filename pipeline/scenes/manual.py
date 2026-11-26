@@ -73,7 +73,9 @@ def import_assets(board: dict, sources: dict[str, Path], root: Path | None = Non
         src_dir = sources.get({"dissolve_from": "image", "alternate": "clip"}.get(kind, kind))
         src = Path(src_dir) / a["source_file"] if src_dir else dest
         if not src.is_file():
-            raise ManualError(f"{a['shot']}: {src} not found")
+            if not dest.is_file():
+                raise ManualError(f"{a['shot']}: {src} not found")
+            src = dest                           # imported earlier from another folder
         t0 = time.perf_counter()
         how = copy_in(src, dest) if src.resolve() != dest.resolve() else "same"
         if kind in FIELDS:                       # "alternate": kept on file, not used by the shot

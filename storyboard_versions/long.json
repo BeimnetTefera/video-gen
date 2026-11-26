@@ -421,7 +421,8 @@
       "transition_in": "cut",
       "reason": "Shelter at the church",
       "seed": 1008,
-      "status": "generated"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/S06_church.jpg"
     },
     {
       "id": "S07",
@@ -630,8 +631,8 @@
       "transition_in": "cut",
       "reason": "Her dignity",
       "seed": 1017,
-      "status": "generated",
-      "keyframe_image": "outputs/keyframes/uploads/S12c_upload_621cd499ba03.png"
+      "status": "approved",
+      "keyframe_image": "assets/manual/images/S12c_mother.jpg"
     },
     {
       "id": "S13a",
@@ -653,7 +654,9 @@
       "transition_in": "cut",
       "reason": "The cost",
       "seed": 1018,
-      "status": "generated"
+      "status": "approved",
+      "clip_file": "assets/manual/veo/S13a_minibus_leaves.mp4",
+      "keyframe_image": "assets/manual/images/S13a_curb.jpg"
     },
     {
       "id": "S13b",

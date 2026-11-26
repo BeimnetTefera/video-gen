@@ -66,12 +66,12 @@
       }
     },
     "S06": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S06_master_598b69891b4e.png",
+      "master": "S06_church.jpg",
       "files": {
-        "9:16": "S06_9x16_73359171cde8.png",
-        "16:9": "S06_16x9_3c35305aa116.png"
+        "9:16": "S06_9x16_c7899e580315.png",
+        "16:9": "S06_16x9_ad80a037da62.png"
       }
     },
     "S07": {
@@ -147,21 +147,21 @@
       }
     },
     "S12c": {
-      "status": "generated",
+      "status": "approved",
       "method": "KB",
-      "master": "S12c_upload_621cd499ba03.png",
+      "master": "S12c_mother.jpg",
       "files": {
-        "9:16": "S12c_9x16_40b0686f89d9.png",
-        "16:9": "S12c_16x9_13d01e5c51ce.png"
+        "9:16": "S12c_9x16_6d5442d19860.png",
+        "16:9": "S12c_16x9_6e423972794f.png"
       }
     },
     "S13a": {
-      "status": "generated",
+      "status": "approved",
       "method": "WAN",
-      "master": "S13a_master_6c05e79610cf.png",
+      "master": "S13a_curb.jpg",
       "files": {
-        "9:16": "S13a_9x16_d28ab02bcf58.png",
-        "16:9": "S13a_16x9_a6e6f7f547dc.png"
+        "9:16": "S13a_9x16_5cac4a577dd1.png",
+        "16:9": "S13a_16x9_67494314e9dc.png"
       }
     },
     "S13b": {

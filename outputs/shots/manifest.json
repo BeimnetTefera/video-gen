@@ -92,7 +92,7 @@
       "transition_in": "cut",
       "clips": {
         "16:9": {
-          "file": "S06_16x9_b07179474ac6.mp4",
+          "file": "S06_16x9_fcd379c53999.mp4",
           "source": "ken_burns"
         }
       }
@@ -200,7 +200,7 @@
       "transition_in": "cut",
       "clips": {
         "16:9": {
-          "file": "S12c_16x9_ad411b641c13.mp4",
+          "file": "S12c_16x9_10b5898c0100.mp4",
           "source": "ken_burns"
         }
       }
@@ -212,8 +212,8 @@
       "transition_in": "cut",
       "clips": {
         "16:9": {
-          "file": "S13a_16x9_1981c8e497c7.mp4",
-          "source": "ken_burns"
+          "file": "S13a_16x9_38ec6c100ffd.mp4",
+          "source": "manual"
         }
       }
     },
