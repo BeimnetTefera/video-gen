@@ -170,7 +170,8 @@
           "ratio": 6,
           "attack_ms": 300,
           "release_ms": 1500
-        }
+        },
+        "vertical": "fit_blur"
       },
       "notes": "Local FFmpeg. Sound: D-56 voice gate (music silent under narration) replaces sidechain ducking; two-pass loudnorm."
     }

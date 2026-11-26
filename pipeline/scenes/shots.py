@@ -97,19 +97,44 @@ def normalise_clip(src: Path, width: int, height: int, duration: float, fps: int
                f"normalise {out.name}")
 
 
+VERTICAL_MODES = ("crop", "fit_blur")
+
+
+def vertical_mode(board: dict) -> str:
+    """How tall frames are made: 'crop' (the shot's own 9:16 crop) or 'fit_blur' (the whole 16:9
+    clip in the middle, a blurred, darkened copy filling above and below; E-14)."""
+    m = board["providers"]["mixer"]["params"].get("vertical", "crop")
+    if m not in VERTICAL_MODES:
+        raise ShotsError(f"providers.mixer.params.vertical is {m!r}; use one of {', '.join(VERTICAL_MODES)}")
+    return m
+
+
+def render_fit_blur(src: Path, width: int, height: int, fps: int, out: Path) -> None:
+    """The wide clip fitted to the frame's width, over a blurred, darkened, enlarged copy of itself."""
+    r = max(1, min(24, min(width, height) // 8))      # boxblur's radius must fit the (half-size) chroma plane
+    fc = (f"[0:v]split[a][b];"
+          f"[a]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+          f"boxblur={r}:2,eq=brightness=-0.12:saturation=0.8[bg];"
+          f"[b]scale={width}:-2:flags=lanczos[fg];"
+          f"[bg][fg]overlay=(W-w)/2:(H-h)/2,fps={fps},format=yuv420p[v]")
+    ffmpeg.run(["-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-r", fps, *ENCODE, out],
+               f"fit_blur {out.name}")
+
+
 # ---------- plan ----------
 
 @dataclass
 class Planned:
     shot: dict
     ratio: str
-    source: str              # manual | wan | ken_burns | placeholder
+    source: str              # manual | wan | ken_burns | placeholder | fit_blur
     source_file: Path | None # None for placeholder (made on demand)
     width: int
     height: int
     inputs: dict
     path: Path
     wan_expected: Path | None = None   # where a Wan clip would be, for WAN shots
+    base: "Planned | None" = None      # fit_blur: the 16:9 clip this vertical one is made from
 
 
 def _keyframe_index(board: dict) -> dict[tuple[str, str], Path]:
@@ -135,33 +160,49 @@ def plan(board: dict, ratios: list[str] | None = None, only: str | None = None,
     kf = _keyframe_index(board)
     sizes = film_sizes(board)
     fps = int(board["providers"]["mixer"]["params"].get("fps", 24))
+    vertical = vertical_mode(board)
     items = []
+
+    def one(shot, ratio):
+        w, h = sizes[ratio]
+        key = kf.get((shot["id"], ratio))
+        wan = None
+        if key and shot["method"] == "WAN" and shot.get("motion_prompt"):
+            wan = cache.output_path(wan_dir(), f"{shot['id']}_{paths.ratio_tag(ratio)}",
+                                    motion.wan_inputs(board, shot, ratio, key), "mp4")
+        own = _root() / shot["clip_file"] if shot.get("clip_file") else None
+        if own and own.is_file():
+            source, src = "manual", own
+        elif wan and wan.is_file():
+            source, src = "wan", wan
+        elif key:
+            source, src = "ken_burns", key
+        else:
+            source, src = "placeholder", None
+        inputs = {"source": source, "file": src if src else f"placeholder {shot['id']} {ratio}",
+                  "size": [w, h], "fps": fps, "duration": shot["duration_s"],
+                  "render": RENDER_VERSION}
+        if source == "manual":
+            inputs["clip_in_s"] = float(shot.get("clip_in_s", 0))
+        elif source != "wan":
+            inputs["ken_burns"] = shot["ken_burns"]
+        path = cache.output_path(out_dir, f"{shot['id']}_{paths.ratio_tag(ratio)}", inputs, "mp4")
+        return Planned(shot, ratio, source, src, w, h, inputs, path, wan)
+
     for shot in shots:
-        for ratio in ratios:
-            w, h = sizes[ratio]
-            key = kf.get((shot["id"], ratio))
-            wan = None
-            if key and shot["method"] == "WAN" and shot.get("motion_prompt"):
-                wan = cache.output_path(wan_dir(), f"{shot['id']}_{paths.ratio_tag(ratio)}",
-                                        motion.wan_inputs(board, shot, ratio, key), "mp4")
-            own = _root() / shot["clip_file"] if shot.get("clip_file") else None
-            if own and own.is_file():
-                source, src = "manual", own
-            elif wan and wan.is_file():
-                source, src = "wan", wan
-            elif key:
-                source, src = "ken_burns", key
-            else:
-                source, src = "placeholder", None
-            inputs = {"source": source, "file": src if src else f"placeholder {shot['id']} {ratio}",
-                      "size": [w, h], "fps": fps, "duration": shot["duration_s"],
-                      "render": RENDER_VERSION}
-            if source == "manual":
-                inputs["clip_in_s"] = float(shot.get("clip_in_s", 0))
-            elif source != "wan":
-                inputs["ken_burns"] = shot["ken_burns"]
-            path = cache.output_path(out_dir, f"{shot['id']}_{paths.ratio_tag(ratio)}", inputs, "mp4")
-            items.append(Planned(shot, ratio, source, src, w, h, inputs, path, wan))
+        wide = None
+        for ratio in sorted(ratios, key=lambda r: r != "16:9"):     # 16:9 first: fit_blur builds on it
+            if ratio == "16:9" or vertical == "crop":
+                it = one(shot, ratio)
+                wide = it if ratio == "16:9" else wide
+            else:                                  # the whole wide clip, blurred copy behind it
+                wide = wide or one(shot, "16:9")
+                w, h = sizes[ratio]
+                inputs = {"source": "fit_blur", "from": wide.path.name, "size": [w, h], "fps": fps,
+                          "duration": shot["duration_s"], "render": RENDER_VERSION}
+                path = cache.output_path(out_dir, f"{shot['id']}_{paths.ratio_tag(ratio)}", inputs, "mp4")
+                it = Planned(shot, ratio, "fit_blur", wide.path, w, h, inputs, path, None, wide)
+            items.append(it)
     return items
 
 
@@ -197,7 +238,11 @@ def generate(board: dict, only: str | None = None, force: bool = False,
 
         def render(tmp: Path, it=it, shot=shot) -> dict:
             fps = it.inputs["fps"]
-            if it.source in ("wan", "manual"):
+            if it.source == "fit_blur":
+                if not it.base.path.is_file():          # the wide clip it is built from
+                    _render_one(it.base, force=False)
+                render_fit_blur(it.base.path, it.width, it.height, fps, tmp)
+            elif it.source in ("wan", "manual"):
                 normalise_clip(it.source_file, it.width, it.height, shot["duration_s"], fps, tmp,
                                start=it.inputs.get("clip_in_s", 0.0))
             else:
@@ -208,6 +253,24 @@ def generate(board: dict, only: str | None = None, force: bool = False,
         res = cache.get_or_generate(it.path, render, log=log, force=force)
         made.append(Made(shot["id"], it.ratio, it.source, res.path, res.cache_hit))
     return made
+
+
+def _render_one(it: Planned, force: bool = False) -> None:
+    """Render a single planned clip (used when a fit_blur clip needs its wide clip first)."""
+    shot = it.shot
+    log = {"module": "scenes", "stage": "shot", "shot_id": shot["id"], "model": f"ffmpeg:{it.source}",
+           "params": {"ratio": it.ratio, "size": [it.width, it.height], "source": it.source}, "seed": None}
+
+    def render(tmp: Path) -> dict:
+        if it.source in ("wan", "manual"):
+            normalise_clip(it.source_file, it.width, it.height, shot["duration_s"], it.inputs["fps"], tmp,
+                           start=it.inputs.get("clip_in_s", 0.0))
+        else:
+            still = it.source_file or _placeholder_still(shot, it.width, it.height)
+            render_ken_burns(still, shot["ken_burns"], it.width, it.height, shot["duration_s"],
+                             it.inputs["fps"], tmp)
+        return {}
+    cache.get_or_generate(it.path, render, log=log, force=force)
 
 
 # ---------- manifest ----------

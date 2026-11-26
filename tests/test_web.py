@@ -168,7 +168,7 @@ def test_keyframe_for_end_card_is_a_clear_error(client):
 def test_state_reports_clip_source_per_ratio(client):
     s = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S03")
     assert set(s["clip_info"]) == {"9:16", "16:9"}
-    assert all(c["source"] in ("manual", "wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
+    assert all(c["source"] in ("fit_blur", "manual", "wan", "ken_burns", "placeholder") for c in s["clip_info"].values())
     end = next(x for x in client.get("/api/state").json()["shots"] if x["id"] == "S14")
     assert end["clip_info"] == {}
 

@@ -92,3 +92,14 @@ Format: `## E-NN title` / Hypothesis / Change (one variable, seed fixed) / Resul
 - **Change:** one variable, the voice. Same line (N10, two segments joined by a 0.6 s pause) and same style text. Enceladus and Charon on `gemini-3.8-flash-tts`; Algieba on `gemini-3.8-flash-lite-tts`, because the first model's daily quota was used up. Files: `outputs/narration/auditions/N10_*`.
 - **Result:** N10 length: Enceladus 11.17 s, Charon 10.00 s, Algieba 12.36 s. The author preferred Algieba by ear. It is also the slowest voice, about 10% longer than Enceladus across the voiced lines.
 - **Decision:** Algieba (D-87). Its pace is why the film runs over 90 s instead of fitting by speeding it up.
+
+## E-14 The vertical film without losing the picture: crop vs fit+blur vs pan vs big fit
+
+- **Hypothesis:** a plain centre crop of the 16:9 pictures loses the story in two-shots and wide shots. A different framing method can keep the whole moment in 9:16.
+- **Change:** one variable, the 9:16 framing method. Same sources, 540x960 output. Two stills (S12a two-shot, part-15; S07 wide welcome, part-8) and one Veo clip (S13a). Methods: A centre crop (current); B whole picture fitted, with a blurred, darkened copy filling top and bottom; C a 9:16 window panning left to right; D picture at 1.6x the fit, sides trimmed, blurred fill. Script and results: `outputs/experiments/vertical/` (`*_compare.mp4`, `*_compare.jpg`).
+- **Result:**
+  - **A crop** loses the story. In S12a the mother's face is half cut off. In S07 the host parents, the point of the shot, are gone. In S13a he is pushed to the edge.
+  - **B fit+blur** keeps everything, but the picture uses only about a third of the screen height.
+  - **C pan** fills the screen and reveals the scene over time. S07 works beautifully (students, then the parents at the door). In S13a, panning the default direction leaves him behind, so the direction has to be chosen per shot.
+  - **D big fit** keeps the whole moment readable in all three tests (both people in S12a, the parents and the students in S07, the man and the minibus in S13a) at about half the screen height.
+- **Decision:** the author chose **B fit+blur** for the whole 9:16 film (D-88). (Suggested before: D as the default for the 9:16 film; C with a chosen direction on wide establishing stills; A only for close-ups whose subject is already centred (S10b, S11, S12b). Best quality, at the cost of manual work: regenerate a native 9:16 picture or clip for the key shots.

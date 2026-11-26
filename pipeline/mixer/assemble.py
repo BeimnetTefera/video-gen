@@ -387,13 +387,12 @@ def up_to_date(board: dict) -> dict[str, bool]:
 
 
 def draft(board: dict, name: str, force: bool = False):
-    """A quick 480p 16:9 cut of this storyboard: voice (paced locally), subtitles, clips at 480p,
-    mixed to outputs/film/<name>_16x9.mp4. The final exports are left alone."""
+    """A quick 480p cut of this storyboard in both shapes: voice (paced locally), subtitles, clips
+    at 480p, mixed to outputs/film/<name>_16x9.mp4 and <name>_9x16.mp4. The finals are left alone."""
     import copy
     from pipeline.audio import narration, subtitles
     from pipeline.scenes import shots
     b = copy.deepcopy(board)
-    b["aspect_ratios"] = ["16:9"]
     b["providers"]["mixer"]["params"]["sizes"] = {"16:9": [854, 480], "9:16": [480, 854]}
     narration.generate(b)
     narration.write_manifest(b)

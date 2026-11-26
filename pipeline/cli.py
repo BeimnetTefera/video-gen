@@ -96,7 +96,7 @@ def _keys_args(p: argparse.ArgumentParser) -> None:
 
 def _assemble_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--force", action="store_true", help="rebuild both films even if nothing changed")
-    p.add_argument("--draft", metavar="NAME", help="quick 480p 16:9 cut to outputs/film/NAME_16x9.mp4 (finals untouched)")
+    p.add_argument("--draft", metavar="NAME", help="quick 480p cut in both shapes to outputs/film/NAME_16x9.mp4 and NAME_9x16.mp4 (finals untouched)")
 
 
 def _manual_args(p: argparse.ArgumentParser) -> None:

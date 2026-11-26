@@ -10,6 +10,10 @@
         "16:9": {
           "file": "S01a_16x9_59068ff489b8.mp4",
           "source": "manual"
+        },
+        "9:16": {
+          "file": "S01a_9x16_1681160f2df6.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -22,6 +26,10 @@
         "16:9": {
           "file": "S01b_16x9_b3d0d0182380.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S01b_9x16_07a8d22142bf.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -34,6 +42,10 @@
         "16:9": {
           "file": "S02_16x9_6af89227cba3.mp4",
           "source": "manual"
+        },
+        "9:16": {
+          "file": "S02_9x16_900980259ac9.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -46,6 +58,10 @@
         "16:9": {
           "file": "S03_16x9_540c5f84f6a4.mp4",
           "source": "manual"
+        },
+        "9:16": {
+          "file": "S03_9x16_8dcf85c56526.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -58,6 +74,10 @@
         "16:9": {
           "file": "S04a_16x9_a2aa3fc83a5a.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S04a_9x16_c72ae6fa0421.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -70,6 +90,10 @@
         "16:9": {
           "file": "S04b_16x9_0781033d1140.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S04b_9x16_522df5754ed7.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -82,6 +106,10 @@
         "16:9": {
           "file": "S05_16x9_991496e82f71.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S05_9x16_6d8c67d68809.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -94,6 +122,10 @@
         "16:9": {
           "file": "S06_16x9_fcd379c53999.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S06_9x16_9776f82b9175.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -106,6 +138,10 @@
         "16:9": {
           "file": "S07_16x9_018ab4499b2c.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S07_9x16_5fad9ccf402f.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -118,6 +154,10 @@
         "16:9": {
           "file": "S08_16x9_eaa615e39f60.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S08_9x16_b16c0595dc2a.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -130,6 +170,10 @@
         "16:9": {
           "file": "S09_16x9_5ec34de25c50.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S09_9x16_0d3764da7df0.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -142,6 +186,10 @@
         "16:9": {
           "file": "S10a_16x9_83625d13ea33.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S10a_9x16_84c69f19b5be.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -154,6 +202,10 @@
         "16:9": {
           "file": "S10b_16x9_a45ebfc754b4.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S10b_9x16_43a6b97fc77f.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -166,6 +218,10 @@
         "16:9": {
           "file": "S11_16x9_70e1eddf5fd4.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S11_9x16_16bb2cd3ff97.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -178,6 +234,10 @@
         "16:9": {
           "file": "S12a_16x9_3bdde725cfdc.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S12a_9x16_70cefa8c6c01.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -190,6 +250,10 @@
         "16:9": {
           "file": "S12b_16x9_578f2d1e4c04.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S12b_9x16_3a18101710e7.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -202,6 +266,10 @@
         "16:9": {
           "file": "S12c_16x9_10b5898c0100.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S12c_9x16_0b01e0d09d40.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -214,6 +282,10 @@
         "16:9": {
           "file": "S13a_16x9_38ec6c100ffd.mp4",
           "source": "manual"
+        },
+        "9:16": {
+          "file": "S13a_9x16_959fb5ba1f49.mp4",
+          "source": "fit_blur"
         }
       }
     },
@@ -226,6 +298,10 @@
         "16:9": {
           "file": "S13b_16x9_4659354deeca.mp4",
           "source": "ken_burns"
+        },
+        "9:16": {
+          "file": "S13b_9x16_2cd4a80b8f3e.mp4",
+          "source": "fit_blur"
         }
       }
     }

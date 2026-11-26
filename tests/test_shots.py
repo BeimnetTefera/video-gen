@@ -31,6 +31,7 @@ def project(tmp_path, monkeypatch):
         _s.pop("framing", None)
     data["providers"]["keyframes"]["mode"] = "mock"
     data["providers"]["mixer"]["params"]["sizes"] = {"9:16": [72, 128], "16:9": [128, 72]}  # tiny = fast
+    data["providers"]["mixer"]["params"].pop("vertical", None)   # crop unless a test says otherwise
     for s in data["shots"]:
         s["status"] = "draft"
     (tmp_path / "references").mkdir()
@@ -162,3 +163,27 @@ def test_notebook_names_clips_exactly_like_the_pipeline(project, tmp_path):
     from_notebook = sorted(name for *_, name in env["jobs"])
     expected = sorted(it.wan_expected.name for it in shots.plan(board(project)) if it.wan_expected)
     assert from_notebook == expected and len(expected) == 10
+
+
+@needs_ffmpeg
+def test_fit_blur_builds_the_tall_clip_from_the_wide_one(project):
+    b = board(project)
+    b["providers"]["mixer"]["params"]["vertical"] = "fit_blur"
+    sb.save(b, project / "storyboard.json")
+    assert run(project, "keyframes", "--shot", "S07") == 0
+    assert run(project, "shots", "--shot", "S07") == 0
+    m = shots.write_manifest(board(project))
+    clips = m["shots"]["S07"]["clips"]
+    assert clips["9:16"]["source"] == "fit_blur" and clips["16:9"]["source"] == "ken_burns"
+    info = ffmpeg.probe(paths.SHOTS / clips["9:16"]["file"])
+    assert (info["width"], info["height"]) == (72, 128)
+    wide = next(it for it in shots.plan(board(project), only="S07") if it.ratio == "16:9")
+    tall = next(it for it in shots.plan(board(project), only="S07") if it.ratio == "9:16")
+    assert tall.inputs["from"] == wide.path.name       # a new wide clip makes a new tall one
+
+
+def test_unknown_vertical_mode_is_a_clear_error(project):
+    b = board(project)
+    b["providers"]["mixer"]["params"]["vertical"] = "stretch"
+    with pytest.raises(shots.ShotsError, match="crop, fit_blur"):
+        shots.plan(b)
